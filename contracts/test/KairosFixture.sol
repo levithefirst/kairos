@@ -46,9 +46,10 @@ abstract contract KairosFixture is Test {
         sys = MockSystem(payable(SYSTEM_ADDR));
         proxy = new MockCallbackProxy();
 
-        // Precompute the reactive contract's address (deploy order: vault, then reactive) so the vault's
-        // callback sender can stay immutable. On testnet the deploy script does the same with the Lasna nonce.
-        address predicted = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
+        // The vault's callback sender is immutable, so the reactive address must be known first. On testnet
+        // deploy.ts precomputes it from the deployer's Lasna nonce; here we pin it with deployCodeTo, which still
+        // runs the real constructor (subscriptions, immutables) at that address.
+        address predicted = makeAddr("KairosReactive");
         vault = new KairosVault(address(proxy), predicted, address(pair), _vaultPolicy());
         kETH.mint(address(this), 10 ether);
         kUSD.mint(address(this), 30_000 ether);
@@ -56,16 +57,21 @@ abstract contract KairosFixture is Test {
         kUSD.approve(address(vault), type(uint256).max);
         vault.deposit(_amt0(10 ether, 30_000 ether), _amt1(10 ether, 30_000 ether));
 
-        reactive = new KairosReactive(
-            DEST_CHAIN,
-            address(pair),
-            address(vault),
-            _reactivePolicy(),
-            GAS_LIMIT,
-            vault.token0().balanceOf(address(vault)),
-            vault.token1().balanceOf(address(vault))
+        deployCodeTo(
+            "out/KairosReactive.sol/KairosReactive.json",
+            abi.encode(
+                DEST_CHAIN,
+                address(pair),
+                address(vault),
+                _reactivePolicy(),
+                GAS_LIMIT,
+                vault.token0().balanceOf(address(vault)),
+                vault.token1().balanceOf(address(vault))
+            ),
+            predicted
         );
-        require(address(reactive) == predicted, "precompute mismatch");
+        reactive = KairosReactive(payable(predicted));
+        require(reactive.vault() == address(vault) && reactive.owner() == address(this), "reactive wiring");
 
         skewer = new KairosSkewer(address(pair), address(kETH), address(kUSD), 800, 10);
         kETH.grantRole(kETH.MINTER_ROLE(), address(skewer));
