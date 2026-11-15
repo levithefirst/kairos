@@ -4,6 +4,20 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+if [[ "${1:-}" == "--history" ]]; then
+  # Every line ever added in any commit: key assignments, or a bare 64-hex value next to a key-ish word.
+  hits=$(git log --all -p --no-color -U0 -- . ':(exclude)contracts/lib' ':(exclude)scripts/check-secrets.sh' \
+    | grep -E '^\+' \
+    | grep -Ei '(PRIVATE_KEY|SECRET|MNEMONIC|seed phrase)[A-Z_ ]*\s*[=:]\s*["'"'"']?(0x)?[0-9a-f]{64}|PRIVATE_KEY\s*=\s*[^\s<#$"]' \
+    | grep -vE 'kairos:allow-hex' || true)
+  if [[ -n "$hits" ]]; then
+    echo "SECRET? found in git history:"; echo "$hits" | sed -E 's/[0-9a-fA-F]{64}/<64hex>/g' | head -20
+    exit 1
+  fi
+  echo "history scan clean ($(git rev-list --all --count) commits)"
+  exit 0
+fi
+
 if [[ "${1:-}" == "--staged" ]]; then
   files=$(git diff --cached --name-only --diff-filter=ACM)
 else

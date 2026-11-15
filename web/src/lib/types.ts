@@ -63,6 +63,8 @@ export type LiveRun = {
   source: "live" | "chain" | "recorded";
   clickedAt?: number;
   ms: { origin?: number; react?: number; callback?: number };
+  /** True when the react and callback legs first appeared in the same 300 ms poll (leg split unknown). */
+  sameTick?: boolean;
   status: LoopStatus | null;
   recorded?: RecordedRun;
   error?: string;

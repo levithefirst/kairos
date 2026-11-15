@@ -112,14 +112,14 @@ export function BandView(p: Props) {
             </text>
           </g>
         ))}
-        <text x={W - PAD.r} y={y(target) - 4} textAnchor="end" fontSize="10" fill="var(--text-2)">
+        <text x={PAD.l + 4} y={y(target) - 4} fontSize="10" fill="var(--text-2)">
           target {pct(target)}
         </text>
         {/* breach segments */}
         {breaches.map((b, i) => {
           const edge = b.w > target ? target + p.bandBps : target - p.bandBps;
           const y0 = Math.min(y(edge), y(b.w));
-          return <rect key={i} x={b.x0} width={Math.max(1, b.x1 - b.x0)} y={y0} height={Math.abs(y(edge) - y(b.w))} fill="url(#hatch)" />;
+          return <rect key={i} x={b.x0} width={Math.max(4, b.x1 - b.x0)} y={y0} height={Math.abs(y(edge) - y(b.w))} fill="url(#hatch)" />;
         })}
         {/* weight line */}
         <path d={path} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinejoin="round" />
