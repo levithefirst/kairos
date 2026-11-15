@@ -71,12 +71,15 @@ export function useLiveLoop(onDone: (r: LiveRun) => void) {
               live.ms.react = Math.round(now - clickedAt);
               lasnaFrom = Math.max(0, s.react.block - 5);
             }
-            if (s.callback && live.ms.callback === undefined) live.ms.callback = Math.round(now - clickedAt);
+            if (s.callback && live.ms.callback === undefined) {
+              live.ms.callback = Math.round(now - clickedAt);
+              if (live.ms.callback === live.ms.react) live.sameTick = true;
+            }
             live.status = s;
-            setRun({ ...live, ms: { ...live.ms } });
+            setRun({ ...live, ms: { ...live.ms }, sameTick: live.sameTick });
             if (s.done) {
               setBusy(false);
-              onDone({ ...live, ms: { ...live.ms } });
+              onDone({ ...live, ms: { ...live.ms }, sameTick: live.sameTick });
               return;
             }
           }

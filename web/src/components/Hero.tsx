@@ -29,7 +29,7 @@ function Node(p: {
 }) {
   const ring =
     p.state === "done"
-      ? "border-accent"
+      ? "border-accent-text"
       : p.state === "skipped"
         ? "border-warning"
         : p.state === "waiting"
@@ -80,6 +80,11 @@ export function Hero(p: Props) {
     const { origin, react, callback } = p.run.ms;
     if (origin !== undefined && react !== undefined) legReact = react - origin;
     if (react !== undefined && callback !== undefined) legCallback = callback - react;
+    if (p.run.sameTick && origin !== undefined && callback !== undefined) {
+      // react and callback surfaced in the same poll: report the combined leg, not a fake 0
+      legReact = undefined;
+      legCallback = callback - origin;
+    }
     full = callback;
     fullLabel = "click → vault swap seen, timed by your browser";
   } else if (rec) {
@@ -175,6 +180,7 @@ export function Hero(p: Props) {
                     : rec?.callbackKind ?? "rebalance() swaps"
               }
               ms={legCallback}
+              msLabel={live && p.run?.sameTick ? "①→③ +" : undefined}
             />
           </ol>
 

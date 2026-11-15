@@ -13,7 +13,7 @@ import { clientIp, env, getClients, getDeployments, send } from "./_lib.js";
  */
 const SKEW_CALLDATA = encodeFunctionData({ abi: skewerAbi, functionName: "skew" }); // fixed selector, no args
 const MIN_RELAYER_BALANCE = parseEther("0.002");
-const IP_WINDOW_MS = 15_000;
+const IP_WINDOW_MS = Number(process.env.SKEW_IP_WINDOW_MS ?? 15_000);
 const lastByIp = new Map<string, number>();
 
 function sameOrigin(req: VercelRequest): boolean {
