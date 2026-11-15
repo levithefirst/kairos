@@ -64,3 +64,16 @@ served from the edge cache (90–150 ms hits, 1.4 s miss).
 | # | Weakness (judge's view) | Fix | Before → after |
 |---|---|---|---|
 | 1 | "Your script says ~2 s, but when I tap the button on the site it says 6,152 ms." | Each `/api/run` poll made ~7 sequential RPC calls (> 1 s per poll), so react and callback surfaced late and together. Now the react and callback lookups run in parallel, live polls query up to `latest` without head lookups, the page passes back `originBlock`/`lasnaFrom`, and it polls every 150 ms. The hero also shows the on-chain Base-blocks figure beside the browser timing. | Same chain work, browser-style polling: callback seen at 6,152 ms → **1,604 ms** (median poll 310 ms). Real phone browser on the Vercel preview of this commit, guest tap → swap on screen: **2,169 / 2,289 / 2,372 ms** (3 taps; includes the relayer hop), with legs now arriving separately. Judge spec 8/8 on that preview. |
+
+### Production re-check after merge (main `33ec544`, 15 Nov 2026)
+
+- Production serves the bundle built from this commit (same asset hash). Judge spec **8/8** against
+  https://kairosvault.vercel.app at 360 px and desktop, including two real guest clicks.
+- A test bug surfaced and was fixed: the click test started its clock *before* `click()`, which can wait while a
+  state refresh briefly shows the button as "Ready in N s" (cooldown from the previous test's skew). It reported
+  14.8 s for a loop the page had measured at 2.46 s. The clock now starts when the click happens.
+- Phone browser (360 px, touch), five guest taps on production, 16 s apart: the page showed **1,887 / 1,997 / 2,133 /
+  2,198 / 2,244 ms** (median **2,133 ms**); an independent test clock agreed within 20 ms. On-chain origin → callback
+  for the same loops: 5–8 Base blocks (1,000–1,600 ms). The hero prefilled a completed loop in 0.66–1.86 s.
+- In 4 of 5 taps the react and callback legs surfaced in the same browser poll (~460 ms cycle), so the hero shows a
+  combined ①→③ leg for those; the split per leg is in LATENCY.md (50 ms polling).
