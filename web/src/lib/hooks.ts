@@ -59,17 +59,21 @@ export function useLiveLoop(onDone: (r: LiveRun) => void) {
       setRun(live);
       const deadline = clickedAt + 20_000;
       let lasnaFrom: number | undefined;
+      let originBlock: number | undefined;
       const tick = async () => {
         try {
           const q = new URLSearchParams({ origin: live.originTx });
-          if (lasnaFrom) q.set("lasnaFrom", String(lasnaFrom));
+          if (lasnaFrom !== undefined) q.set("lasnaFrom", String(lasnaFrom));
+          if (originBlock !== undefined) q.set("originBlock", String(originBlock));
           const s = (await (await fetch(`/api/run?${q}`, { cache: "no-store" })).json()) as LoopStatus & { ok: boolean };
           const now = performance.now();
           if (s.ok) {
             if (s.origin && live.ms.origin === undefined) live.ms.origin = Math.round(now - clickedAt);
+            if (s.origin) originBlock = s.origin.block;
+            if (s.lasnaFrom !== undefined && lasnaFrom === undefined) lasnaFrom = s.lasnaFrom;
             if (s.react && live.ms.react === undefined) {
               live.ms.react = Math.round(now - clickedAt);
-              lasnaFrom = Math.max(0, s.react.block - 5);
+              lasnaFrom = Math.max(0, s.react.block - 2);
             }
             if (s.callback && live.ms.callback === undefined) {
               live.ms.callback = Math.round(now - clickedAt);
@@ -91,7 +95,7 @@ export function useLiveLoop(onDone: (r: LiveRun) => void) {
           setMessage({ text: "No callback within 20 s. The loop may still land: check the hashes.", fallback: true });
           return;
         }
-        timer.current = window.setTimeout(tick, 300);
+        timer.current = window.setTimeout(tick, 150);
       };
       tick();
     } catch {
