@@ -11,12 +11,22 @@ Live site: _pending Vercel import_. The same mapping is in the site's **Judge gu
 
 | Evidence | Link |
 |---|---|
-| A completed loop, three linked hashes | site hero, plus 3 showcase triplets in [SUBMISSION.md](SUBMISSION.md) _(after deploy)_ |
-| ≥ 10 recorded runs, p50/p95, method | [LATENCY.md](LATENCY.md) _(after deploy)_ |
+| A completed loop, three linked hashes | site hero, plus showcase triplets below |
+| ≥ 10 recorded runs, p50/p95, method | [LATENCY.md](LATENCY.md): 10/10 passed, p50 2,069 ms, p95 3,606 ms |
 | Origin tx: pair `Sync` from a real swap | Basescan link in each run row |
 | React tx on Lasna: `PolicyDecision` + `RebalanceRequested` + the system's callback-request event | Reactscan link in each run row |
 | Callback tx on Base: `CallbackReceived`, token `Transfer`s, pair `Sync` + `Swap`, vault `Rebalanced` + `Holdings` | Basescan link in each run row |
-| Contracts Sourcify-verified on 84532 and 5318007 | [DEPLOYMENTS.md](DEPLOYMENTS.md) _(after deploy)_ |
+| Contracts Sourcify-verified on 84532 and 5318007 | [DEPLOYMENTS.md](DEPLOYMENTS.md): all 7 exact_match |
+
+### Showcase triplets
+
+| | ① Origin | ② React | ③ Callback | full ms | on-chain ms |
+|---|---|---|---|---:|---:|
+| run #8 | [0x5bc7c7cd…3d04](https://sepolia.basescan.org/tx/0x5bc7c7cdbeab34630d7cae032287414b7a0221cf383adb14764b3945dd193d04) | [0xc277c2dd…2c9a](https://lasna.reactscan.net/tx/0xc277c2dd52f03dc119c7464ffefece4d7879c6761d920ae6314e913c30962c9a) | [0xb0208cd3…285e](https://sepolia.basescan.org/tx/0xb0208cd393b9861e324014b5ac75c4050730fc412581b1969c47fa6a9dd6285e) | 1,520 | 1,000 |
+| run #1 | [0x523a4cb7…0162](https://sepolia.basescan.org/tx/0x523a4cb717c4f35d6655d11a0dfe49d68663c76a4f3ea8ee3a301dfc9e8f0162) | [0xb9b109c7…5fc4](https://lasna.reactscan.net/tx/0xb9b109c739c400d03fef29591534a504835370e3de0c14c37fb0716913995fc4) | [0x07b3bed3…52c4](https://sepolia.basescan.org/tx/0x07b3bed3644ce842d288b1b7ac09a32dd78cc459394dda338795925dce7a52c4) | 2,069 | 1,600 |
+| run #10 | [0xf73749f2…c278](https://sepolia.basescan.org/tx/0xf73749f2352908e90e1e80bc220ac06183f10c3183e08dfec5af555a7b0ac278) | [0x95a9d5d9…f283](https://lasna.reactscan.net/tx/0x95a9d5d9e2afc9e3cdd1bf0c9a9983df428380ceaefbe7d13f98df55e227f283) | [0x0e772fe3…8d17](https://sepolia.basescan.org/tx/0x0e772fe30d5d226b08cb77d764764715eea3db369ad4b7c572675ee49b5b8d17) | 2,084 | 1,600 |
+
+Permissionless trigger: [KairosSkewer → Write Contract → skew()](https://sepolia.basescan.org/address/0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b#writeContract).
 
 ## Integration
 

@@ -26,3 +26,30 @@ well-known keys carry EIP-7702 sweepers on Base Sepolia, a reminder that the rea
 - Execution: deploy, Sourcify, 10-run batch, 3 showcase triplets, live URL.
 - README "loop in numbers" with real p50/p95.
 - Re-score all four criteria against the live system and write the before/after here.
+
+## Pass 2 · 15 Nov 2026 · after testnet deploy
+
+| Criterion | Before | After | One-line evidence |
+|---|---|---|---|
+| Execution | 1 | **4 / 5** | All 7 contracts live and Sourcify exact_match; 11 live loops, 10/10 recorded runs with three linked hashes each. Not 5 yet: the live site URL (Vercel import) is still outstanding. |
+| Integration | 4 | **5 / 5** | Live proof of every claim: precomputed reactive address matched; one `RebalanceRequested` per skew (the vault's own Sync did not trigger a second, `requestCount` = rebalances); `pending` cleared via `Holdings`; debt 0 on both sides; reserves funded both ways. |
+| Usefulness | 3 | **3 / 5** | Unchanged and honestly so: a single demo pool with demo tokens. The behaviour is the product (two-sided, continuous, back to target), shown live. |
+| Craft | 4 | **4 / 5** | README now carries real numbers and hashes; LATENCY.md has a per-leg profile. Missing: the video and the live URL. |
+
+### Top weaknesses found in this pass, and what was done
+
+| # | Weakness (judge's view) | Fix | Before → after |
+|---|---|---|---|
+| 1 | "p50 is 2,069 ms against your own 2,000 ms target, and you don't say where the time goes." | Added a computed per-leg profile to LATENCY.md (and `--md-only` to rebuild it): ~60% is origin → react (Reactive Network pickup + Lasna inclusion, 605–2,666 ms); react → callback is a steady 245–607 ms; on-chain origin → callback p50 is 1,600 ms. Target miss stated plainly in README. | Unexplained number → attributed, honest miss. |
+| 2 | "On a phone the band chart pushes the page sideways, and on first load the API takes 7 s." | `min-w-0` on grid items + `max-w-full` SVG (360 px test passes with live data); loop reconstruction parallelised: cold `/api/state` 7.2 s → 2.3 s, warm 0.34 s, behind a 1 s edge cache. The hero prefills from static `runs.json` meanwhile. | Broken mobile layout, slow first paint → passes at 360 px, < 2 s hero. |
+| 3 | "Your band chart shows a 40-second breach that never happened." | Weight before the first in-window event is unknown; the line now starts at that event instead of back-filling. | False breach → only real breaches drawn. |
+
+Also found and fixed while deploying: Lasna returns a 0 priority fee but rejects a 0 tip, which made viem's deploy
+fail before sending anything. The reactive contract was deployed with cast at the precomputed nonce, and every viem
+Lasna write now passes explicit fees (SDK-NOTES).
+
+### Still open before the gate (Fri 4 Dec, 9:00 PM WAT)
+
+- Live URL (Vercel import) and the Playwright judge spec against it, including the click test via the real relayer.
+- Demo video (Fluid).
+- Final 10-run re-measure and reserve top-up.

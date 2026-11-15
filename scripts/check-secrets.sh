@@ -41,10 +41,11 @@ while IFS= read -r f; do
   fi
   # 3) bare 64-hex strings outside allowlisted public-data paths
   if [[ ! "$f" =~ $allow ]]; then
-    if grep -nE '(^|[^0-9a-fA-Fx])(0x)?[0-9a-fA-F]{64}([^0-9a-fA-F]|$)' "$f" \
+    # Public tx hashes inside explorer links (/tx/0x…) are not secrets: strip them before matching.
+    if sed -E 's#/tx/0x[0-9a-fA-F]{64}#/tx/<hash>#g' "$f" | grep -nE '(^|[^0-9a-fA-Fx])(0x)?[0-9a-fA-F]{64}([^0-9a-fA-F]|$)' \
         | grep -vE 'kairos:allow-hex' >/dev/null 2>&1; then
       echo "SECRET? 64-hex string in $f (mark a public constant with 'kairos:allow-hex' on the same line)"
-      grep -nE '(^|[^0-9a-fA-Fx])(0x)?[0-9a-fA-F]{64}([^0-9a-fA-F]|$)' "$f" | grep -vE 'kairos:allow-hex' \
+      sed -E 's#/tx/0x[0-9a-fA-F]{64}#/tx/<hash>#g' "$f" | grep -nE '(^|[^0-9a-fA-Fx])(0x)?[0-9a-fA-F]{64}([^0-9a-fA-F]|$)' | grep -vE 'kairos:allow-hex' \
         | sed -E 's/[0-9a-fA-F]{64}/<64hex>/g' | head -5
       fail=1
     fi

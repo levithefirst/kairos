@@ -187,18 +187,17 @@ export async function recentLoops(c: Clients, d: Deployments, n: number, cache?:
     toBlock: latest,
   });
   const picked = reqs.slice(-n).reverse();
-  const out: LoopStatus[] = [];
-  for (const r of picked) {
-    const key = r.args.originTx!;
-    const hit = cache?.get(key);
-    if (hit?.done) {
-      out.push(hit);
-      continue;
-    }
-    const s = await loopStatus(c, d, key, { lasnaFrom: r.blockNumber! - 5n });
-    if (s.done) cache?.set(key, s);
-    out.push(s);
-  }
+  // Independent per loop: resolve in parallel (cached loops cost nothing).
+  const out = await Promise.all(
+    picked.map(async (r) => {
+      const key = r.args.originTx!;
+      const hit = cache?.get(key);
+      if (hit?.done) return hit;
+      const s = await loopStatus(c, d, key, { lasnaFrom: r.blockNumber! - 5n });
+      if (s.done) cache?.set(key, s);
+      return s;
+    }),
+  );
   return out;
 }
 
