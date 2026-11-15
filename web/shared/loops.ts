@@ -13,7 +13,7 @@ export type Deployments = {
     ethIsToken0: boolean;
     deployBlock: number;
   };
-  lasna: { chainId: number; reactive: Address; deployBlock: number };
+  lasna: { chainId: number; reactive: Address; deployBlock: number; system?: Address };
   callbackProxy: Address;
   deployer: Address;
   relayer?: Address;

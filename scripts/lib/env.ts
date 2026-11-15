@@ -59,7 +59,7 @@ export function artifact(file: string, name: string): { abi: any[]; bytecode: He
   return { abi: j.abi, bytecode: j.bytecode.object as Hex };
 }
 
-export const STATE_PATH = resolve(ROOT, "deployments/state.json");
+export const STATE_PATH = resolve(ROOT, process.env.KAIROS_STATE || "deployments/state.json");
 
 export type State = Partial<{
   kETH: Address;
