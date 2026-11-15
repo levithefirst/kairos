@@ -40,6 +40,8 @@ export type LoopStatus = {
   tsDelta?: { originToReact?: number; reactToCallback?: number; full?: number };
   /** Base block-count delta between origin and callback (≈ 200 ms per block). */
   baseBlocks?: number;
+  /** Lasna block the react search started from (clients pass it back as a hint). */
+  lasnaFrom?: number;
   done: boolean;
 };
 
@@ -77,16 +79,20 @@ export type Clients = {
 };
 
 /** Lasna leg: the PolicyDecision (and RebalanceRequested, if any) emitted for this origin tx. */
-export async function findReact(c: Clients, d: Deployments, originTx: Hex, lasnaFrom: bigint) {
-  const latest = await c.lasna.getBlockNumber();
-  const from = lasnaFrom > latest ? latest : lasnaFrom;
+export async function findReact(c: Clients, d: Deployments, originTx: Hex, lasnaFrom: bigint, live = false) {
+  // Live polls cover a few blocks: query up to the "latest" tag and skip the head lookup.
+  let from = lasnaFrom;
+  if (!live) {
+    const latest = await c.lasna.getBlockNumber();
+    if (from > latest) from = latest;
+  }
   const logs = await c.lasna.getContractEvents({
     address: d.lasna.reactive,
     abi: reactiveAbi,
     eventName: "PolicyDecision",
     args: { originTx },
     fromBlock: from,
-    toBlock: latest,
+    toBlock: "latest",
   });
   if (logs.length === 0) return null;
   const l = logs[0];
@@ -103,21 +109,28 @@ export async function findReact(c: Clients, d: Deployments, originTx: Hex, lasna
 }
 
 /** Base leg: Rebalanced or RebalanceSkipped carrying this origin tx. */
-export async function findCallback(c: Clients, d: Deployments, originTx: Hex, baseFrom: bigint) {
-  const latest = await c.baseLogs.getBlockNumber();
-  if (baseFrom > latest) return null;
-  const to = baseFrom + 600n < latest ? baseFrom + 600n : latest; // a callback lands within seconds
-  const fetch = (a: bigint, b: bigint) =>
-    c.baseLogs.getLogs({
-      address: d.baseSepolia.vault,
-      events: vaultAbi.filter(
-        (x) => x.type === "event" && (x.name === "Rebalanced" || x.name === "RebalanceSkipped"),
-      ) as never,
-      args: { originTx } as never,
-      fromBlock: a,
-      toBlock: b,
-    });
-  const logs = (await getLogsChunked(fetch, baseFrom, to, c.baseLogsMaxRange)) as any[];
+export async function findCallback(c: Clients, d: Deployments, originTx: Hex, baseFrom: bigint, live = false) {
+  const events = vaultAbi.filter(
+    (x) => x.type === "event" && (x.name === "Rebalanced" || x.name === "RebalanceSkipped"),
+  ) as never;
+  let logs: any[];
+  if (live) {
+    // A live loop's callback is seconds after the origin block: one query up to "latest".
+    logs = (await c.baseLogs.getLogs({ address: d.baseSepolia.vault, events, args: { originTx } as never, fromBlock: baseFrom, toBlock: "latest" })) as any[];
+  } else {
+    const latest = await c.baseLogs.getBlockNumber();
+    if (baseFrom > latest) return null;
+    const to = baseFrom + 600n < latest ? baseFrom + 600n : latest; // a callback lands within seconds
+    logs = (await getLogsChunked(fetch, baseFrom, to, c.baseLogsMaxRange)) as any[];
+  }
+  return toCallback(c, logs);
+
+  function fetch(a: bigint, b: bigint) {
+    return c.baseLogs.getLogs({ address: d.baseSepolia.vault, events, args: { originTx } as never, fromBlock: a, toBlock: b });
+  }
+}
+
+async function toCallback(c: Clients, logs: any[]) {
   if (logs.length === 0) return null;
   const l = logs[0];
   const ts = await blockTs(c.baseLogs, l.blockNumber);
@@ -136,40 +149,52 @@ export async function findCallback(c: Clients, d: Deployments, originTx: Hex, ba
   return { ...base, kind: "skipped" as const, reason: l.args.reason as string };
 }
 
-/** Status of all three legs of one loop, identified by the origin (skew) tx hash. */
+/**
+ * Status of all three legs of one loop, identified by the origin (skew) tx hash.
+ * Live polling passes back what it already knows (`originBlock`, `lasnaFrom`) and sets `live`, so a poll is
+ * at most three parallel round trips instead of a chain of seven.
+ */
 export async function loopStatus(
   c: Clients,
   d: Deployments,
   originTx: Hex,
-  hint?: { lasnaFrom?: bigint },
+  hint?: { lasnaFrom?: bigint; originBlock?: bigint; live?: boolean },
 ): Promise<LoopStatus> {
   const s: LoopStatus = { originTx, origin: null, react: null, callback: null, done: false };
-  const receipt = await c.base.getTransactionReceipt({ hash: originTx }).catch(() => null);
-  if (!receipt) return s;
-  s.origin = {
-    tx: originTx,
-    block: Number(receipt.blockNumber),
-    timestamp: await blockTs(c.base, receipt.blockNumber),
-  };
-  // Lasna blocks are ~1 s; search from a little before the origin time.
-  let lasnaFrom = hint?.lasnaFrom;
-  if (lasnaFrom === undefined) {
-    const lb = await c.lasna.getBlock();
-    const back = BigInt(Math.max(0, Number(lb.timestamp) - s.origin.timestamp + 30));
-    lasnaFrom = lb.number - back > 0n ? lb.number - back : 0n;
+  let originBlock = hint?.originBlock;
+  if (originBlock === undefined) {
+    const receipt = await c.base.getTransactionReceipt({ hash: originTx }).catch(() => null);
+    if (!receipt) return s;
+    originBlock = receipt.blockNumber;
   }
-  s.react = await findReact(c, d, originTx, lasnaFrom);
-  if (!s.react) return s;
-  s.callback = await findCallback(c, d, originTx, receipt.blockNumber);
-  if (s.react.code !== 9) s.done = true; // no callback requested by policy
-  if (s.callback) {
+  const live = !!hint?.live;
+  // Lasna blocks are ~1 s; without a hint, search from a little before the origin time.
+  const lasnaFromP =
+    hint?.lasnaFrom !== undefined
+      ? Promise.resolve(hint.lasnaFrom)
+      : Promise.all([blockTs(c.base, originBlock), c.lasna.getBlock()]).then(([ots, lb]) => {
+          const back = BigInt(Math.max(0, Number(lb.timestamp) - ots + 30));
+          return lb.number - back > 0n ? lb.number - back : 0n;
+        });
+  const [originTs, react, callback] = await Promise.all([
+    blockTs(c.base, originBlock),
+    lasnaFromP.then((lf) => findReact(c, d, originTx, lf, live)),
+    findCallback(c, d, originTx, originBlock, live),
+  ]);
+  s.origin = { tx: originTx, block: Number(originBlock), timestamp: originTs };
+  s.lasnaFrom = Number(await lasnaFromP);
+  s.react = react;
+  if (!react) return s; // a callback cannot precede its request
+  s.callback = callback;
+  if (react.code !== 9) s.done = true; // no callback requested by policy
+  if (callback) {
     s.done = true;
     s.tsDelta = {
-      originToReact: s.react.timestamp - s.origin.timestamp,
-      reactToCallback: s.callback.timestamp - s.react.timestamp,
-      full: s.callback.timestamp - s.origin.timestamp,
+      originToReact: react.timestamp - originTs,
+      reactToCallback: callback.timestamp - react.timestamp,
+      full: callback.timestamp - originTs,
     };
-    s.baseBlocks = s.callback.block - s.origin.block;
+    s.baseBlocks = callback.block - Number(originBlock);
   }
   return s;
 }

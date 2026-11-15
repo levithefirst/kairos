@@ -66,7 +66,7 @@ Status: **done by the bot.** Balance after funding the deployer: 0.075 ETH (≈ 
   It holds no tokens and owns nothing. Worst-case abuse burns testnet gas, and the API refuses to send
   below 0.002 ETH.
 
-## 3. Vercel (live site)
+## 3. Vercel (live site) ✅ done: https://kairosvault.vercel.app
 
 **Ready now:** real addresses are committed (`web/shared/deployments.gen.ts`, `web/src/deployments.json`).
 
@@ -87,7 +87,7 @@ Status: **done by the bot.** Balance after funding the deployer: 0.075 ETH (≈ 
 
 5. Deploy. Then open `https://<project>.vercel.app/api/state` and check it returns JSON with `"ok": true`.
 
-## 4. Confirm the live URL
+## 4. Confirm the live URL ✅ confirmed; Playwright judge spec 8/8 against production (15 Nov)
 
 Send Claude Code the production URL (e.g. `https://kairos-xyz.vercel.app`). It then runs the Playwright judge
 test against it (`web/e2e/judge.spec.ts`) and writes the URL into README, JUDGE-GUIDE and SUBMISSION.
