@@ -11,7 +11,7 @@
 import { formatEther, getContractAddress, parseEther, type Address, type Hex } from "viem";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { artifact, clients, env, loadState, saveState, writeJson, ROOT, type State } from "./lib/env.js";
+import { artifact, clients, env, loadState, saveState, writeJson, ROOT, LASNA_FEES, type State } from "./lib/env.js";
 import { erc20Abi, factoryAbi, pairAbi, payableServiceAbi, vaultAbi } from "../web/shared/abi.js";
 import { CALLBACK_PROXY, SYSTEM_CONTRACT, BASE_SEPOLIA_ID, LASNA_ID, explorer } from "../web/shared/chains.js";
 
@@ -196,6 +196,7 @@ async function main() {
       ],
       value: REACTIVE_VALUE,
       nonce,
+      ...LASNA_FEES,
     } as any);
     const r = await waitLasna(hash, "deploy KairosReactive");
     if (r.contractAddress!.toLowerCase() !== st.reactivePredicted!.toLowerCase()) {

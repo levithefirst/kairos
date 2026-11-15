@@ -3,7 +3,7 @@
  * Usage: npm run health
  */
 import { formatEther } from "viem";
-import { clients, loadDeployments } from "./lib/env.js";
+import { clients, loadDeployments, LASNA_FEES } from "./lib/env.js";
 import { payableServiceAbi, reactiveAbi, vaultAbi } from "../web/shared/abi.js";
 import { CALLBACK_PROXY, SYSTEM_CONTRACT } from "../web/shared/chains.js";
 import { recentLoops } from "../web/shared/loops.js";
@@ -41,7 +41,7 @@ async function main() {
     console.log(`vault coverDebt() → ${h}`);
   }
   if ((rDebt as bigint) > 0n) {
-    const h = await lasnaW.writeContract({ address: r, abi: reactiveAbi, functionName: "coverDebt" });
+    const h = await lasnaW.writeContract({ address: r, abi: reactiveAbi, functionName: "coverDebt", ...LASNA_FEES });
     console.log(`reactive coverDebt() → ${h}`);
   }
   const lowV = vBal + (vRes as bigint) < 3_000_000_000_000_000n;
