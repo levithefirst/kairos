@@ -29,11 +29,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: install
+        run: npm ci && (cd web && npm ci)
       - name: scripts typecheck
-        run: npm ci && npm run typecheck
+        run: npm run typecheck
       - name: web typecheck + build
         working-directory: web
-        run: npm ci && npm run typecheck && npm run build
+        run: npm run typecheck && npm run build
 
   secrets:
     runs-on: ubuntu-latest
