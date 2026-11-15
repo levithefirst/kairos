@@ -1,0 +1,19 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+.secrets/
+*.key
+# build
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+node_modules/
+web/dist/
+web/.vercel/
+.vercel/
+scripts/.cache/
+playwright-report/
+test-results/
+*.log
+.DS_Store
