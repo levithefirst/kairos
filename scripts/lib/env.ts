@@ -105,4 +105,10 @@ export function writeJson(rel: string, data: unknown) {
   writeFileSync(p, JSON.stringify(data, null, 2) + "\n");
 }
 
+/**
+ * Lasna's eth_maxPriorityFeePerGas returns 0 but the node rejects a tip below 1 wei, and viem's fee estimation
+ * passes that 0 through. Every Lasna write spreads these explicit fees (base fee is 100 gwei).
+ */
+export const LASNA_FEES = { maxPriorityFeePerGas: 1_000_000_000n, maxFeePerGas: 250_000_000_000n } as const;
+
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

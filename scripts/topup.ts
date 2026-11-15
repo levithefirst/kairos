@@ -6,7 +6,7 @@
  * Usage: npm run topup [-- --dry]
  */
 import { formatEther, parseEther, type Address } from "viem";
-import { clients, loadDeployments } from "./lib/env.js";
+import { clients, loadDeployments, LASNA_FEES } from "./lib/env.js";
 import { payableServiceAbi } from "../web/shared/abi.js";
 import { CALLBACK_PROXY, SYSTEM_CONTRACT } from "../web/shared/chains.js";
 
@@ -27,7 +27,7 @@ async function main() {
 
   if (rTotal < parseEther("1.5")) {
     console.log(`reactive reserve ${formatEther(rTotal)} lREACT → +3`);
-    if (!dry) console.log(await lasnaW.sendTransaction({ to: r, value: parseEther("3") }));
+    if (!dry) console.log(await lasnaW.sendTransaction({ to: r, value: parseEther("3"), ...LASNA_FEES }));
   } else console.log(`reactive reserve ok (${formatEther(rTotal)} lREACT)`);
 
   if (d.relayer) {

@@ -1,0 +1,23 @@
+{
+  "baseDeployBlock": 59096982,
+  "kETH": "0x33959e23ea812c5cda2b56ccd431e0091988c781",
+  "kUSD": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+  "factory": "0x2ddcad31660466c428d561e2f9be3a162b3c0627",
+  "pair": "0xAebc90AD9703155161D85011979a3Db9A8d34E02",
+  "ethIsToken0": false,
+  "seeded": true,
+  "lasnaNonce": 0,
+  "reactivePredicted": "0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6",
+  "vault": "0x52af0313387d9b30120376e6a8ffd86ed65ba211",
+  "deposited": true,
+  "vaultFunded": true,
+  "skewer": "0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b",
+  "minterGranted": true,
+  "reactive": "0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6",
+  "lasnaDeployBlock": 8404049,
+  "relayerFunded": true,
+  "gasSpent": {
+    "base": "0",
+    "lasna": "0"
+  }
+}
