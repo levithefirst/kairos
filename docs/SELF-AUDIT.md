@@ -53,3 +53,14 @@ Lasna write now passes explicit fees (SDK-NOTES).
 - Live URL (Vercel import) and the Playwright judge spec against it, including the click test via the real relayer.
 - Demo video (Fluid).
 - Final 10-run re-measure and reserve top-up.
+
+## Pass 3 · 15 Nov 2026 · against production (kairosvault.vercel.app)
+
+Playwright judge spec: **8/8 against production** (360 px phone + desktop), including two real guest clicks through
+the relayer (vault rebalances 11 → 13, one Lasna request each). Guards checked live: cross-origin and origin-less
+POSTs refused, GET refused, on-chain cooldown answered with 429 + seconds left, malformed `origin` rejected; `/api/state`
+served from the edge cache (90–150 ms hits, 1.4 s miss).
+
+| # | Weakness (judge's view) | Fix | Before → after |
+|---|---|---|---|
+| 1 | "Your script says ~2 s, but when I tap the button on the site it says 6,152 ms." | Each `/api/run` poll made ~7 sequential RPC calls (> 1 s per poll), so react and callback surfaced late and together. Now the react and callback lookups run in parallel, live polls query up to `latest` without head lookups, the page passes back `originBlock`/`lasnaFrom`, and it polls every 150 ms. The hero also shows the on-chain Base-blocks figure beside the browser timing. | Same chain work, browser-style polling: callback seen at 6,152 ms → **1,604 ms** (median poll 310 ms). |

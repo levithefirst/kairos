@@ -87,6 +87,7 @@ export function Hero(p: Props) {
     }
     full = callback;
     fullLabel = "click → vault swap seen, timed by your browser";
+    if (s?.baseBlocks !== undefined) fullLabel += ` · on-chain: ${s.baseBlocks} Base blocks ≈ ${(s.baseBlocks * 200).toLocaleString("en-US")} ms origin → callback`;
   } else if (rec) {
     legReact = rec.legs.originToReact ?? undefined;
     legCallback = rec.legs.reactToCallback ?? undefined;

@@ -9,7 +9,7 @@ instant a market move pushes it out. A Reactive contract on Lasna watches the po
 in `react()`, and calls back to the vault, which **actually swaps on a real Uniswap V2 pair**. No keeper bot, no
 cron, no human. The full loop is measured in milliseconds, per leg.
 
-**Live demo:** _Vercel URL pending import (docs/HANDOFF.md §3)_ · contracts are live on testnet now · **20 s GIF:** _placeholder, recorded with the demo video_ ·
+**Live demo: [kairosvault.vercel.app](https://kairosvault.vercel.app)** (no wallet, one tap) · **20 s GIF:** _placeholder, recorded with the demo video_ ·
 Reactive Omni Buildathon, track **Every Second Counts**.
 
 ---
