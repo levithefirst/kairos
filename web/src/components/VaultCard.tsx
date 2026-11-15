@@ -1,0 +1,50 @@
+import { Card, Row } from "./Card";
+import type { StateResponse, LoopStatus } from "../lib/types";
+import { fmtToken, pct, ago } from "../lib/format";
+
+type S = Extract<StateResponse, { ok: true }>;
+
+
+export function VaultDetails({ s, ethIsToken0, now }: { s: S; ethIsToken0: boolean; now: number }) {
+  const ethBal = ethIsToken0 ? s.vault.bal0 : s.vault.bal1;
+  const usdBal = ethIsToken0 ? s.vault.bal1 : s.vault.bal0;
+  const toEth = (w: number) => (ethIsToken0 ? w : 10_000 - w);
+  const price = Number(BigInt(s.pair.priceWad) / 10n ** 14n) / 1e4;
+  const last: LoopStatus | undefined = s.loops.find((l) => l.callback?.kind === "rebalanced");
+  const lc = last?.callback;
+  const sold = lc ? (lc.sold0 === ethIsToken0 ? "kETH" : "kUSD") : "";
+  const got = lc ? (sold === "kETH" ? "kUSD" : "kETH") : "";
+  return (
+    <Card title="Vault" id="vault">
+      <dl className="m-0">
+        <Row k="Holdings" v={`${fmtToken(ethBal, 4)} kETH · ${fmtToken(usdBal, 0)} kUSD`} />
+        <Row k="Pool price" v={`${price.toLocaleString("en-US", { maximumFractionDigits: 2 })} kUSD/kETH`} />
+        <Row k="kETH weight now" v={pct(toEth(s.vault.weightBps))} />
+        <Row k="Target ± band" v={`${pct(toEth(s.vault.policy.targetWeightBps))} ± ${pct(s.vault.policy.bandBps)}`} />
+        <Row
+          k="Last rebalance"
+          v={
+            lc ? (
+              <>
+                {fmtToken(lc.amountIn!, sold === "kETH" ? 4 : 2)} {sold} → {fmtToken(lc.amountOut!, got === "kETH" ? 4 : 2)} {got}
+                <br />
+                <span className="text-text-2">
+                  {pct(toEth(lc.weightBeforeBps!))} → {pct(toEth(lc.weightAfterBps!))}
+                </span>
+              </>
+            ) : (
+              "—"
+            )
+          }
+        />
+        <Row k="Rebalances executed" v={s.vault.rebalanceCount.toLocaleString("en-US")} />
+        <Row k="Last swap" v={s.vault.lastRebalanceAt ? ago(now - s.vault.lastRebalanceAt) : "never"} />
+        <Row
+          k="Policy (vault side)"
+          v={`slippage ≤ ${pct(s.vault.policy.maxSlippageBps)} · trade ≤ ${pct(s.vault.policy.maxTradeBps)} · cooldown ${s.vault.policy.cooldownSec} s`}
+        />
+      </dl>
+      <p className="mt-3 text-xs text-text-2">Demo vault with a single owner. Demo tokens kETH/kUSD have no value.</p>
+    </Card>
+  );
+}

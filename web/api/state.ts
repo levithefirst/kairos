@@ -1,0 +1,103 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { formatEther, type Address } from "viem";
+import { getClients, getDeployments, send } from "./_lib.js";
+import { erc20Abi, pairAbi, payableServiceAbi, reactiveAbi, skewerAbi, vaultAbi } from "../shared/abi.js";
+import { CALLBACK_PROXY, SYSTEM_CONTRACT } from "../shared/chains.js";
+import { recentLoops, type LoopStatus } from "../shared/loops.js";
+import { replayBand, type RawLog } from "../shared/band.js";
+
+const loopCache = new Map<string, LoopStatus>();
+const BAND_WINDOW_BLOCKS = 1500n; // ≈ 5 minutes of Base Sepolia blocks
+
+/** GET /api/state: one aggregated read of both chains for the page. */
+export default async function handler(_req: VercelRequest, res: VercelResponse) {
+  const d = getDeployments();
+  if (!d) return send(res, 200, { ok: false, deployed: false }, "s-maxage=5");
+  const c = getClients();
+  const b = d.baseSepolia;
+  const v = b.vault;
+  const r = d.lasna.reactive;
+  const t0 = b.ethIsToken0 ? b.kETH : b.kUSD;
+  const t1 = b.ethIsToken0 ? b.kUSD : b.kETH;
+  try {
+    const bc = c.base;
+    const lc = c.lasna;
+    const [
+      reserves, bal0, bal1, vPolicy, rebalanceCount, lastRebalanceAt, vPaused, weightBps,
+      vEth, vRes, vDebt, nextSkewAt, spot, anchor, block,
+      rEth, rRes, rDebt, pending, requestCount, rPolicy, rPaused, relayerBal,
+    ] = await Promise.all([
+      bc.readContract({ address: b.pair, abi: pairAbi, functionName: "getReserves" }),
+      bc.readContract({ address: t0, abi: erc20Abi, functionName: "balanceOf", args: [v] }),
+      bc.readContract({ address: t1, abi: erc20Abi, functionName: "balanceOf", args: [v] }),
+      bc.readContract({ address: v, abi: vaultAbi, functionName: "policy" }),
+      bc.readContract({ address: v, abi: vaultAbi, functionName: "rebalanceCount" }),
+      bc.readContract({ address: v, abi: vaultAbi, functionName: "lastRebalanceAt" }),
+      bc.readContract({ address: v, abi: vaultAbi, functionName: "paused" }),
+      bc.readContract({ address: v, abi: vaultAbi, functionName: "currentWeightBps" }),
+      bc.getBalance({ address: v }),
+      bc.readContract({ address: CALLBACK_PROXY, abi: payableServiceAbi, functionName: "reserves", args: [v] }),
+      bc.readContract({ address: CALLBACK_PROXY, abi: payableServiceAbi, functionName: "debt", args: [v] }),
+      bc.readContract({ address: b.skewer, abi: skewerAbi, functionName: "nextSkewAt" }),
+      bc.readContract({ address: b.skewer, abi: skewerAbi, functionName: "spotPriceWad" }),
+      bc.readContract({ address: b.skewer, abi: skewerAbi, functionName: "anchorPriceWad" }),
+      bc.getBlock(),
+      lc.getBalance({ address: r }),
+      lc.readContract({ address: SYSTEM_CONTRACT, abi: payableServiceAbi, functionName: "reserves", args: [r] }),
+      lc.readContract({ address: SYSTEM_CONTRACT, abi: payableServiceAbi, functionName: "debt", args: [r] }),
+      lc.readContract({ address: r, abi: reactiveAbi, functionName: "pending" }),
+      lc.readContract({ address: r, abi: reactiveAbi, functionName: "requestCount" }),
+      lc.readContract({ address: r, abi: reactiveAbi, functionName: "policy" }),
+      lc.readContract({ address: r, abi: reactiveAbi, functionName: "paused" }),
+      d.relayer ? bc.getBalance({ address: d.relayer as Address }) : Promise.resolve(null),
+    ]);
+
+    const [loops, band] = await Promise.all([
+      recentLoops(c, d, 8, loopCache).catch(() => [] as LoopStatus[]),
+      bandSeries(block.number, bal0 as bigint, bal1 as bigint).catch(() => null),
+    ]);
+
+    const [r0, r1] = reserves as readonly [bigint, bigint, number];
+    const vp = vPolicy as readonly [number, number, number, number, number];
+    const rp = rPolicy as readonly [number, number, number, number, bigint];
+    send(
+      res,
+      200,
+      {
+        ok: true,
+        deployed: true,
+        now: Number(block.timestamp),
+        baseBlock: Number(block.number),
+        pair: { reserve0: r0, reserve1: r1, priceWad: spot, anchorWad: anchor },
+        vault: {
+          bal0, bal1, weightBps: Number(weightBps), rebalanceCount: Number(rebalanceCount),
+          lastRebalanceAt: Number(lastRebalanceAt), paused: vPaused,
+          policy: { targetWeightBps: vp[0], bandBps: vp[1], maxSlippageBps: vp[2], maxTradeBps: vp[3], cooldownSec: vp[4] },
+        },
+        reactive: {
+          pending, requestCount: Number(requestCount), paused: rPaused,
+          policy: { targetWeightBps: rp[0], bandBps: rp[1], cooldownSec: rp[2], pendingTimeoutSec: rp[3], minTradeValue: rp[4] },
+        },
+        health: {
+          vault: { balance: formatEther(vEth), reserves: formatEther(vRes as bigint), debt: formatEther(vDebt as bigint) },
+          reactive: { balance: formatEther(rEth), reserves: formatEther(rRes as bigint), debt: formatEther(rDebt as bigint) },
+          relayer: relayerBal === null ? null : formatEther(relayerBal as bigint),
+        },
+        skewer: { nextSkewAt: Number(nextSkewAt) },
+        loops,
+        band,
+      },
+      "s-maxage=1, stale-while-revalidate=5",
+    );
+  } catch (e: any) {
+    send(res, 502, { ok: false, deployed: true, error: e?.shortMessage || String(e) }, "s-maxage=1");
+  }
+
+  /** Vault token0 weight over the last ~5 minutes, replayed from pair Sync + vault Holdings logs. */
+  async function bandSeries(latest: bigint, b0Now: bigint, b1Now: bigint) {
+    const from = latest - BAND_WINDOW_BLOCKS;
+    const logs = (await c.baseLogs.getLogs({ address: [b.pair, v], fromBlock: from, toBlock: latest })) as unknown as RawLog[];
+    const points = replayBand(logs, b.pair, v, { bal0: b0Now, bal1: b1Now });
+    return { fromBlock: Number(from), toBlock: Number(latest), blockMs: 200, points };
+  }
+}

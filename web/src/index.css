@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource/geist-sans/400.css";
+@import "@fontsource/geist-sans/500.css";
+@import "@fontsource/geist-sans/600.css";
+@import "@fontsource/geist-mono/400.css";
+@import "@fontsource/geist-mono/500.css";
+@import "@fontsource/instrument-serif/400.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand tokens (color-theme.md). Citron is the only accent. */
+:root{color-scheme:light;--bg:#fafaf7;--surface:#ffffff;--surface-2:#f2f3ef;--border:#85877f;--border-subtle:#dddfd9;--text:#151711;--text-2:#5a5c54;--accent:#c4dc48;--accent-hover:#b5cb33;--on-accent:#151711;--accent-text:#586500;--focus:#151711;--success:#007e46;--warning:#9f6700;--danger:#c22826;--in-band:#0073a1;--out-of-band:#c22859;--rebalancing:#586500;--band-fill:rgb(196 220 72/.22)}
+:root.dark{color-scheme:dark;--bg:#0e0f0c;--surface:#171814;--surface-2:#20211d;--border:#686a62;--border-subtle:#2d2e29;--text:#f3f4f0;--text-2:#aaaca5;--accent:#c4dc48;--accent-hover:#d5ec67;--on-accent:#0e0f0c;--accent-text:#c4dc48;--focus:#c4dc48;--success:#63d18f;--warning:#f5b75b;--danger:#f97770;--in-band:#67c4f2;--out-of-band:#fd7b97;--rebalancing:#c4dc48;--band-fill:rgb(196 220 72/.10)}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-in-band: var(--in-band);
+  --color-out-of-band: var(--out-of-band);
+  --color-rebalancing: var(--rebalancing);
+  --font-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.btn-accent { background: var(--accent); color: var(--on-accent); }
+.btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+:root:not(.dark) .btn-accent { border: 1px solid var(--text); }
+
+/* The one celebration: a 600 ms citron pulse on the weight marker. */
+@keyframes kairos-pulse { 0% { r: 5; opacity: 1 } 60% { r: 14; opacity: .35 } 100% { r: 5; opacity: 0 } }
+.pulse { animation: kairos-pulse 600ms ease-out 1; fill: var(--accent); }
+@keyframes kairos-blink { 50% { opacity: .35 } }
+.waiting { animation: kairos-blink 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pulse, .waiting { animation: none; }
+}
