@@ -1,1 +1,447 @@
-{ "generatedAt": null, "summary": null, "runs": [] }
+{
+  "generatedAt": "2026-11-15T11:22:42.902Z",
+  "pollMs": 50,
+  "rpc": {
+    "base": "https://sepolia.base.org",
+    "baseLogs": "https://base-sepolia-rpc.publicnode.com",
+    "lasna": "https://lasna-rpc.rnk.dev/"
+  },
+  "summary": {
+    "full": {
+      "p50": 2069,
+      "p95": 3606,
+      "min": 1520,
+      "max": 3606,
+      "n": 10
+    },
+    "originToCallback": {
+      "p50": 1677,
+      "p95": 3087,
+      "min": 1031,
+      "max": 3087,
+      "n": 10
+    },
+    "originToReact": {
+      "p50": 1247,
+      "p95": 2666,
+      "min": 605,
+      "max": 2666,
+      "n": 10
+    },
+    "reactToCallback": {
+      "p50": 421,
+      "p95": 607,
+      "min": 245,
+      "max": 607,
+      "n": 10
+    },
+    "callbackSeenWs": {
+      "p50": 1942,
+      "p95": 3504,
+      "min": 1444,
+      "max": 3504,
+      "n": 10
+    },
+    "baseDeltaMs": {
+      "p50": 1600,
+      "p95": 3000,
+      "min": 1000,
+      "max": 3000,
+      "n": 10
+    },
+    "passed": 10,
+    "total": 10
+  },
+  "runs": [
+    {
+      "run": 1,
+      "at": "2026-11-15T11:20:52.414Z",
+      "originTx": "0x523a4cb717c4f35d6655d11a0dfe49d68663c76a4f3ea8ee3a301dfc9e8f0162",
+      "reactTx": "0xb9b109c739c400d03fef29591534a504835370e3de0c14c37fb0716913995fc4",
+      "callbackTx": "0x07b3bed3644ce842d288b1b7ac09a32dd78cc459394dda338795925dce7a52c4",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 449,
+        "reactSeen": 1706,
+        "callbackSeen": 2069,
+        "callbackSeenWs": 2042
+      },
+      "legs": {
+        "originToReact": 1257,
+        "reactToCallback": 363,
+        "originToCallback": 1620,
+        "full": 2069
+      },
+      "blocks": {
+        "origin": 59098921,
+        "lasna": 8404362,
+        "callback": 59098929,
+        "baseDelta": 8,
+        "baseDeltaMs": 1600
+      },
+      "tsDelta": {
+        "originToReact": -1,
+        "reactToCallback": 2,
+        "full": 1
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x523a4cb717c4f35d6655d11a0dfe49d68663c76a4f3ea8ee3a301dfc9e8f0162",
+        "react": "https://lasna.reactscan.net/tx/0xb9b109c739c400d03fef29591534a504835370e3de0c14c37fb0716913995fc4",
+        "callback": "https://sepolia.basescan.org/tx/0x07b3bed3644ce842d288b1b7ac09a32dd78cc459394dda338795925dce7a52c4"
+      },
+      "ok": true
+    },
+    {
+      "run": 2,
+      "at": "2026-11-15T11:21:04.563Z",
+      "originTx": "0x89b32a13307944f47b74cba9edfb7a427ec241a8139e8f558ac2e47d098c45b8",
+      "reactTx": "0xc4a416b715643b180206e70596fd85e18cef7301d65137c459c840b940880354",
+      "callbackTx": "0xa1fdbd036cc8ac43d657e6cd21a5051d664cdc4febba7486ef0308a9f26c59c0",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 519,
+        "reactSeen": 3185,
+        "callbackSeen": 3606,
+        "callbackSeenWs": 3504
+      },
+      "legs": {
+        "originToReact": 2666,
+        "reactToCallback": 421,
+        "originToCallback": 3087,
+        "full": 3606
+      },
+      "blocks": {
+        "origin": 59098982,
+        "lasna": 8404375,
+        "callback": 59098997,
+        "baseDelta": 15,
+        "baseDeltaMs": 3000
+      },
+      "tsDelta": {
+        "originToReact": 1,
+        "reactToCallback": 2,
+        "full": 3
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x89b32a13307944f47b74cba9edfb7a427ec241a8139e8f558ac2e47d098c45b8",
+        "react": "https://lasna.reactscan.net/tx/0xc4a416b715643b180206e70596fd85e18cef7301d65137c459c840b940880354",
+        "callback": "https://sepolia.basescan.org/tx/0xa1fdbd036cc8ac43d657e6cd21a5051d664cdc4febba7486ef0308a9f26c59c0"
+      },
+      "ok": true
+    },
+    {
+      "run": 3,
+      "at": "2026-11-15T11:21:16.330Z",
+      "originTx": "0x6f475c07029739d7c911cf5642a7c6f85964c17db8b65f1b25e39043cf13233b",
+      "reactTx": "0x143718bb1bfbade4b0afed4240991b797dac8025a68c6167b3cb6342b79b9180",
+      "callbackTx": "0x65465fdd128c707bb0a587b953176b2b4db94054e0bd123c9fb0197f5b1d590f",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 395,
+        "reactSeen": 1939,
+        "callbackSeen": 2184,
+        "callbackSeenWs": 2136
+      },
+      "legs": {
+        "originToReact": 1544,
+        "reactToCallback": 245,
+        "originToCallback": 1789,
+        "full": 2184
+      },
+      "blocks": {
+        "origin": 59099040,
+        "lasna": 8404385,
+        "callback": 59099049,
+        "baseDelta": 9,
+        "baseDeltaMs": 1800
+      },
+      "tsDelta": {
+        "originToReact": 0,
+        "reactToCallback": 2,
+        "full": 2
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x6f475c07029739d7c911cf5642a7c6f85964c17db8b65f1b25e39043cf13233b",
+        "react": "https://lasna.reactscan.net/tx/0x143718bb1bfbade4b0afed4240991b797dac8025a68c6167b3cb6342b79b9180",
+        "callback": "https://sepolia.basescan.org/tx/0x65465fdd128c707bb0a587b953176b2b4db94054e0bd123c9fb0197f5b1d590f"
+      },
+      "ok": true
+    },
+    {
+      "run": 4,
+      "at": "2026-11-15T11:21:28.318Z",
+      "originTx": "0x9fde58ae2a42b4fe8f72769c92e27486b2b87af32df218a3bcec654c9446be1e",
+      "reactTx": "0x3a6d3a3d7eb4542fb59ec57a36a841894fde2d638413bf72f27931dee6358d6b",
+      "callbackTx": "0xaa9f09b9a878e5617444218911a27426c178c4b731df0f92de6c98d1d80dd70c",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 403,
+        "reactSeen": 1425,
+        "callbackSeen": 2020,
+        "callbackSeenWs": 1942
+      },
+      "legs": {
+        "originToReact": 1022,
+        "reactToCallback": 595,
+        "originToCallback": 1617,
+        "full": 2020
+      },
+      "blocks": {
+        "origin": 59099100,
+        "lasna": 8404396,
+        "callback": 59099108,
+        "baseDelta": 8,
+        "baseDeltaMs": 1600
+      },
+      "tsDelta": {
+        "originToReact": 0,
+        "reactToCallback": 2,
+        "full": 2
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x9fde58ae2a42b4fe8f72769c92e27486b2b87af32df218a3bcec654c9446be1e",
+        "react": "https://lasna.reactscan.net/tx/0x3a6d3a3d7eb4542fb59ec57a36a841894fde2d638413bf72f27931dee6358d6b",
+        "callback": "https://sepolia.basescan.org/tx/0xaa9f09b9a878e5617444218911a27426c178c4b731df0f92de6c98d1d80dd70c"
+      },
+      "ok": true
+    },
+    {
+      "run": 5,
+      "at": "2026-11-15T11:21:40.311Z",
+      "originTx": "0xbeac50d246bba05c67f3f3b571cae49de22662874c0d7bccd9d11e988c2ff39d",
+      "reactTx": "0x4e44d202f4027e2126b27ec07e86c6f4f256c5a1c696982d88333ebb4ff30577",
+      "callbackTx": "0xb97e8d99fd62eeeba7c8732c8efef69ccc3e81593c977489bdbfe025efe7d565",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 579,
+        "reactSeen": 1184,
+        "callbackSeen": 1791,
+        "callbackSeenWs": 1766
+      },
+      "legs": {
+        "originToReact": 605,
+        "reactToCallback": 607,
+        "originToCallback": 1212,
+        "full": 1791
+      },
+      "blocks": {
+        "origin": 59099160,
+        "lasna": 8404407,
+        "callback": 59099167,
+        "baseDelta": 7,
+        "baseDeltaMs": 1400
+      },
+      "tsDelta": {
+        "originToReact": 0,
+        "reactToCallback": 2,
+        "full": 2
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0xbeac50d246bba05c67f3f3b571cae49de22662874c0d7bccd9d11e988c2ff39d",
+        "react": "https://lasna.reactscan.net/tx/0x4e44d202f4027e2126b27ec07e86c6f4f256c5a1c696982d88333ebb4ff30577",
+        "callback": "https://sepolia.basescan.org/tx/0xb97e8d99fd62eeeba7c8732c8efef69ccc3e81593c977489bdbfe025efe7d565"
+      },
+      "ok": true
+    },
+    {
+      "run": 6,
+      "at": "2026-11-15T11:21:52.424Z",
+      "originTx": "0x675e2fde05316657a61252ed61671e2849a502ec594eb92700c6f7560ae9e53f",
+      "reactTx": "0x15261e052afa44e6d507631caa72838ad2c21aa6fe998623022725236c731904",
+      "callbackTx": "0x216cb693cf348808b9dcf1339e25a0ed45027f34ebd814bb0dd0205d5e38f8c4",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 483,
+        "reactSeen": 2876,
+        "callbackSeen": 3443,
+        "callbackSeenWs": 3431
+      },
+      "legs": {
+        "originToReact": 2393,
+        "reactToCallback": 567,
+        "originToCallback": 2960,
+        "full": 3443
+      },
+      "blocks": {
+        "origin": 59099221,
+        "lasna": 8404420,
+        "callback": 59099236,
+        "baseDelta": 15,
+        "baseDeltaMs": 3000
+      },
+      "tsDelta": {
+        "originToReact": 1,
+        "reactToCallback": 2,
+        "full": 3
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x675e2fde05316657a61252ed61671e2849a502ec594eb92700c6f7560ae9e53f",
+        "react": "https://lasna.reactscan.net/tx/0x15261e052afa44e6d507631caa72838ad2c21aa6fe998623022725236c731904",
+        "callback": "https://sepolia.basescan.org/tx/0x216cb693cf348808b9dcf1339e25a0ed45027f34ebd814bb0dd0205d5e38f8c4"
+      },
+      "ok": true
+    },
+    {
+      "run": 7,
+      "at": "2026-11-15T11:22:04.355Z",
+      "originTx": "0x7bd0a1da3be4a079490670389858c4e670ab08214b241191f740a8a5e9562d0f",
+      "reactTx": "0xc3059b568c9dc2cf4e47133178d37b2e68e826352f5ce1d20c10a9060f2e344a",
+      "callbackTx": "0x72f65563ef2aa46dd8b9324d7917cef640764bf3e1e2e8d79999b6b624bc9fb9",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 302,
+        "reactSeen": 1503,
+        "callbackSeen": 1979,
+        "callbackSeenWs": 1899
+      },
+      "legs": {
+        "originToReact": 1201,
+        "reactToCallback": 476,
+        "originToCallback": 1677,
+        "full": 1979
+      },
+      "blocks": {
+        "origin": 59099280,
+        "lasna": 8404430,
+        "callback": 59099288,
+        "baseDelta": 8,
+        "baseDeltaMs": 1600
+      },
+      "tsDelta": {
+        "originToReact": 0,
+        "reactToCallback": 2,
+        "full": 2
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x7bd0a1da3be4a079490670389858c4e670ab08214b241191f740a8a5e9562d0f",
+        "react": "https://lasna.reactscan.net/tx/0xc3059b568c9dc2cf4e47133178d37b2e68e826352f5ce1d20c10a9060f2e344a",
+        "callback": "https://sepolia.basescan.org/tx/0x72f65563ef2aa46dd8b9324d7917cef640764bf3e1e2e8d79999b6b624bc9fb9"
+      },
+      "ok": true
+    },
+    {
+      "run": 8,
+      "at": "2026-11-15T11:22:16.421Z",
+      "originTx": "0x5bc7c7cdbeab34630d7cae032287414b7a0221cf383adb14764b3945dd193d04",
+      "reactTx": "0xc277c2dd52f03dc119c7464ffefece4d7879c6761d920ae6314e913c30962c9a",
+      "callbackTx": "0xb0208cd393b9861e324014b5ac75c4050730fc412581b1969c47fa6a9dd6285e",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 489,
+        "reactSeen": 1102,
+        "callbackSeen": 1520,
+        "callbackSeenWs": 1444
+      },
+      "legs": {
+        "originToReact": 613,
+        "reactToCallback": 418,
+        "originToCallback": 1031,
+        "full": 1520
+      },
+      "blocks": {
+        "origin": 59099341,
+        "lasna": 8404441,
+        "callback": 59099346,
+        "baseDelta": 5,
+        "baseDeltaMs": 1000
+      },
+      "tsDelta": {
+        "originToReact": -1,
+        "reactToCallback": 2,
+        "full": 1
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x5bc7c7cdbeab34630d7cae032287414b7a0221cf383adb14764b3945dd193d04",
+        "react": "https://lasna.reactscan.net/tx/0xc277c2dd52f03dc119c7464ffefece4d7879c6761d920ae6314e913c30962c9a",
+        "callback": "https://sepolia.basescan.org/tx/0xb0208cd393b9861e324014b5ac75c4050730fc412581b1969c47fa6a9dd6285e"
+      },
+      "ok": true
+    },
+    {
+      "run": 9,
+      "at": "2026-11-15T11:22:28.455Z",
+      "originTx": "0x11f34253e191cc1e1bd4967ae5c0c56d6c72d745931b196ea1fe753992685092",
+      "reactTx": "0x4089015fd5e169f9dfb1a59bdfa11cdbba73985684bc3077aa838567a0c609e2",
+      "callbackTx": "0xebe8610d128f5330780343354a8ffbd91632f287b1259c0a0226a2af3b74fe9f",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 408,
+        "reactSeen": 1899,
+        "callbackSeen": 2261,
+        "callbackSeenWs": 2217
+      },
+      "legs": {
+        "originToReact": 1491,
+        "reactToCallback": 362,
+        "originToCallback": 1853,
+        "full": 2261
+      },
+      "blocks": {
+        "origin": 59099401,
+        "lasna": 8404453,
+        "callback": 59099410,
+        "baseDelta": 9,
+        "baseDeltaMs": 1800
+      },
+      "tsDelta": {
+        "originToReact": 0,
+        "reactToCallback": 1,
+        "full": 1
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0x11f34253e191cc1e1bd4967ae5c0c56d6c72d745931b196ea1fe753992685092",
+        "react": "https://lasna.reactscan.net/tx/0x4089015fd5e169f9dfb1a59bdfa11cdbba73985684bc3077aa838567a0c609e2",
+        "callback": "https://sepolia.basescan.org/tx/0xebe8610d128f5330780343354a8ffbd91632f287b1259c0a0226a2af3b74fe9f"
+      },
+      "ok": true
+    },
+    {
+      "run": 10,
+      "at": "2026-11-15T11:22:40.343Z",
+      "originTx": "0xf73749f2352908e90e1e80bc220ac06183f10c3183e08dfec5af555a7b0ac278",
+      "reactTx": "0x95a9d5d9e2afc9e3cdd1bf0c9a9983df428380ceaefbe7d13f98df55e227f283",
+      "callbackTx": "0x0e772fe30d5d226b08cb77d764764715eea3db369ad4b7c572675ee49b5b8d17",
+      "decision": "rebalance requested",
+      "callbackKind": "rebalanced",
+      "ms": {
+        "originSeen": 306,
+        "reactSeen": 1553,
+        "callbackSeen": 2084,
+        "callbackSeenWs": 1907
+      },
+      "legs": {
+        "originToReact": 1247,
+        "reactToCallback": 531,
+        "originToCallback": 1778,
+        "full": 2084
+      },
+      "blocks": {
+        "origin": 59099460,
+        "lasna": 8404464,
+        "callback": 59099468,
+        "baseDelta": 8,
+        "baseDeltaMs": 1600
+      },
+      "tsDelta": {
+        "originToReact": 0,
+        "reactToCallback": 2,
+        "full": 2
+      },
+      "links": {
+        "origin": "https://sepolia.basescan.org/tx/0xf73749f2352908e90e1e80bc220ac06183f10c3183e08dfec5af555a7b0ac278",
+        "react": "https://lasna.reactscan.net/tx/0x95a9d5d9e2afc9e3cdd1bf0c9a9983df428380ceaefbe7d13f98df55e227f283",
+        "callback": "https://sepolia.basescan.org/tx/0x0e772fe30d5d226b08cb77d764764715eea3db369ad4b7c572675ee49b5b8d17"
+      },
+      "ok": true
+    }
+  ]
+}

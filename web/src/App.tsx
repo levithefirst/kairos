@@ -79,7 +79,7 @@ export default function App() {
           deployed={!!d}
         />
 
-        <div className="mx-auto grid max-w-5xl gap-4 px-4">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
           {!d && (
             <Card title="Status">
               <p className="text-sm text-text-2">

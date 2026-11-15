@@ -50,8 +50,9 @@ export function BandView(p: Props) {
   // Step series ending at "now".
   const series = useMemo(() => {
     const s = p.points.map((pt) => ({ block: pt.block, w: toEth(pt.w), kind: pt.kind }));
-    const startW = s.length ? s[0].w : toEth(p.weightNowBps);
-    return [{ block: p.fromBlock, w: startW, kind: "sync" as const }, ...s, { block: p.toBlock, w: toEth(p.weightNowBps), kind: "sync" as const }];
+    const now = { block: p.toBlock, w: toEth(p.weightNowBps), kind: "sync" as const };
+    // The weight before the first in-window event is not known: start the line at that event.
+    return s.length ? [...s, now] : [{ block: p.fromBlock, w: now.w, kind: "sync" as const }, now];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.points, p.fromBlock, p.toBlock, p.weightNowBps, p.ethIsToken0]);
 
@@ -90,7 +91,7 @@ export function BandView(p: Props) {
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full touch-none select-none"
+        className="block h-auto w-full max-w-full touch-none select-none"
         role="img"
         aria-label={`kETH weight over the last 5 minutes. Now ${pct(nowW)}, target ${pct(target)} ± ${pct(p.bandBps)}.`}
         onPointerMove={onMove}

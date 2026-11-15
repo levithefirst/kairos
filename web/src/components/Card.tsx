@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 export function Card({ title, children, right, id }: { title: string; children: ReactNode; right?: ReactNode; id?: string }) {
   return (
-    <section id={id} className="rounded-xl border border-border-subtle bg-surface p-4 sm:p-5" aria-labelledby={id ? `${id}-h` : undefined}>
+    <section id={id} className="min-w-0 rounded-xl border border-border-subtle bg-surface p-4 sm:p-5" aria-labelledby={id ? `${id}-h` : undefined}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id={id ? `${id}-h` : undefined} className="text-sm font-semibold tracking-wide text-text-2 uppercase">
           {title}

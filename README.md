@@ -9,22 +9,32 @@ instant a market move pushes it out. A Reactive contract on Lasna watches the po
 in `react()`, and calls back to the vault, which **actually swaps on a real Uniswap V2 pair**. No keeper bot, no
 cron, no human. The full loop is measured in milliseconds, per leg.
 
-**Live demo:** _URL pending Vercel import (docs/HANDOFF.md §3)_ · **20 s GIF:** _placeholder, recorded with the demo video_ ·
+**Live demo:** _Vercel URL pending import (docs/HANDOFF.md §3)_ · contracts are live on testnet now · **20 s GIF:** _placeholder, recorded with the demo video_ ·
 Reactive Omni Buildathon, track **Every Second Counts**.
 
 ---
 
 ## The loop in numbers
 
-_Filled in from [`docs/LATENCY.md`](docs/LATENCY.md) after the first 10-run batch on testnet (deployment is waiting on
-faucet funds, see [`docs/HANDOFF.md`](docs/HANDOFF.md))._
+10/10 live runs on Base Sepolia + Lasna, 15 Nov 2026 ([`docs/LATENCY.md`](docs/LATENCY.md), method and error bars included).
 
-| | p50 | p95 |
-|---|---:|---:|
-| Full loop: skew sent → vault swap seen (client-observed) | _pending_ | _pending_ |
-| On-chain: Base blocks between origin and callback × 200 ms | _pending_ | _pending_ |
+| | p50 | p95 | min |
+|---|---:|---:|---:|
+| **Full loop**: skew sent → vault swap seen (client-observed, 50 ms polling) | **2,069 ms** | 3,606 ms | 1,520 ms |
+| Origin receipt seen → vault swap seen | 1,677 ms | 3,087 ms | 1,031 ms |
+| On-chain: Base blocks from origin to callback × 200 ms | 1,600 ms | 3,000 ms | 1,000 ms |
+| Leg: react (Lasna) seen → callback (Base) seen | 421 ms | 607 ms | 245 ms |
 
-Example triplets (origin → react → callback): _pending_
+The target was p50 ≤ 2,000 ms; we measured 2,069 ms. About 60% of it is the origin → react leg (the Reactive
+Network picking up the Base block and Lasna including `react()`), which Kairos does not control; the profile is in LATENCY.md.
+
+Example triplets (① origin on Base → ② react on Lasna → ③ callback swap on Base):
+
+| | ① Origin | ② React | ③ Callback | full ms | on-chain ms |
+|---|---|---|---|---:|---:|
+| run #8 | [0x5bc7c7cd…3d04](https://sepolia.basescan.org/tx/0x5bc7c7cdbeab34630d7cae032287414b7a0221cf383adb14764b3945dd193d04) | [0xc277c2dd…2c9a](https://lasna.reactscan.net/tx/0xc277c2dd52f03dc119c7464ffefece4d7879c6761d920ae6314e913c30962c9a) | [0xb0208cd3…285e](https://sepolia.basescan.org/tx/0xb0208cd393b9861e324014b5ac75c4050730fc412581b1969c47fa6a9dd6285e) | 1,520 | 1,000 |
+| run #1 | [0x523a4cb7…0162](https://sepolia.basescan.org/tx/0x523a4cb717c4f35d6655d11a0dfe49d68663c76a4f3ea8ee3a301dfc9e8f0162) | [0xb9b109c7…5fc4](https://lasna.reactscan.net/tx/0xb9b109c739c400d03fef29591534a504835370e3de0c14c37fb0716913995fc4) | [0x07b3bed3…52c4](https://sepolia.basescan.org/tx/0x07b3bed3644ce842d288b1b7ac09a32dd78cc459394dda338795925dce7a52c4) | 2,069 | 1,600 |
+| run #10 | [0xf73749f2…c278](https://sepolia.basescan.org/tx/0xf73749f2352908e90e1e80bc220ac06183f10c3183e08dfec5af555a7b0ac278) | [0x95a9d5d9…f283](https://lasna.reactscan.net/tx/0x95a9d5d9e2afc9e3cdd1bf0c9a9983df428380ceaefbe7d13f98df55e227f283) | [0x0e772fe3…8d17](https://sepolia.basescan.org/tx/0x0e772fe30d5d226b08cb77d764764715eea3db369ad4b7c572675ee49b5b8d17) | 2,084 | 1,600 |
 
 ## The problem
 
@@ -83,8 +93,8 @@ Deeper: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | ✅ | Reserves funded on both sides; public `coverDebt()` on both; health in the UI; `scripts/health.ts` | [KairosVault.sol:196](contracts/src/KairosVault.sol#L196), [KairosReactive.sol:179](contracts/src/KairosReactive.sol#L179) |
 | ✅ | Timestamps, never block counts, for every timer (vault cooldown, reactive cooldown + pending timeout, skewer cooldown); a test fails if `block.number` appears in `src/` | [NoBlockNumber.t.sol](contracts/test/NoBlockNumber.t.sol) |
 | ✅ | Solidity 0.8.29, `reactive-lib-omni` pinned at `3ade0dc`, no ReactVM / `vmOnly` / `Callback` event / Kopli | [foundry.toml](contracts/foundry.toml), [.gitmodules](.gitmodules) |
-| ⏳ | Sourcify-verified on 84532 and 5318007 | after deploy: `scripts/verify.sh`, links in [DEPLOYMENTS.md](docs/DEPLOYMENTS.md) |
-| ⏳ | Full-loop latency, per leg, ≥ 10 runs, p50/p95, method stated | after deploy: [LATENCY.md](docs/LATENCY.md) |
+| ✅ | Sourcify-verified on 84532 and 5318007 (all 7 contracts, exact_match) | [DEPLOYMENTS.md](docs/DEPLOYMENTS.md) |
+| ✅ | Full-loop latency, per leg, ≥ 10 runs, p50/p95, method stated (p50 2,069 ms, 10/10 passed) | [LATENCY.md](docs/LATENCY.md) |
 | ✅ | Lasna only, testnet only | |
 
 ## Judging criteria → evidence
@@ -98,8 +108,14 @@ Deeper: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Deployed addresses
 
-_Pending testnet funds._ Addresses, explorer and Sourcify links land in [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md) and
-[`deployments/`](deployments/) the moment `npm run deploy` finishes.
+| Contract | Chain | Address | Sourcify |
+|---|---|---|---|
+| KairosVault | Base Sepolia | [`0x52af0313387d9b30120376e6a8ffd86ed65ba211`](https://sepolia.basescan.org/address/0x52af0313387d9b30120376e6a8ffd86ed65ba211) | [exact_match](https://repo.sourcify.dev/84532/0x52af0313387d9b30120376e6a8ffd86ed65ba211) |
+| KairosReactive | Lasna | [`0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6`](https://lasna.reactscan.net/address/0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6) | [exact_match](https://repo.sourcify.dev/5318007/0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6) |
+| KairosSkewer (permissionless `skew()`) | Base Sepolia | [`0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b`](https://sepolia.basescan.org/address/0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b#writeContract) | [exact_match](https://repo.sourcify.dev/84532/0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b) |
+| Uniswap V2 pair kETH/kUSD | Base Sepolia | [`0xAebc90AD9703155161D85011979a3Db9A8d34E02`](https://sepolia.basescan.org/address/0xAebc90AD9703155161D85011979a3Db9A8d34E02) | [exact_match](https://repo.sourcify.dev/84532/0xAebc90AD9703155161D85011979a3Db9A8d34E02) |
+
+Factory, tokens, deploy blocks, wiring checks and actual spend: [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
 ## Reproduce it
 

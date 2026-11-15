@@ -10,7 +10,12 @@ measurements, docs). Steps are numbered and copy-pasteable. Do them in order; ea
 
 ---
 
-## 1. Funding (blocks: deploy, live loop, latency runs)
+## 1. Funding ✅ done 15 Nov 2026
+
+0.6 ETH received; 0.25 ETH converted to 25 lREACT; contracts deployed (see docs/DEPLOYMENTS.md). Keep this
+section for top-ups: if `npm run health` reports LOW and the deployer is short, use the faucets below.
+
+### Original funding steps
 
 **Send Base Sepolia ETH to the deployer:**
 
@@ -53,7 +58,7 @@ Check the balance any time: https://sepolia.basescan.org/address/0xa71Ec4CE4E12b
 
 ## 2. Relayer key (guest "Skew the pool" button)
 
-Status: **done by the bot.** Public address received: `0x3E758dA840452805B6bD3A6fD1048E7BFeD2E34b`.
+Status: **done by the bot.** Balance after funding the deployer: 0.075 ETH (≈ 2,000+ guest skews). Public address received: `0x3E758dA840452805B6bD3A6fD1048E7BFeD2E34b`.
 
 - The relayer key was generated off-repo by the bot. Claude Code never sees it.
 - `npm run deploy` funds the relayer with 0.02 Base Sepolia ETH from the deployer automatically.
@@ -63,7 +68,7 @@ Status: **done by the bot.** Public address received: `0x3E758dA840452805B6bD3A6
 
 ## 3. Vercel (live site)
 
-Do this after step 1 has been completed and Claude Code has pushed `web/src/deployments.json` with real addresses.
+**Ready now:** real addresses are committed (`web/shared/deployments.gen.ts`, `web/src/deployments.json`).
 
 1. https://vercel.com/new → Import Git Repository → `levithefirst/kairos` (private; grant the Vercel GitHub
    app access to that one repo only).

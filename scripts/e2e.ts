@@ -179,6 +179,13 @@ const stats = (xs: (number | null)[]) => {
 };
 
 async function main() {
+  if (args.includes("--md-only")) {
+    const { readFileSync } = await import("node:fs");
+    const o = JSON.parse(readFileSync(resolve(ROOT, "web/public/runs.json"), "utf8"));
+    writeFileSync(resolve(ROOT, "docs/LATENCY.md"), latencyMd(o));
+    console.log("rebuilt docs/LATENCY.md from web/public/runs.json");
+    process.exit(0);
+  }
   let ws: any = null;
   try {
     ws = createPublicClient({ chain: baseSepolia, transport: webSocket(env.baseWs, { retryCount: 1 }) });
@@ -227,6 +234,11 @@ async function main() {
   process.exit(0);
 }
 
+const share = (a: number | null, b: number | null) => (a === null || !b ? "-" : `${Math.round((a / b) * 100)}%`);
+const mm = (xs: (number | null)[]) => {
+  const v = xs.filter((x): x is number => x !== null);
+  return v.length ? `${Math.min(...v)}–${Math.max(...v)}` : "-";
+};
 const short = (h: string | null) => (h ? `${h.slice(0, 10)}…${h.slice(-4)}` : "-");
 function latencyMd(o: any) {
   const s = o.summary;
@@ -254,6 +266,16 @@ Passed: **${s.passed}/${s.total}** runs (each must complete all three legs as a 
 | # | ① Origin (Base) | ② React (Lasna) | ③ Callback (Base) | origin seen ms | ①→② ms | ②→③ ms | full ms | ws ms | Base blocks (≈ms) | ts Δ s (①→② / ②→③ / full) | ok |
 |---|---|---|---|---:|---:|---:|---:|---:|---|---|---|
 ${o.runs.map(row).join("\n")}
+
+## Where the time goes (profile)
+
+| Leg | p50 ms | share of p50 full | spread (min–max) | what it is |
+|---|---:|---:|---|---|
+| send → origin receipt seen | ${pct(o.runs.map((r: Run) => r.ms.originSeen).filter((x: any) => x !== null), 50)} | ${share(pct(o.runs.map((r: Run) => r.ms.originSeen).filter((x: any) => x !== null), 50), s.full.p50)} | ${mm(o.runs.map((r: Run) => r.ms.originSeen))} | Base inclusion (~200 ms blocks) + public-RPC receipt lag |
+| origin → react (Lasna) | ${s.originToReact.p50} | ${share(s.originToReact.p50, s.full.p50)} | ${s.originToReact.min}–${s.originToReact.max} | Reactive Network observes the Base block, Lasna includes react() (~1 s blocks). **Dominant and most variable leg; not controllable by Kairos.** |
+| react → callback (Base) | ${s.reactToCallback.p50} | ${share(s.reactToCallback.p50, s.full.p50)} | ${s.reactToCallback.min}–${s.reactToCallback.max} | proxy posts the callback, Base includes the vault swap, log RPC indexes it |
+
+${s.full.p50 <= 2000 ? `p50 full loop ${s.full.p50} ms meets the 2,000 ms target.` : `p50 full loop ${s.full.p50} ms is above the 2,000 ms target. The excess sits in the origin → react leg (Lasna pickup + inclusion), which Kairos does not control; the on-chain origin → callback figure (Base blocks × 200 ms) has p50 ${s.baseDeltaMs.p50} ms.`}
 
 ## Method and error bars
 
