@@ -21,15 +21,17 @@ test("one click: a new live loop completes on screen in < 10 s", async ({ page }
   // wait out any cooldown left by a previous run (≤ 15 s)
   await expect(page.getByRole("button", { name: "Skew the pool" })).toBeEnabled({ timeout: 16_000 });
   const before = await page.getByRole("list", { name: /The loop/ }).getByRole("listitem").nth(0).getByRole("link").getAttribute("href").catch(() => null);
-  let t1 = Date.now();
+  // click() waits if a state refresh briefly turns the button into "Ready in N s" (cooldown from a previous
+  // skew). Start the clock when the click has actually happened, not before the wait.
   await page.getByRole("button", { name: "Skew the pool" }).click();
+  let t1 = Date.now();
   // Best-effort per-visitor limit (15 s) can catch the second project's click: wait it out once and retry.
   const limited = page.getByRole("status").filter({ hasText: /per visitor|just skewed|someone else/ });
   if (await limited.waitFor({ state: "visible", timeout: 1_500 }).then(() => true, () => false)) {
     await page.waitForTimeout(16_000);
     await expect(page.getByRole("button", { name: "Skew the pool" })).toBeEnabled({ timeout: 16_000 });
-    t1 = Date.now();
     await page.getByRole("button", { name: "Skew the pool" }).click();
+    t1 = Date.now();
   }
   const cb = page.getByRole("list", { name: /The loop/ }).getByRole("listitem").nth(2).getByRole("link");
   await expect(async () => {
