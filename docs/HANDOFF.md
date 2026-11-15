@@ -25,6 +25,11 @@ This is a throwaway testnet key generated for this project. It owns the demo con
 | Minimum to start deploying | **0.2 ETH** | ~0.03 deploy + reserves, 0.02 relayer gas, 0.1 → 10 lREACT |
 | Target for 14 days of judging | **0.5 ETH** total | each live loop costs ~0.056 lREACT on Lasna (3 react() runs at 100 gwei); 0.25 ETH → 25 lREACT ≈ 450 loops |
 
+**Fastest route [checked 15 Nov 2026]:** the guest relayer `0x3E758dA840452805B6bD3A6fD1048E7BFeD2E34b` already
+holds **0.675 Base Sepolia ETH**, but it only needs ~0.02–0.05. Whoever holds the relayer key (the bot) can send
+**0.6 ETH from the relayer to the deployer** above, in any wallet, on Base Sepolia. That covers the full 0.5 ETH target
+in one step and leaves ~0.075 ETH of guest gas on the relayer. If you do this, skip the faucets below.
+
 Base Sepolia ETH costs almost nothing per transaction. The real spend is converting ETH to lREACT
 (1 ETH → 100 lREACT, via the official faucet contract, which Claude Code calls itself).
 
