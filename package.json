@@ -1,0 +1,25 @@
+{
+  "name": "kairos-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "tsx scripts/deploy.ts",
+    "test:loop": "tsx scripts/e2e.ts",
+    "health": "tsx scripts/health.ts",
+    "topup": "tsx scripts/topup.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "secrets": "bash scripts/check-secrets.sh"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "viem": "^2.57.20"
+  }
+}

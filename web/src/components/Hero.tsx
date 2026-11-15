@@ -1,0 +1,219 @@
+import type { LiveRun, StateResponse } from "../lib/types";
+import { explorer, code } from "../lib/links";
+import { fmtMs, short, pct } from "../lib/format";
+import { DECISION_LABEL } from "../../shared/abi";
+
+type Props = {
+  run: LiveRun | null;
+  busy: boolean;
+  message: { text: string; fallback?: boolean; secondsLeft?: number } | null;
+  cooldownLeft: number;
+  onSkew: () => void;
+  skewerAddr?: string;
+  ethIsToken0: boolean;
+  deployed: boolean;
+};
+
+type NodeState = "idle" | "waiting" | "done" | "skipped";
+
+function Node(p: {
+  n: string;
+  title: string;
+  chain: string;
+  state: NodeState;
+  tx?: string;
+  href?: string;
+  detail?: string;
+  ms?: number;
+  msLabel?: string;
+}) {
+  const ring =
+    p.state === "done"
+      ? "border-accent-text"
+      : p.state === "skipped"
+        ? "border-warning"
+        : p.state === "waiting"
+          ? "border-border waiting"
+          : "border-border-subtle";
+  return (
+    <li className={`relative flex-1 min-w-0 rounded-lg border bg-surface p-3 ${ring}`} aria-busy={p.state === "waiting"}>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs text-text-2">
+          <span className="num mr-1 text-accent-text">{p.n}</span>
+          {p.title}
+        </span>
+        <span className="text-[11px] text-text-2 truncate">{p.chain}</span>
+      </div>
+      <div className="mt-2 min-h-[1.25rem] num text-sm">
+        {p.tx ? (
+          <a className="underline decoration-border underline-offset-2 hover:decoration-text" href={p.href} target="_blank" rel="noreferrer">
+            {short(p.tx, 8, 6)}
+          </a>
+        ) : (
+          <span className="text-text-2">{p.state === "waiting" ? "waiting…" : "—"}</span>
+        )}
+      </div>
+      <div className="mt-1 flex items-baseline justify-between gap-2 text-xs text-text-2">
+        <span className="truncate">{p.detail ?? " "}</span>
+        {p.ms !== undefined && (
+          <span className="num shrink-0 text-text">
+            {p.msLabel ?? "+"}
+            {fmtMs(p.ms)} ms
+          </span>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function Hero(p: Props) {
+  const s = p.run?.status ?? null;
+  const live = p.run?.source === "live";
+  const rec = p.run?.recorded;
+
+  // Leg times: live runs are timed by this browser; chain runs use Base blocks × 200 ms; recorded runs use runs.json.
+  let legReact: number | undefined;
+  let legCallback: number | undefined;
+  let full: number | undefined;
+  let fullLabel = "";
+  if (live && p.run) {
+    const { origin, react, callback } = p.run.ms;
+    if (origin !== undefined && react !== undefined) legReact = react - origin;
+    if (react !== undefined && callback !== undefined) legCallback = callback - react;
+    if (p.run.sameTick && origin !== undefined && callback !== undefined) {
+      // react and callback surfaced in the same poll: report the combined leg, not a fake 0
+      legReact = undefined;
+      legCallback = callback - origin;
+    }
+    full = callback;
+    fullLabel = "click → vault swap seen, timed by your browser";
+  } else if (rec) {
+    legReact = rec.legs.originToReact ?? undefined;
+    legCallback = rec.legs.reactToCallback ?? undefined;
+    full = rec.legs.full ?? undefined;
+    fullLabel = `recorded run #${rec.run}: skew sent → vault swap seen`;
+  } else if (s?.baseBlocks !== undefined) {
+    full = s.baseBlocks * 200;
+    fullLabel = `last loop on-chain: ${s.baseBlocks} Base blocks × 200 ms, origin → callback`;
+  }
+
+  const originTx = s?.origin?.tx ?? p.run?.originTx ?? rec?.originTx;
+  const reactTx = s?.react?.tx ?? rec?.reactTx ?? undefined;
+  const cbTx = s?.callback?.tx ?? rec?.callbackTx ?? undefined;
+  // Live: legs not yet seen are "waiting". Prefilled loops: a present hash is "done".
+  const waiting = (have: boolean): NodeState => (have ? "done" : live ? "waiting" : "idle");
+  const reactCode = s?.react?.code;
+  const cb = s?.callback;
+  const weightLabel = (bps?: number) => (bps === undefined ? "" : pct(p.ethIsToken0 ? bps : 10_000 - bps));
+
+  const canClick = p.deployed && !p.busy && p.cooldownLeft <= 0;
+
+  return (
+    <section aria-labelledby="loop-title" className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:pt-12">
+      <p className="font-serif text-3xl leading-tight sm:text-5xl">The right second, every time.</p>
+      <h1 id="loop-title" className="mt-3 max-w-2xl text-base text-text-2 sm:text-lg">
+        Kairos rebalances your vault in the second it drifts, with no keeper. Push the pool out of line and watch a
+        Reactive contract on Lasna decide, then call back to the vault, which swaps on a real Uniswap V2 pair.
+      </h1>
+
+      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-stretch">
+        <div className="flex shrink-0 flex-col gap-2 lg:w-56">
+          <button
+            type="button"
+            onClick={p.onSkew}
+            disabled={!canClick}
+            className="btn-accent h-14 rounded-lg px-6 text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {p.busy ? "Loop running…" : p.cooldownLeft > 0 ? `Ready in ${p.cooldownLeft} s` : "Skew the pool"}
+          </button>
+          <p className="text-xs text-text-2">
+            Moves the kETH price 8% past its anchor with a real swap. No wallet, no signup: a throwaway relayer pays the testnet gas.
+          </p>
+          {p.skewerAddr && (
+            <a className="text-xs underline underline-offset-2 text-text-2 hover:text-text" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
+              Or trigger it yourself on Basescan → skew()
+            </a>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <ol className="flex flex-col gap-2 sm:flex-row" aria-label="The loop: origin, react, callback">
+            <Node
+              n="①"
+              title="Origin · market move"
+              chain="Base Sepolia"
+              state={waiting(live ? !!s?.origin : !!originTx)}
+              tx={originTx}
+              href={originTx ? explorer.baseTx(originTx) : undefined}
+              detail="skew() → pair Sync"
+              ms={live ? p.run?.ms.origin : undefined}
+              msLabel=""
+            />
+            <Node
+              n="②"
+              title="React · policy decision"
+              chain="Reactive Lasna"
+              state={reactCode !== undefined && reactCode !== 9 ? "skipped" : waiting(!!reactTx)}
+              tx={reactTx}
+              href={reactTx ? explorer.lasnaTx(reactTx) : undefined}
+              detail={
+                reactCode !== undefined
+                  ? `${DECISION_LABEL[reactCode] ?? reactCode} · ${weightLabel(s?.react?.weightBps)}`
+                  : rec
+                    ? rec.decision
+                    : "react() reads Sync"
+              }
+              ms={legReact}
+            />
+            <Node
+              n="③"
+              title="Callback · vault swap"
+              chain="Base Sepolia"
+              state={cb?.kind === "skipped" ? "skipped" : live && reactCode !== undefined && reactCode !== 9 ? "idle" : waiting(!!cbTx)}
+              tx={cbTx}
+              href={cbTx ? explorer.baseTx(cbTx) : undefined}
+              detail={
+                cb?.kind === "rebalanced"
+                  ? `${weightLabel(cb.weightBeforeBps)} → ${weightLabel(cb.weightAfterBps)} kETH`
+                  : cb?.kind === "skipped"
+                    ? `skipped: ${cb.reason}`
+                    : rec?.callbackKind ?? "rebalance() swaps"
+              }
+              ms={legCallback}
+              msLabel={live && p.run?.sameTick ? "①→③ +" : undefined}
+            />
+          </ol>
+
+          <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-1" aria-live="polite">
+            <span className="num text-5xl font-medium leading-none sm:text-6xl" data-testid="full-ms">
+              {full !== undefined ? fmtMs(full) : live ? "…" : "—"}
+              <span className="ml-2 text-2xl text-text-2">ms</span>
+            </span>
+            <span className="text-sm text-text-2">{fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}</span>
+          </div>
+          {p.message && (
+            <p role="status" className="mt-3 text-sm text-warning">
+              {p.message.text}
+              {p.message.secondsLeft ? ` (${p.message.secondsLeft} s)` : ""}
+              {p.message.fallback && p.skewerAddr && (
+                <>
+                  {" "}
+                  <a className="underline" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
+                    Use skew() on Basescan
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+          <p className="mt-2 text-xs text-text-2">
+            The three legs are linked on-chain by the skew tx hash: react() reads it from the log and passes it in the{" "}
+            <a className="underline underline-offset-2" href={code("payloadAddress0")} target="_blank" rel="noreferrer">
+              callback payload
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

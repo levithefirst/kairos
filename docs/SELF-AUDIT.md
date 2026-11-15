@@ -1,0 +1,55 @@
+# Self-audit (as a harsh Reactive core-team judge)
+
+## Pass 1 · 15 Nov 2026 · before testnet deploy
+
+| Criterion | Score | One-line evidence |
+|---|---|---|
+| Execution | **1 / 5** | Hard gate not met yet: nothing on testnet (waiting for faucet ETH). Deploy + a full loop rehearsed on Base/Lasna forks with the real system contract and proxy address, so it is one command away. |
+| Integration | **4 / 5** | Policy genuinely lives in `react()` with every decision emitted; requestCallbackV_1_0 with injected-sender auth on both sides; reserves + coverDebt; feedback guard tested. Missing: on-chain proof. |
+| Usefulness | **3 / 5** | Clear keeper-replacement story and two-sided target-weight behaviour, but a single demo pool with demo tokens. |
+| Craft | **4 / 5** | 38 tests on the real v2-core pair incl. fuzz, CI, Playwright judge spec, honest latency method. README numbers still placeholders. |
+
+### Top weaknesses found, and what was done
+
+| # | Weakness (judge's view) | Fix | Before → after |
+|---|---|---|---|
+| 1 | "The public Base RPC caps `eth_getLogs` at 200 blocks (40 s). Your loop history and band chart will silently be empty." | Logs read from publicnode (5k range, websocket); loops reconstructed from Lasna logs (10k range) + a bounded Base lookup per loop; chunking helper respects any cap. | Would have shipped a blank band chart → history works over ~2.5 h of loops. |
+| 2 | "Your hero shows `+0 ms` for react → callback. That's fake precision." | When react and callback surface in the same 300 ms browser poll, the hero reports the combined origin → callback leg and the table leaves the split blank. Added the RPC-independent on-chain figure (Base blocks × 200 ms) next to client timings. | Misleading 0 ms → honest combined leg + on-chain estimate. |
+| 3 | "Lasna gas is 100 gwei; your 5 lREACT budget dies after ~90 loops. Judges click for two weeks." | Measured per-loop cost on the fork (147k + 42k + 38k gas → ~0.053 lREACT), raised the funding ask to 0.5 ETH (≈ 450 loops), added `health`/`topup` with caps and a reserve card on the site. | Would have stalled mid-judging → budgeted for 14 days. |
+
+Also fixed during this pass: light-mode contrast of completed hero nodes (citron on white → olive `accent-text`);
+breach segments were sub-pixel at real block widths (min 4 px, hatched); the anvil test relayer key revealed that
+well-known keys carry EIP-7702 sweepers on Base Sepolia, a reminder that the real relayer must be a fresh key (it is).
+
+### Open (to resolve in Pass 2, after deploy)
+
+- Execution: deploy, Sourcify, 10-run batch, 3 showcase triplets, live URL.
+- README "loop in numbers" with real p50/p95.
+- Re-score all four criteria against the live system and write the before/after here.
+
+## Pass 2 · 15 Nov 2026 · after testnet deploy
+
+| Criterion | Before | After | One-line evidence |
+|---|---|---|---|
+| Execution | 1 | **4 / 5** | All 7 contracts live and Sourcify exact_match; 11 live loops, 10/10 recorded runs with three linked hashes each. Not 5 yet: the live site URL (Vercel import) is still outstanding. |
+| Integration | 4 | **5 / 5** | Live proof of every claim: precomputed reactive address matched; one `RebalanceRequested` per skew (the vault's own Sync did not trigger a second, `requestCount` = rebalances); `pending` cleared via `Holdings`; debt 0 on both sides; reserves funded both ways. |
+| Usefulness | 3 | **3 / 5** | Unchanged and honestly so: a single demo pool with demo tokens. The behaviour is the product (two-sided, continuous, back to target), shown live. |
+| Craft | 4 | **4 / 5** | README now carries real numbers and hashes; LATENCY.md has a per-leg profile. Missing: the video and the live URL. |
+
+### Top weaknesses found in this pass, and what was done
+
+| # | Weakness (judge's view) | Fix | Before → after |
+|---|---|---|---|
+| 1 | "p50 is 2,069 ms against your own 2,000 ms target, and you don't say where the time goes." | Added a computed per-leg profile to LATENCY.md (and `--md-only` to rebuild it): ~60% is origin → react (Reactive Network pickup + Lasna inclusion, 605–2,666 ms); react → callback is a steady 245–607 ms; on-chain origin → callback p50 is 1,600 ms. Target miss stated plainly in README. | Unexplained number → attributed, honest miss. |
+| 2 | "On a phone the band chart pushes the page sideways, and on first load the API takes 7 s." | `min-w-0` on grid items + `max-w-full` SVG (360 px test passes with live data); loop reconstruction parallelised: cold `/api/state` 7.2 s → 2.3 s, warm 0.34 s, behind a 1 s edge cache. The hero prefills from static `runs.json` meanwhile. | Broken mobile layout, slow first paint → passes at 360 px, < 2 s hero. |
+| 3 | "Your band chart shows a 40-second breach that never happened." | Weight before the first in-window event is unknown; the line now starts at that event instead of back-filling. | False breach → only real breaches drawn. |
+
+Also found and fixed while deploying: Lasna returns a 0 priority fee but rejects a 0 tip, which made viem's deploy
+fail before sending anything. The reactive contract was deployed with cast at the precomputed nonce, and every viem
+Lasna write now passes explicit fees (SDK-NOTES).
+
+### Still open before the gate (Fri 4 Dec, 9:00 PM WAT)
+
+- Live URL (Vercel import) and the Playwright judge spec against it, including the click test via the real relayer.
+- Demo video (Fluid).
+- Final 10-run re-measure and reserve top-up.
