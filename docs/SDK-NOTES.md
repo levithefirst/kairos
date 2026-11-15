@@ -1,0 +1,34 @@
+# SDK notes: reactive-lib-omni and live docs vs. the build brief
+
+Library pinned: `Reactive-Network/reactive-lib-omni` @ `3ade0dcf1d27e67e5783ef807e73a1b9e0c0cce8` (read in full before
+writing code). Live docs read on 15 Nov 2026: dev.reactive.network (Origins & Destinations, Reactive Contracts,
+Callback Contracts, Economy, Reactive Mainnet / Lasna Testnet).
+
+## Confirmed as briefed
+
+- System contract `0x8888…8888` on Lasna; `AbstractReactive` provides `SYSTEM`, `REACTIVE_IGNORE`, `onlySystem`
+  (which is `_onlyServiceProvider()` against SYSTEM).
+- `SYSTEM.subscribe(chainId, contract, topic0..3)`; `SYSTEM.requestCallbackV_1_0(CallbackConfiguration_V_1_0{chainId,
+  recipient, gasLimit (uint64), payload})`.
+- `LogRecord` has no timestamp. `txHash` and `blockHash` are `uint256`, `opCode` is the topic count.
+- `AbstractCallback(callbackProxy, callbackSender)` with immutable `_CALLBACK_SENDER`, `onlyCallbackSender(addr)`,
+  plus `onlyServiceProvider`. The proxy overwrites the first 160 bits of the payload's first argument with the requesting
+  reactive contract's address.
+- `_coverDebt()` is internal; both Kairos contracts expose a public `coverDebt()`.
+- Base Sepolia callback proxy `0x476F44b11F5C942c58f4c8E3d0300E5710743585`; Lasna chain id 5318007, RPC
+  `https://lasna-rpc.rnk.dev/`, explorer `https://lasna.reactscan.net/` (tx URLs `/tx/<hash>`, addresses `/address/<addr>`).
+- lREACT faucet on Base Sepolia `0x2afaFD298b23b62760711756088F75B7409f5967`, 1 ETH → 100 lREACT, max 5 ETH per tx.
+
+## Additions and differences found in the live docs / on-chain
+
+| Topic | What we found | What Kairos does |
+|---|---|---|
+| Debt | **Any** debt > 0 stops execution (no `react()`, no callbacks) until settled. Contract status flips via `BlacklistContract` / `WhitelistContract` events. | Health card and `scripts/health.ts` show debt on both sides; `health.ts` calls `coverDebt()` when > 0. |
+| Reserves vs balance | `depositTo(address)` on the system contract / proxy credits *reserves*; a plain transfer only raises the contract's balance, which is settled via `pay()` when charged. Both expose `reserves(address)` and `debt(address)`. | Vault gets 0.01 ETH via `proxy.depositTo` **and** 0.01 ETH balance; reactive gets its lREACT as balance (payable constructor). Health shows balance + reserves. |
+| Fees | fee = max(gasprice, basefee) × coeff/1000 × (gasUsed + extraGas). Lasna: coeff 1000, extraGas 100,000, gas price 100 gwei (read 15 Nov). Base proxy: coeff 1100, extraGas 80,000, maxChargeGas 50,000. | Budgeted ≈ 0.053 lREACT per loop (three react() runs: 147k + 42k + 38k gas). HANDOFF asks for 0.5 ETH total. |
+| Gas limits | react() capped at 900,000 gas; callbacks below 100,000 gas are ignored; the proxy withholds `_extraGas` + `_maxChargeGas` from the forwarded gas. | Callback gas limit 600,000 (measured ~258k on the fork). `setCallbackGasLimit` bounded to [200k, 3M]. |
+| Failed execution | Reverting `react()` and failed callbacks are still billed. | `react()` never reverts on unknown logs; the vault never reverts on policy failures (emits `RebalanceSkipped`). |
+| Callback-request event | The system contract emits `0xef94dbc6…` with topics (chainId, requester, recipient) and data `(uint8 version, bytes config)`. | `scripts/sim-network.ts` decodes it to drive the local fork simulator. |
+| "Reactive Signer" wording | The Origins page says destination contracts check the proxy and "the original sender from Reactive Network". The Callback Contracts page is explicit that the injected first argument is the **reactive contract's address**. | We follow the Callback Contracts page (and the library): `onlyCallbackSender(reactiveAddress)`. Verified on forks: the real proxy address with a wrong injected sender reverts `CallbackNotAuthorized`. |
+| Public Base RPC | `sepolia.base.org` caps `eth_getLogs` at 200 blocks. | Logs are read from `base-sepolia-rpc.publicnode.com` (5k range, also has websockets); txs go to `sepolia.base.org`. |
+| Address coincidence | CREATE addresses depend only on (deployer, nonce), so a Lasna contract and a Base contract deployed at the same nonce share an address (seen on the forks: KairosReactive = kETH). | Harmless; DEPLOYMENTS.md notes it if it happens on testnet. |
