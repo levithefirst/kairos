@@ -9,9 +9,9 @@ Nothing here is submitted or published by Claude Code.
 |---|---|---|
 | ✅ | Contracts deployed + Sourcify-verified (addresses on both chains in README + DEPLOYMENTS.md) | 7/7 exact_match, 15 Nov |
 | ✅ | ≥ 10 full-loop runs recorded with 3 tx hashes each; 3 showcase triplets picked below | 10/10, p50 2,069 ms; re-measure before the gate |
-| ⏳ | Live site on Vercel works logged-out on a phone; one-click loop < 10 s; fallbacks render | Vercel import (HANDOFF §3); Playwright judge spec passes 8/8 locally |
+| ✅ | Live site on Vercel works logged-out on a phone; one-click loop < 10 s; fallbacks render | [kairosvault.vercel.app](https://kairosvault.vercel.app): Playwright judge spec 8/8 against production (360 px + desktop, incl. two real guest clicks), 15 Nov |
 | ◐ | Reserves healthy for ≥ 14 days of judging (vault ETH, reactive lREACT, relayer gas) + topup script documented | reactive 9.5 lREACT (≈ 190 loops), vault 0.02 ETH, relayer 0.075 ETH, deployer holds 14.8 lREACT + 0.33 ETH for `npm run topup`; re-check at the gate |
-| ◐ | README; JUDGE-GUIDE; SELF-AUDIT; LATENCY; CI green; secret scan clean; git history has no secrets | all written with live data; CI contracts + secrets jobs green; live URL still to add |
+| ◐ | README; JUDGE-GUIDE; SELF-AUDIT; LATENCY; CI green; secret scan clean; git history has no secrets | all written with live data; CI contracts + secrets jobs green; live URL in README, JUDGE-GUIDE, SUBMISSION |
 | ⏳ | Demo video script final; video recorded by Fluid, < 3:00, link ready (unlisted until approved) | script final in DEMO-SCRIPT.md; recording after deploy |
 | ✅ | DoraHacks BUIDL text drafted below (draft only) | |
 | ⏳ | Repo visibility flip and DoraHacks submission: **left for Fluid** | |
@@ -56,7 +56,7 @@ Nothing here is submitted or published by Claude Code.
 
 **Repo:** https://github.com/levithefirst/kairos (public after Fluid's OK)
 
-**Live demo:** _Vercel URL_
+**Live demo:** https://kairosvault.vercel.app
 
 **Contracts:** KairosVault (Base Sepolia) `0x52af0313387d9b30120376e6a8ffd86ed65ba211`, KairosReactive (Lasna) `0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6`, KairosSkewer `0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b`, pair `0xAebc90AD9703155161D85011979a3Db9A8d34E02` (all Sourcify exact_match; see DEPLOYMENTS.md)
 

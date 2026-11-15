@@ -5,7 +5,7 @@ pool**: a real swap pushes the vault out of band, `KairosReactive.react()` on La
 on Base Sepolia, live on screen. No wallet. Prefer your own wallet? Call `skew()` on the skewer's Basescan
 *Write Contract* tab; it is permissionless (10 s cooldown).
 
-Live site: _pending Vercel import_. The same mapping is in the site's **Judge guide** drawer, with live links.
+Live site: **[kairosvault.vercel.app](https://kairosvault.vercel.app)**. The same mapping is in the site's **Judge guide** drawer, with live links.
 
 ## Execution (hard gate)
 

@@ -13,9 +13,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const key = origin.toLowerCase();
   const hit = done.get(key);
   if (hit) return send(res, 200, { ok: true, ...hit }, "public, s-maxage=3600, immutable");
-  const lf = req.query.lasnaFrom ? BigInt(String(req.query.lasnaFrom).replace(/\D/g, "") || "0") : undefined;
+  const num = (k: string) => {
+    const v = String(req.query[k] ?? "");
+    return /^\d{1,12}$/.test(v) ? BigInt(v) : undefined;
+  };
   try {
-    const s = await loopStatus(getClients(), d, origin as `0x${string}`, lf ? { lasnaFrom: lf } : undefined);
+    const s = await loopStatus(getClients(), d, origin as `0x${string}`, {
+      lasnaFrom: num("lasnaFrom"),
+      originBlock: num("originBlock"),
+      live: true,
+    });
     if (s.done) {
       if (done.size > 2000) done.clear();
       done.set(key, s);

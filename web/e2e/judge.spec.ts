@@ -14,14 +14,23 @@ test("hero shows a completed loop (three hashes) within 2 s, no click", async ({
 });
 
 test("one click: a new live loop completes on screen in < 10 s", async ({ page }) => {
+  test.setTimeout(75_000);
   await page.goto("/");
   const btn = page.getByRole("button", { name: /Skew the pool|Ready in/ });
   await expect(btn).toBeVisible();
   // wait out any cooldown left by a previous run (≤ 15 s)
   await expect(page.getByRole("button", { name: "Skew the pool" })).toBeEnabled({ timeout: 16_000 });
   const before = await page.getByRole("list", { name: /The loop/ }).getByRole("listitem").nth(0).getByRole("link").getAttribute("href").catch(() => null);
-  const t0 = Date.now();
+  let t1 = Date.now();
   await page.getByRole("button", { name: "Skew the pool" }).click();
+  // Best-effort per-visitor limit (15 s) can catch the second project's click: wait it out once and retry.
+  const limited = page.getByRole("status").filter({ hasText: /per visitor|just skewed|someone else/ });
+  if (await limited.waitFor({ state: "visible", timeout: 1_500 }).then(() => true, () => false)) {
+    await page.waitForTimeout(16_000);
+    await expect(page.getByRole("button", { name: "Skew the pool" })).toBeEnabled({ timeout: 16_000 });
+    t1 = Date.now();
+    await page.getByRole("button", { name: "Skew the pool" }).click();
+  }
   const cb = page.getByRole("list", { name: /The loop/ }).getByRole("listitem").nth(2).getByRole("link");
   await expect(async () => {
     const origin = await page.getByRole("list", { name: /The loop/ }).getByRole("listitem").nth(0).getByRole("link").getAttribute("href");
@@ -29,7 +38,7 @@ test("one click: a new live loop completes on screen in < 10 s", async ({ page }
     await expect(cb).toHaveAttribute("href", /basescan\.org\/tx\/0x[0-9a-f]{64}/);
   }).toPass({ timeout: 10_000 });
   await expect(page.getByTestId("full-ms")).toContainText(/\d/);
-  expect(Date.now() - t0).toBeLessThan(10_000);
+  expect(Date.now() - t1).toBeLessThan(10_000);
 });
 
 test("fallbacks render: Basescan trigger link and recorded runs table", async ({ page }) => {
