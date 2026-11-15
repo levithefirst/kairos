@@ -9,7 +9,7 @@ Nothing here is submitted or published by Claude Code.
 |---|---|---|
 | ✅ | Contracts deployed + Sourcify-verified (addresses on both chains in README + DEPLOYMENTS.md) | 7/7 exact_match, 15 Nov |
 | ✅ | ≥ 10 full-loop runs recorded with 3 tx hashes each; 3 showcase triplets picked below | 10/10, p50 2,069 ms; re-measure before the gate |
-| ✅ | Live site on Vercel works logged-out on a phone; one-click loop < 10 s; fallbacks render | [kairosvault.vercel.app](https://kairosvault.vercel.app): Playwright judge spec 8/8 against production (360 px + desktop, incl. two real guest clicks), 15 Nov |
+| ✅ | Live site on Vercel works logged-out on a phone; one-click loop < 10 s; fallbacks render | [kairosvault.vercel.app](https://kairosvault.vercel.app): Playwright judge spec 8/8 against production (360 px + desktop, incl. two real guest clicks); phone guest tap median 2,133 ms on screen (5 taps, 1,887–2,244), re-checked after merge `33ec544`, 15 Nov |
 | ◐ | Reserves healthy for ≥ 14 days of judging (vault ETH, reactive lREACT, relayer gas) + topup script documented | reactive 9.5 lREACT (≈ 190 loops), vault 0.02 ETH, relayer 0.075 ETH, deployer holds 14.8 lREACT + 0.33 ETH for `npm run topup`; re-check at the gate |
 | ◐ | README; JUDGE-GUIDE; SELF-AUDIT; LATENCY; CI green; secret scan clean; git history has no secrets | all written with live data; CI contracts + secrets jobs green; live URL in README, JUDGE-GUIDE, SUBMISSION |
 | ⏳ | Demo video script final; video recorded by Fluid, < 3:00, link ready (unlisted until approved) | script final in DEMO-SCRIPT.md; recording after deploy |
