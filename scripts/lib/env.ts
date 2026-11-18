@@ -17,6 +17,7 @@ import type { Clients, Deployments } from "../../web/shared/loops.js";
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 config({ path: resolve(ROOT, ".env"), quiet: true });
 config({ path: resolve(ROOT, ".secrets/deployer.env"), quiet: true });
+config({ path: resolve(ROOT, ".secrets/keeper.env"), quiet: true });
 
 export const env = {
   baseRpc: process.env.BASE_SEPOLIA_RPC || "https://sepolia.base.org",
@@ -25,6 +26,7 @@ export const env = {
   baseWs: process.env.BASE_SEPOLIA_WS || "wss://base-sepolia-rpc.publicnode.com",
   lasnaRpc: process.env.LASNA_RPC || "https://lasna-rpc.rnk.dev/",
   relayer: (process.env.RELAYER_ADDRESS || "") as Address | "",
+  keeper: (process.env.KEEPER_ADDRESS || "") as Address | "",
 };
 
 export function deployerAccount() {
@@ -77,6 +79,12 @@ export type State = Partial<{
   minterGranted: boolean;
   reactive: Address;
   relayerFunded: boolean;
+  faucet: Address;
+  faucetMinter: boolean;
+  keeperVault: Address;
+  keeperDeposited: boolean;
+  keeperFunded: boolean;
+  previous: { vault: Address; reactive: Address; lasnaDeployBlock?: number; baseDeployBlock?: number };
   baseDeployBlock: number;
   lasnaDeployBlock: number;
   gasSpent: { base: string; lasna: string };
@@ -110,5 +118,12 @@ export function writeJson(rel: string, data: unknown) {
  * passes that 0 through. Every Lasna write spreads these explicit fees (base fee is 100 gwei).
  */
 export const LASNA_FEES = { maxPriorityFeePerGas: 1_000_000_000n, maxFeePerGas: 250_000_000_000n } as const;
+
+/** Throwaway keeper key for the keeper-bot baseline (.secrets/keeper.env, gitignored). */
+export function keeperAccount() {
+  const pk = process.env.KEEPER_PRIVATE_KEY as Hex | undefined;
+  if (!pk || !/^0x[0-9a-fA-F]{64}$/.test(pk)) throw new Error("KEEPER_PRIVATE_KEY missing (.secrets/keeper.env)");
+  return privateKeyToAccount(pk);
+}
 
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

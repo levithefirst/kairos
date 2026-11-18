@@ -3,7 +3,8 @@
  * skipped on re-run. Deploys forge-built artifacts (contracts/out) with viem.
  *
  * Order: tokens → v2 factory → pair + seed → precompute Lasna reactive address (deployer's Lasna nonce)
- *        → vault (callbackSender = precomputed) + deposit + callback reserves → skewer (+ MINTER_ROLE)
+ *        → vault (callbackSender = precomputed) + first deposit + callback reserves → skewer (+ MINTER_ROLE)
+ *        → faucet (+ MINTER_ROLE) → keeper-baseline vault (if KEEPER_ADDRESS)
  *        → KairosReactive on Lasna (must land at the precomputed address) → relayer gas → write outputs.
  *
  * Usage: npm run deploy            (needs ≥ 0.1 Base Sepolia ETH and ≥ 3 lREACT on the deployer)
@@ -124,6 +125,13 @@ async function main() {
   }
 
   const amt = (eth: bigint, usd: bigint) => (st.ethIsToken0 ? [eth, usd] : [usd, eth]) as [bigint, bigint];
+  // Seed each vault at exactly 50/50 at the LIVE pool price (the pool is rarely at its 3,000 anchor), so a fresh
+  // vault starts in band instead of rebalancing on its first block.
+  const usdAtSpot = async (eth: bigint) => {
+    const [r0, r1] = (await base.readContract({ address: st.pair!, abi: pairAbi, functionName: "getReserves" })) as readonly [bigint, bigint, number];
+    const [rEth, rUsd] = st.ethIsToken0 ? [r0, r1] : [r1, r0];
+    return (eth * rUsd) / rEth;
+  };
 
   // 5. vault
   if (!(await hasCode(base, st.vault))) {
@@ -136,12 +144,13 @@ async function main() {
     saveState(st);
   }
   if (!st.deposited) {
+    const vaultUsd = st.seeded && st.previous ? await usdAtSpot(VAULT_ETH) : VAULT_USD;
     await waitBase(await baseW.writeContract({ address: st.kETH!, abi: erc20Abi, functionName: "mint", args: [me, VAULT_ETH] }), "mint 10 kETH");
-    await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "mint", args: [me, VAULT_USD] }), "mint 30,000 kUSD");
+    await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "mint", args: [me, vaultUsd] }), `mint ${formatEther(vaultUsd)} kUSD`);
     await waitBase(await baseW.writeContract({ address: st.kETH!, abi: erc20Abi, functionName: "approve", args: [st.vault!, VAULT_ETH] }), "approve kETH");
-    await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "approve", args: [st.vault!, VAULT_USD] }), "approve kUSD");
-    const [a0, a1] = amt(VAULT_ETH, VAULT_USD);
-    await waitBase(await baseW.writeContract({ address: st.vault!, abi: vaultAbi, functionName: "deposit", args: [a0, a1] }), "vault.deposit (10 kETH + 30,000 kUSD)");
+    await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "approve", args: [st.vault!, vaultUsd] }), "approve kUSD");
+    const [a0, a1] = amt(VAULT_ETH, vaultUsd);
+    await waitBase(await baseW.writeContract({ address: st.vault!, abi: vaultAbi, functionName: "deposit", args: [a0, a1, 0n, me] }), "vault.deposit (10 kETH + 30,000 kUSD, first shares)");
     st.deposited = true;
     saveState(st);
   }
@@ -165,6 +174,50 @@ async function main() {
     }
     st.minterGranted = true;
     saveState(st);
+  }
+
+  // 6b. public demo-token faucet (so anyone can try a deposit)
+  if (!(await hasCode(base, st.faucet))) {
+    st.faucet = await deployBase("KairosFaucet.sol", "KairosFaucet", [st.kETH!, st.kUSD!]);
+    saveState(st);
+  }
+  if (!st.faucetMinter) {
+    const role = (await base.readContract({ address: st.kETH!, abi: erc20Abi, functionName: "MINTER_ROLE" })) as Hex;
+    for (const t of [st.kETH!, st.kUSD!]) {
+      const has = await base.readContract({ address: t, abi: erc20Abi, functionName: "hasRole", args: [role, st.faucet!] });
+      if (!has) await waitBase(await baseW.writeContract({ address: t, abi: erc20Abi, functionName: "grantRole", args: [role, st.faucet!] }), "grant MINTER_ROLE to faucet");
+    }
+    st.faucetMinter = true;
+    saveState(st);
+  }
+
+  // 6c. keeper-bot baseline: the same vault code, triggered by an allowlisted keeper EOA (scripts/keeper.ts)
+  if (env.keeper) {
+    if (!(await hasCode(base, st.keeperVault))) {
+      st.keeperVault = await deployBase("KeeperVault.sol", "KeeperVault", [
+        st.pair!,
+        { targetWeightBps: 5000, bandBps: 150, maxSlippageBps: 100, maxTradeBps: 2500, cooldownSec: 3 },
+        env.keeper,
+      ]);
+      saveState(st);
+    }
+    if (!st.keeperDeposited) {
+      const kUsd = await usdAtSpot(VAULT_ETH);
+      await waitBase(await baseW.writeContract({ address: st.kETH!, abi: erc20Abi, functionName: "mint", args: [me, VAULT_ETH] }), "mint 10 kETH (keeper vault)");
+      await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "mint", args: [me, kUsd] }), `mint ${formatEther(kUsd)} kUSD (keeper vault)`);
+      await waitBase(await baseW.writeContract({ address: st.kETH!, abi: erc20Abi, functionName: "approve", args: [st.keeperVault!, VAULT_ETH] }), "approve kETH");
+      await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "approve", args: [st.keeperVault!, kUsd] }), "approve kUSD");
+      const [k0, k1] = amt(VAULT_ETH, kUsd);
+      await waitBase(await baseW.writeContract({ address: st.keeperVault!, abi: vaultAbi, functionName: "deposit", args: [k0, k1, 0n, me] }), "keeperVault.deposit (10 kETH + 30,000 kUSD)");
+      st.keeperDeposited = true;
+      saveState(st);
+    }
+    if (!st.keeperFunded) {
+      const kb = await base.getBalance({ address: env.keeper });
+      if (kb < parseEther("0.005")) await waitBase(await baseW.sendTransaction({ to: env.keeper, value: parseEther("0.01") }), `fund keeper ${env.keeper} 0.01 ETH`);
+      st.keeperFunded = true;
+      saveState(st);
+    }
   }
 
   // 7. KairosReactive on Lasna, at exactly the precomputed address
@@ -226,11 +279,15 @@ async function main() {
       chainId: BASE_SEPOLIA_ID,
       kETH: st.kETH, kUSD: st.kUSD, factory: st.factory, pair: st.pair, vault: st.vault, skewer: st.skewer,
       ethIsToken0: st.ethIsToken0, deployBlock: st.baseDeployBlock,
+      faucet: st.faucet, keeperVault: st.keeperVault,
     },
     lasna: { chainId: LASNA_ID, reactive: st.reactive, deployBlock: st.lasnaDeployBlock, system: SYSTEM_CONTRACT },
     callbackProxy: CALLBACK_PROXY,
     deployer: me,
     relayer: env.relayer || undefined,
+    keeper: env.keeper || undefined,
+    version: 2,
+    previous: st.previous,
   };
   writeJson("deployments/base-sepolia.json", { ...d.baseSepolia, callbackProxy: CALLBACK_PROXY });
   writeJson("deployments/lasna.json", d.lasna);

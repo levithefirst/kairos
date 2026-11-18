@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
+import {RebalancingVault} from "../src/RebalancingVault.sol";
 import {Test, Vm} from "forge-std/Test.sol";
 import {IReactive} from "reactive-lib/interfaces/IReactive.sol";
 
@@ -55,7 +56,7 @@ abstract contract KairosFixture is Test {
         kUSD.mint(address(this), 30_000 ether);
         kETH.approve(address(vault), type(uint256).max);
         kUSD.approve(address(vault), type(uint256).max);
-        vault.deposit(_amt0(10 ether, 30_000 ether), _amt1(10 ether, 30_000 ether));
+        vault.deposit(_amt0(10 ether, 30_000 ether), _amt1(10 ether, 30_000 ether), 0, address(this));
 
         deployCodeTo(
             "out/KairosReactive.sol/KairosReactive.json",
@@ -79,8 +80,8 @@ abstract contract KairosFixture is Test {
     }
 
     // ---- policy defaults ----
-    function _vaultPolicy() internal pure virtual returns (KairosVault.Policy memory) {
-        return KairosVault.Policy({
+    function _vaultPolicy() internal pure virtual returns (RebalancingVault.Policy memory) {
+        return RebalancingVault.Policy({
             targetWeightBps: 5000,
             bandBps: 150,
             maxSlippageBps: 100,
@@ -153,7 +154,13 @@ abstract contract KairosFixture is Test {
             if (l.topics.length == 0) continue;
             uint256 t0 = uint256(l.topics[0]);
             bool subscribed = (l.emitter == address(pair) && t0 == reactive.SYNC_TOPIC())
-                || (l.emitter == address(vault) && (t0 == reactive.HOLDINGS_TOPIC() || t0 == reactive.SKIPPED_TOPIC()));
+                || (
+                    l.emitter == address(vault)
+                        && (
+                            t0 == reactive.HOLDINGS_TOPIC() || t0 == reactive.SKIPPED_TOPIC()
+                                || t0 == reactive.POLICY_TOPIC()
+                        )
+                );
             if (!subscribed) continue;
             vm.prank(SYSTEM_ADDR);
             reactive.react(_record(l, txHash, i));
