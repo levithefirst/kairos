@@ -34,17 +34,17 @@ export function HowItWorks() {
   ];
   return (
     <Card title="How it works" id="how">
-      <ol className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="m-0 grid list-none gap-8 p-0 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
         {steps.map((s, i) => (
-          <li key={s.t} className="border-t-2 border-accent-text pt-3">
-            <span className="num text-xs text-accent-text">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="mt-2 m-0 font-serif text-xl italic tracking-tight">{s.t}</h3>
+          <li key={s.t} className="min-w-0 border-t border-accent-text pt-3">
+            <span className="num text-[11px] text-accent-text">{String(i + 1).padStart(2, "0")}</span>
+            <h3 className="mt-2 m-0 text-base font-medium tracking-tight">{s.t}</h3>
             <p className="mt-2 text-sm text-text-2">{s.d}</p>
             <p className="mt-2 flex flex-wrap gap-x-3">{s.refs.map((k) => <L key={k} k={k} />)}</p>
           </li>
         ))}
       </ol>
-      <p className="mt-6 text-sm text-text-2">
+      <p className="mt-8 text-sm text-text-2">
         <strong className="text-text">What Kairos is not.</strong> Not a stop-loss or take-profit: there is no one-shot exit and no user price trigger. Not a bridge or
         mirror swap: origin and destination are both Base Sepolia, and Lasna is only the brain. It is two-sided and continuous, and it returns to the same target
         weight every time.

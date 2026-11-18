@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 export function Card({ title, children, right, id }: { title: string; children: ReactNode; right?: ReactNode; id?: string }) {
   return (
-    <section id={id} className="min-w-0 border-t border-border-subtle pt-6 sm:pt-8" aria-labelledby={id ? `${id}-h` : undefined}>
-      <div className="mb-4 flex items-end justify-between gap-3">
-        <h2 id={id ? `${id}-h` : undefined} className="font-serif text-2xl italic tracking-tight text-text sm:text-3xl">
-          {title}
-        </h2>
+    <section id={id} className="panel" aria-labelledby={id ? `${id}-h` : undefined}>
+      <div className="panel-head">
+        <h2 id={id ? `${id}-h` : undefined}>{title}</h2>
         {right}
       </div>
       {children}
