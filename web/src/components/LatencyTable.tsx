@@ -44,7 +44,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
         {short(h, 6, 4)}
       </a>
     ) : (
-      "—"
+      "-"
     );
   return (
     <Card
@@ -62,7 +62,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
-              <tr className="text-left text-xs text-text-2">
+              <tr className="text-left text-[11px] uppercase tracking-[0.08em] text-text-2">
                 <th className="py-1.5 pr-2 font-medium">Run</th>
                 <th className="py-1.5 pr-2 font-medium">① Origin</th>
                 <th className="py-1.5 pr-2 font-medium">② React</th>
@@ -76,7 +76,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
             </thead>
             <tbody className="num">
               {rows.map((r) => (
-                <tr key={r.key} className="border-t border-border-subtle">
+                <tr key={r.key} className="border-t border-border-subtle hover:bg-surface-2">
                   <td className="py-1.5 pr-2 font-sans">
                     {r.ok ? "" : <span className="text-warning" aria-label="not a completed rebalance">▲ </span>}
                     {r.label}

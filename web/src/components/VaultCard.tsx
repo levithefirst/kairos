@@ -34,7 +34,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
                 </span>
               </>
             ) : (
-              "—"
+              "-"
             )
           }
         />

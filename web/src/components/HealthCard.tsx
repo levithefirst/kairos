@@ -29,7 +29,7 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
         <Row k="Reactive debt at system" v={<Level ok={Number(r.debt) === 0}>{fmtEth(r.debt, 6)} lREACT</Level>} />
         {s.health.relayer !== null && <Row k="Guest relayer gas" v={<Level ok={Number(s.health.relayer) >= 0.002}>{fmtEth(s.health.relayer, 4)} ETH</Level>} />}
         <Row k="Reactive pending flag" v={s.reactive.pending ? "set (callback in flight)" : "clear"} />
-        <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "—"} />
+        <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "-"} />
       </dl>
       <p className="mt-3 text-xs text-text-2">
         Any debt blocks execution on Reactive. Both contracts expose a public{" "}
