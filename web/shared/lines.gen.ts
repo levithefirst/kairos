@@ -2,63 +2,103 @@
 export const LINES = {
   "subscribe": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 93
+    "line": 99
   },
   "react": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 100
+    "line": 107
   },
   "policy": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 131
+    "line": 140
   },
   "pendingGate": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 138
+    "line": 147
   },
   "cooldownGate": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 140
+    "line": 149
   },
   "dustGate": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 146
+    "line": 155
   },
   "requestCallback": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 163
+    "line": 172
   },
   "payloadAddress0": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 157
+    "line": 166
   },
   "reactiveCoverDebt": {
     "file": "contracts/src/KairosReactive.sol",
-    "line": 179
+    "line": 188
   },
   "vaultRebalance": {
     "file": "contracts/src/KairosVault.sol",
-    "line": 89
+    "line": 35
   },
   "vaultAuth": {
     "file": "contracts/src/KairosVault.sol",
-    "line": 93
+    "line": 39
   },
   "vaultLiveReserves": {
-    "file": "contracts/src/KairosVault.sol",
-    "line": 102
+    "file": "contracts/src/RebalancingVault.sol",
+    "line": 162
   },
   "vaultSwap": {
-    "file": "contracts/src/KairosVault.sol",
-    "line": 126
+    "file": "contracts/src/RebalancingVault.sol",
+    "line": 186
   },
   "vaultCooldown": {
-    "file": "contracts/src/KairosVault.sol",
-    "line": 99
+    "file": "contracts/src/RebalancingVault.sol",
+    "line": 160
+  },
+  "shareDeposit": {
+    "file": "contracts/src/RebalancingVault.sol",
+    "line": 91
+  },
+  "shareWithdraw": {
+    "file": "contracts/src/RebalancingVault.sol",
+    "line": 125
+  },
+  "setTargetAndBand": {
+    "file": "contracts/src/RebalancingVault.sol",
+    "line": 255
+  },
+  "policyBounds": {
+    "file": "contracts/src/RebalancingVault.sol",
+    "line": 267
+  },
+  "policyMirror": {
+    "file": "contracts/src/KairosReactive.sol",
+    "line": 211
+  },
+  "policySubscribe": {
+    "file": "contracts/src/KairosReactive.sol",
+    "line": 102
+  },
+  "keeperRebalance": {
+    "file": "contracts/src/KeeperVault.sol",
+    "line": 25
+  },
+  "faucetDrip": {
+    "file": "contracts/src/KairosFaucet.sol",
+    "line": 27
+  },
+  "targetChangeTest": {
+    "file": "contracts/test/KairosV2.t.sol",
+    "line": 146
+  },
+  "sharesTest": {
+    "file": "contracts/test/KairosV2.t.sol",
+    "line": 69
   },
   "vaultCoverDebt": {
     "file": "contracts/src/KairosVault.sol",
-    "line": 196
+    "line": 51
   },
   "sizing": {
     "file": "contracts/src/lib/KairosMath.sol",
@@ -74,10 +114,10 @@ export const LINES = {
   },
   "feedbackTest": {
     "file": "contracts/test/KairosLoop.t.sol",
-    "line": 54
+    "line": 55
   },
   "realFillTest": {
     "file": "contracts/test/KairosVault.t.sol",
-    "line": 68
+    "line": 69
   }
 } as const;

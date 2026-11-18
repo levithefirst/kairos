@@ -1,0 +1,87 @@
+{
+  "url": "https://kairos-4x4vu6erv-levithefirst-1227s-projects.vercel.app",
+  "at": "2026-11-18T13:03:55.364Z",
+  "viewport": "360x780 touch",
+  "taps": [
+    {
+      "tap": 1,
+      "at": "2026-11-18T13:00:59.455Z",
+      "pageMs": 2462,
+      "testMs": 2455,
+      "origin": "https://sepolia.basescan.org/tx/0xd9dcbef6b1e2f6f75720a20017cc8836d7ab8b850ae139a24a60df15d7e0fe60",
+      "callback": "https://sepolia.basescan.org/tx/0xa5a9297a619e9dcd31226fa6c02b288faf8d25b3d63e6e915a8a8ec039286eec"
+    },
+    {
+      "tap": 2,
+      "at": "2026-11-18T13:01:18.407Z",
+      "pageMs": 2128,
+      "testMs": 2126,
+      "origin": "https://sepolia.basescan.org/tx/0x668d8a31cba7dc3cfcdedcffee2eba2c1045153ed41a2d3ed71ed703551c1e61",
+      "callback": "https://sepolia.basescan.org/tx/0x40d94772fd1a915fc9fc3e774f2518bbc7f737a0ab2a786e7ffff4ec537e27ee"
+    },
+    {
+      "tap": 3,
+      "at": "2026-11-18T13:01:37.632Z",
+      "pageMs": 2430,
+      "testMs": 2438,
+      "origin": "https://sepolia.basescan.org/tx/0x66c13d4e81cb6b685fe2a921405fb2a9d3eb1bc1d91c5a5dd5b1d98579065008",
+      "callback": "https://sepolia.basescan.org/tx/0x258d369b30d73dfe0af9a7ed9e7f5b00d173e657b8130986482b48aa91af09b8"
+    },
+    {
+      "tap": 4,
+      "at": "2026-11-18T13:01:57.703Z",
+      "pageMs": 3086,
+      "testMs": 3087,
+      "origin": "https://sepolia.basescan.org/tx/0xeb67adf9d76dfb0724c44baf4ea3496983791caffebe57f6daa379394943c054",
+      "callback": "https://sepolia.basescan.org/tx/0xb6d070c6ebfcaf0eaf5453038687aac562935ec2e886572203fa31a1454a45f6"
+    },
+    {
+      "tap": 5,
+      "at": "2026-11-18T13:02:18.254Z",
+      "pageMs": 3735,
+      "testMs": 3736,
+      "origin": "https://sepolia.basescan.org/tx/0xa1652f351e149233085382a61a5eee335ef7baa5b8b8797f08c8633c235552b1",
+      "callback": "https://sepolia.basescan.org/tx/0x0e8edf6aba940002a4c6e8ed75ba1245ad1134d3427c6dae035f5fdb67a2c1a0"
+    },
+    {
+      "tap": 6,
+      "at": "2026-11-18T13:02:38.297Z",
+      "pageMs": 3201,
+      "testMs": 3202,
+      "origin": "https://sepolia.basescan.org/tx/0xb69d86e4af58c2c7ad2ec6530c3fc6bbd80f198dd2759a63913f38b74139843f",
+      "callback": "https://sepolia.basescan.org/tx/0xe7e1326fcd7224653d7eb346c63d6c1c772b3af32638c9c6c802d5f15545706d"
+    },
+    {
+      "tap": 7,
+      "at": "2026-11-18T13:02:57.450Z",
+      "pageMs": 2329,
+      "testMs": 2337,
+      "origin": "https://sepolia.basescan.org/tx/0x3e6fe447456f3f4ae30b8c449680492e027e9ce6a8041d5b5d44c89034101a6b",
+      "callback": "https://sepolia.basescan.org/tx/0xbd38faba00941f2316dc2cee2b85401f8f6ea2dd604e18b2f29ef5f1a07ea5b7"
+    },
+    {
+      "tap": 8,
+      "at": "2026-11-18T13:03:16.396Z",
+      "pageMs": 2000,
+      "testMs": 2005,
+      "origin": "https://sepolia.basescan.org/tx/0x9e4860bd4d64d5100296677e1aa12213ec556713fa0ec167a4e255a9b61f8ae3",
+      "callback": "https://sepolia.basescan.org/tx/0xbff5dbda943d7618bf0849990304f9df714e21bc83fce21206735b65af6f0cd5"
+    },
+    {
+      "tap": 9,
+      "at": "2026-11-18T13:03:36.350Z",
+      "pageMs": 3191,
+      "testMs": 3189,
+      "origin": "https://sepolia.basescan.org/tx/0x8da88129c90a5a6095fb99642fe97dbcc0f88c3692527254e9cd0bfb457b4149",
+      "callback": "https://sepolia.basescan.org/tx/0x59c00d10cfa70ac8a92a65058bfbd50cda75ed23e8d5ccc4c35e467e7ad22b8c"
+    },
+    {
+      "tap": 10,
+      "at": "2026-11-18T13:03:55.292Z",
+      "pageMs": 2112,
+      "testMs": 2121,
+      "origin": "https://sepolia.basescan.org/tx/0xad0d1369fd8498c5863c41b731c9a50936e7bffdbb308779f0c951b63a0cb85c",
+      "callback": "https://sepolia.basescan.org/tx/0xc5b35a67cf64281fbc5eecd8755203ab398325299133415c3239945bbdfbf85f"
+    }
+  ]
+}

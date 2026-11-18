@@ -92,6 +92,14 @@ Status: **done by the bot.** Balance after funding the deployer: 0.075 ETH (≈ 
 Send Claude Code the production URL (e.g. `https://kairos-xyz.vercel.app`). It then runs the Playwright judge
 test against it (`web/e2e/judge.spec.ts`) and writes the URL into README, JUDGE-GUIDE and SUBMISSION.
 
+## 4b. Merge v2 to `main` (needed now, 18 Nov 2026)
+
+Production (https://kairosvault.vercel.app) is built from `main`, which still points the API at the **retired v1
+contracts**. Guest taps there still skew the shared pool (and v2 rebalances), but the production page cannot see v2
+loops complete until this branch is merged. Merge `ccr-24e13f47-nriqw2` into `main`; no Vercel env change is needed
+(same relayer key). Then tell Claude Code, which re-runs the judge spec and the browser taps against production and
+regenerates the numbers.
+
 ## 5. Logo
 
 Already in the repo: `web/public/brand/kairos-logo.png` and `kairos-logo-small.jpg`. To replace them, drop

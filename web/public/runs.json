@@ -1,447 +1,3173 @@
 {
-  "generatedAt": "2026-11-15T11:22:42.902Z",
-  "pollMs": 50,
-  "rpc": {
-    "base": "https://sepolia.base.org",
-    "baseLogs": "https://base-sepolia-rpc.publicnode.com",
-    "lasna": "https://lasna-rpc.rnk.dev/"
+ "generatedAt": "2026-11-18T13:06:13.871Z",
+ "pollMs": 50,
+ "summary": {
+  "full": {
+   "p50": 1775,
+   "p95": 2368,
+   "min": 1153,
+   "max": 2455,
+   "n": 50,
+   "method": "script: skew sent → Rebalanced log seen, 50 ms polling of public RPCs (±50 ms + RPC lag)"
   },
-  "summary": {
-    "full": {
-      "p50": 2069,
-      "p95": 3606,
-      "min": 1520,
-      "max": 3606,
-      "n": 10
-    },
-    "originToCallback": {
-      "p50": 1677,
-      "p95": 3087,
-      "min": 1031,
-      "max": 3087,
-      "n": 10
-    },
-    "originToReact": {
-      "p50": 1247,
-      "p95": 2666,
-      "min": 605,
-      "max": 2666,
-      "n": 10
-    },
-    "reactToCallback": {
-      "p50": 421,
-      "p95": 607,
-      "min": 245,
-      "max": 607,
-      "n": 10
-    },
-    "callbackSeenWs": {
-      "p50": 1942,
-      "p95": 3504,
-      "min": 1444,
-      "max": 3504,
-      "n": 10
-    },
-    "baseDeltaMs": {
-      "p50": 1600,
-      "p95": 3000,
-      "min": 1000,
-      "max": 3000,
-      "n": 10
-    },
-    "passed": 10,
-    "total": 10
+  "originToCallback": {
+   "p50": 1360,
+   "p95": 1827,
+   "min": 817,
+   "max": 1987,
+   "n": 50
   },
-  "runs": [
-    {
-      "run": 1,
-      "at": "2026-11-15T11:20:52.414Z",
-      "originTx": "0x523a4cb717c4f35d6655d11a0dfe49d68663c76a4f3ea8ee3a301dfc9e8f0162",
-      "reactTx": "0xb9b109c739c400d03fef29591534a504835370e3de0c14c37fb0716913995fc4",
-      "callbackTx": "0x07b3bed3644ce842d288b1b7ac09a32dd78cc459394dda338795925dce7a52c4",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 449,
-        "reactSeen": 1706,
-        "callbackSeen": 2069,
-        "callbackSeenWs": 2042
-      },
-      "legs": {
-        "originToReact": 1257,
-        "reactToCallback": 363,
-        "originToCallback": 1620,
-        "full": 2069
-      },
-      "blocks": {
-        "origin": 59098921,
-        "lasna": 8404362,
-        "callback": 59098929,
-        "baseDelta": 8,
-        "baseDeltaMs": 1600
-      },
-      "tsDelta": {
-        "originToReact": -1,
-        "reactToCallback": 2,
-        "full": 1
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x523a4cb717c4f35d6655d11a0dfe49d68663c76a4f3ea8ee3a301dfc9e8f0162",
-        "react": "https://lasna.reactscan.net/tx/0xb9b109c739c400d03fef29591534a504835370e3de0c14c37fb0716913995fc4",
-        "callback": "https://sepolia.basescan.org/tx/0x07b3bed3644ce842d288b1b7ac09a32dd78cc459394dda338795925dce7a52c4"
-      },
-      "ok": true
-    },
-    {
-      "run": 2,
-      "at": "2026-11-15T11:21:04.563Z",
-      "originTx": "0x89b32a13307944f47b74cba9edfb7a427ec241a8139e8f558ac2e47d098c45b8",
-      "reactTx": "0xc4a416b715643b180206e70596fd85e18cef7301d65137c459c840b940880354",
-      "callbackTx": "0xa1fdbd036cc8ac43d657e6cd21a5051d664cdc4febba7486ef0308a9f26c59c0",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 519,
-        "reactSeen": 3185,
-        "callbackSeen": 3606,
-        "callbackSeenWs": 3504
-      },
-      "legs": {
-        "originToReact": 2666,
-        "reactToCallback": 421,
-        "originToCallback": 3087,
-        "full": 3606
-      },
-      "blocks": {
-        "origin": 59098982,
-        "lasna": 8404375,
-        "callback": 59098997,
-        "baseDelta": 15,
-        "baseDeltaMs": 3000
-      },
-      "tsDelta": {
-        "originToReact": 1,
-        "reactToCallback": 2,
-        "full": 3
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x89b32a13307944f47b74cba9edfb7a427ec241a8139e8f558ac2e47d098c45b8",
-        "react": "https://lasna.reactscan.net/tx/0xc4a416b715643b180206e70596fd85e18cef7301d65137c459c840b940880354",
-        "callback": "https://sepolia.basescan.org/tx/0xa1fdbd036cc8ac43d657e6cd21a5051d664cdc4febba7486ef0308a9f26c59c0"
-      },
-      "ok": true
-    },
-    {
-      "run": 3,
-      "at": "2026-11-15T11:21:16.330Z",
-      "originTx": "0x6f475c07029739d7c911cf5642a7c6f85964c17db8b65f1b25e39043cf13233b",
-      "reactTx": "0x143718bb1bfbade4b0afed4240991b797dac8025a68c6167b3cb6342b79b9180",
-      "callbackTx": "0x65465fdd128c707bb0a587b953176b2b4db94054e0bd123c9fb0197f5b1d590f",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 395,
-        "reactSeen": 1939,
-        "callbackSeen": 2184,
-        "callbackSeenWs": 2136
-      },
-      "legs": {
-        "originToReact": 1544,
-        "reactToCallback": 245,
-        "originToCallback": 1789,
-        "full": 2184
-      },
-      "blocks": {
-        "origin": 59099040,
-        "lasna": 8404385,
-        "callback": 59099049,
-        "baseDelta": 9,
-        "baseDeltaMs": 1800
-      },
-      "tsDelta": {
-        "originToReact": 0,
-        "reactToCallback": 2,
-        "full": 2
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x6f475c07029739d7c911cf5642a7c6f85964c17db8b65f1b25e39043cf13233b",
-        "react": "https://lasna.reactscan.net/tx/0x143718bb1bfbade4b0afed4240991b797dac8025a68c6167b3cb6342b79b9180",
-        "callback": "https://sepolia.basescan.org/tx/0x65465fdd128c707bb0a587b953176b2b4db94054e0bd123c9fb0197f5b1d590f"
-      },
-      "ok": true
-    },
-    {
-      "run": 4,
-      "at": "2026-11-15T11:21:28.318Z",
-      "originTx": "0x9fde58ae2a42b4fe8f72769c92e27486b2b87af32df218a3bcec654c9446be1e",
-      "reactTx": "0x3a6d3a3d7eb4542fb59ec57a36a841894fde2d638413bf72f27931dee6358d6b",
-      "callbackTx": "0xaa9f09b9a878e5617444218911a27426c178c4b731df0f92de6c98d1d80dd70c",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 403,
-        "reactSeen": 1425,
-        "callbackSeen": 2020,
-        "callbackSeenWs": 1942
-      },
-      "legs": {
-        "originToReact": 1022,
-        "reactToCallback": 595,
-        "originToCallback": 1617,
-        "full": 2020
-      },
-      "blocks": {
-        "origin": 59099100,
-        "lasna": 8404396,
-        "callback": 59099108,
-        "baseDelta": 8,
-        "baseDeltaMs": 1600
-      },
-      "tsDelta": {
-        "originToReact": 0,
-        "reactToCallback": 2,
-        "full": 2
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x9fde58ae2a42b4fe8f72769c92e27486b2b87af32df218a3bcec654c9446be1e",
-        "react": "https://lasna.reactscan.net/tx/0x3a6d3a3d7eb4542fb59ec57a36a841894fde2d638413bf72f27931dee6358d6b",
-        "callback": "https://sepolia.basescan.org/tx/0xaa9f09b9a878e5617444218911a27426c178c4b731df0f92de6c98d1d80dd70c"
-      },
-      "ok": true
-    },
-    {
-      "run": 5,
-      "at": "2026-11-15T11:21:40.311Z",
-      "originTx": "0xbeac50d246bba05c67f3f3b571cae49de22662874c0d7bccd9d11e988c2ff39d",
-      "reactTx": "0x4e44d202f4027e2126b27ec07e86c6f4f256c5a1c696982d88333ebb4ff30577",
-      "callbackTx": "0xb97e8d99fd62eeeba7c8732c8efef69ccc3e81593c977489bdbfe025efe7d565",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 579,
-        "reactSeen": 1184,
-        "callbackSeen": 1791,
-        "callbackSeenWs": 1766
-      },
-      "legs": {
-        "originToReact": 605,
-        "reactToCallback": 607,
-        "originToCallback": 1212,
-        "full": 1791
-      },
-      "blocks": {
-        "origin": 59099160,
-        "lasna": 8404407,
-        "callback": 59099167,
-        "baseDelta": 7,
-        "baseDeltaMs": 1400
-      },
-      "tsDelta": {
-        "originToReact": 0,
-        "reactToCallback": 2,
-        "full": 2
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0xbeac50d246bba05c67f3f3b571cae49de22662874c0d7bccd9d11e988c2ff39d",
-        "react": "https://lasna.reactscan.net/tx/0x4e44d202f4027e2126b27ec07e86c6f4f256c5a1c696982d88333ebb4ff30577",
-        "callback": "https://sepolia.basescan.org/tx/0xb97e8d99fd62eeeba7c8732c8efef69ccc3e81593c977489bdbfe025efe7d565"
-      },
-      "ok": true
-    },
-    {
-      "run": 6,
-      "at": "2026-11-15T11:21:52.424Z",
-      "originTx": "0x675e2fde05316657a61252ed61671e2849a502ec594eb92700c6f7560ae9e53f",
-      "reactTx": "0x15261e052afa44e6d507631caa72838ad2c21aa6fe998623022725236c731904",
-      "callbackTx": "0x216cb693cf348808b9dcf1339e25a0ed45027f34ebd814bb0dd0205d5e38f8c4",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 483,
-        "reactSeen": 2876,
-        "callbackSeen": 3443,
-        "callbackSeenWs": 3431
-      },
-      "legs": {
-        "originToReact": 2393,
-        "reactToCallback": 567,
-        "originToCallback": 2960,
-        "full": 3443
-      },
-      "blocks": {
-        "origin": 59099221,
-        "lasna": 8404420,
-        "callback": 59099236,
-        "baseDelta": 15,
-        "baseDeltaMs": 3000
-      },
-      "tsDelta": {
-        "originToReact": 1,
-        "reactToCallback": 2,
-        "full": 3
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x675e2fde05316657a61252ed61671e2849a502ec594eb92700c6f7560ae9e53f",
-        "react": "https://lasna.reactscan.net/tx/0x15261e052afa44e6d507631caa72838ad2c21aa6fe998623022725236c731904",
-        "callback": "https://sepolia.basescan.org/tx/0x216cb693cf348808b9dcf1339e25a0ed45027f34ebd814bb0dd0205d5e38f8c4"
-      },
-      "ok": true
-    },
-    {
-      "run": 7,
-      "at": "2026-11-15T11:22:04.355Z",
-      "originTx": "0x7bd0a1da3be4a079490670389858c4e670ab08214b241191f740a8a5e9562d0f",
-      "reactTx": "0xc3059b568c9dc2cf4e47133178d37b2e68e826352f5ce1d20c10a9060f2e344a",
-      "callbackTx": "0x72f65563ef2aa46dd8b9324d7917cef640764bf3e1e2e8d79999b6b624bc9fb9",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 302,
-        "reactSeen": 1503,
-        "callbackSeen": 1979,
-        "callbackSeenWs": 1899
-      },
-      "legs": {
-        "originToReact": 1201,
-        "reactToCallback": 476,
-        "originToCallback": 1677,
-        "full": 1979
-      },
-      "blocks": {
-        "origin": 59099280,
-        "lasna": 8404430,
-        "callback": 59099288,
-        "baseDelta": 8,
-        "baseDeltaMs": 1600
-      },
-      "tsDelta": {
-        "originToReact": 0,
-        "reactToCallback": 2,
-        "full": 2
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x7bd0a1da3be4a079490670389858c4e670ab08214b241191f740a8a5e9562d0f",
-        "react": "https://lasna.reactscan.net/tx/0xc3059b568c9dc2cf4e47133178d37b2e68e826352f5ce1d20c10a9060f2e344a",
-        "callback": "https://sepolia.basescan.org/tx/0x72f65563ef2aa46dd8b9324d7917cef640764bf3e1e2e8d79999b6b624bc9fb9"
-      },
-      "ok": true
-    },
-    {
-      "run": 8,
-      "at": "2026-11-15T11:22:16.421Z",
-      "originTx": "0x5bc7c7cdbeab34630d7cae032287414b7a0221cf383adb14764b3945dd193d04",
-      "reactTx": "0xc277c2dd52f03dc119c7464ffefece4d7879c6761d920ae6314e913c30962c9a",
-      "callbackTx": "0xb0208cd393b9861e324014b5ac75c4050730fc412581b1969c47fa6a9dd6285e",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 489,
-        "reactSeen": 1102,
-        "callbackSeen": 1520,
-        "callbackSeenWs": 1444
-      },
-      "legs": {
-        "originToReact": 613,
-        "reactToCallback": 418,
-        "originToCallback": 1031,
-        "full": 1520
-      },
-      "blocks": {
-        "origin": 59099341,
-        "lasna": 8404441,
-        "callback": 59099346,
-        "baseDelta": 5,
-        "baseDeltaMs": 1000
-      },
-      "tsDelta": {
-        "originToReact": -1,
-        "reactToCallback": 2,
-        "full": 1
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x5bc7c7cdbeab34630d7cae032287414b7a0221cf383adb14764b3945dd193d04",
-        "react": "https://lasna.reactscan.net/tx/0xc277c2dd52f03dc119c7464ffefece4d7879c6761d920ae6314e913c30962c9a",
-        "callback": "https://sepolia.basescan.org/tx/0xb0208cd393b9861e324014b5ac75c4050730fc412581b1969c47fa6a9dd6285e"
-      },
-      "ok": true
-    },
-    {
-      "run": 9,
-      "at": "2026-11-15T11:22:28.455Z",
-      "originTx": "0x11f34253e191cc1e1bd4967ae5c0c56d6c72d745931b196ea1fe753992685092",
-      "reactTx": "0x4089015fd5e169f9dfb1a59bdfa11cdbba73985684bc3077aa838567a0c609e2",
-      "callbackTx": "0xebe8610d128f5330780343354a8ffbd91632f287b1259c0a0226a2af3b74fe9f",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 408,
-        "reactSeen": 1899,
-        "callbackSeen": 2261,
-        "callbackSeenWs": 2217
-      },
-      "legs": {
-        "originToReact": 1491,
-        "reactToCallback": 362,
-        "originToCallback": 1853,
-        "full": 2261
-      },
-      "blocks": {
-        "origin": 59099401,
-        "lasna": 8404453,
-        "callback": 59099410,
-        "baseDelta": 9,
-        "baseDeltaMs": 1800
-      },
-      "tsDelta": {
-        "originToReact": 0,
-        "reactToCallback": 1,
-        "full": 1
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0x11f34253e191cc1e1bd4967ae5c0c56d6c72d745931b196ea1fe753992685092",
-        "react": "https://lasna.reactscan.net/tx/0x4089015fd5e169f9dfb1a59bdfa11cdbba73985684bc3077aa838567a0c609e2",
-        "callback": "https://sepolia.basescan.org/tx/0xebe8610d128f5330780343354a8ffbd91632f287b1259c0a0226a2af3b74fe9f"
-      },
-      "ok": true
-    },
-    {
-      "run": 10,
-      "at": "2026-11-15T11:22:40.343Z",
-      "originTx": "0xf73749f2352908e90e1e80bc220ac06183f10c3183e08dfec5af555a7b0ac278",
-      "reactTx": "0x95a9d5d9e2afc9e3cdd1bf0c9a9983df428380ceaefbe7d13f98df55e227f283",
-      "callbackTx": "0x0e772fe30d5d226b08cb77d764764715eea3db369ad4b7c572675ee49b5b8d17",
-      "decision": "rebalance requested",
-      "callbackKind": "rebalanced",
-      "ms": {
-        "originSeen": 306,
-        "reactSeen": 1553,
-        "callbackSeen": 2084,
-        "callbackSeenWs": 1907
-      },
-      "legs": {
-        "originToReact": 1247,
-        "reactToCallback": 531,
-        "originToCallback": 1778,
-        "full": 2084
-      },
-      "blocks": {
-        "origin": 59099460,
-        "lasna": 8404464,
-        "callback": 59099468,
-        "baseDelta": 8,
-        "baseDeltaMs": 1600
-      },
-      "tsDelta": {
-        "originToReact": 0,
-        "reactToCallback": 2,
-        "full": 2
-      },
-      "links": {
-        "origin": "https://sepolia.basescan.org/tx/0xf73749f2352908e90e1e80bc220ac06183f10c3183e08dfec5af555a7b0ac278",
-        "react": "https://lasna.reactscan.net/tx/0x95a9d5d9e2afc9e3cdd1bf0c9a9983df428380ceaefbe7d13f98df55e227f283",
-        "callback": "https://sepolia.basescan.org/tx/0x0e772fe30d5d226b08cb77d764764715eea3db369ad4b7c572675ee49b5b8d17"
-      },
-      "ok": true
-    }
-  ]
+  "originToReact": {
+   "p50": 942,
+   "p95": 1540,
+   "min": 490,
+   "max": 1617,
+   "n": 50
+  },
+  "reactToCallback": {
+   "p50": 435,
+   "p95": 566,
+   "min": 217,
+   "max": 630,
+   "n": 50
+  },
+  "baseDeltaMs": {
+   "p50": 1400,
+   "p95": 1800,
+   "min": 800,
+   "max": 2000,
+   "n": 50,
+   "method": "on-chain: (callback block − origin block) × 200 ms; Base Sepolia blocks are exactly 200 ms apart (measured over 100,000 blocks)"
+  },
+  "keeper": {
+   "p50": 784,
+   "p95": 954,
+   "min": 558,
+   "max": 1188,
+   "n": 50,
+   "method": "script: same skew → KeeperVault Rebalanced log seen, same 50 ms polling"
+  },
+  "keeperOnchain": {
+   "p50": 400,
+   "p95": 400,
+   "min": 200,
+   "max": 400,
+   "n": 50,
+   "method": "on-chain: (keeper rebalance block − origin block) × 200 ms"
+  },
+  "browser": {
+   "p50": 2430,
+   "p95": 3735,
+   "min": 2000,
+   "max": 3735,
+   "n": 10,
+   "url": "https://kairos-4x4vu6erv-levithefirst-1227s-projects.vercel.app",
+   "at": "2026-11-18T13:03:55.364Z",
+   "method": "real phone-sized browser (360 px, touch) on the live site: tap 'Skew the pool' until the vault swap is on screen, timed by the page itself; includes the guest relayer hop and 150 ms page polling"
+  },
+  "passed": 50,
+  "total": 50
+ },
+ "runs": [
+  {
+   "run": 1,
+   "at": "2026-11-18T08:44:38.225Z",
+   "originTx": "0x27e1d809163ba682d4a15d20f63e5b2a1549eeb57552bb3b8b9a42499b72729a",
+   "reactTx": "0x0c0c6a0aa6d7517115ea71004f32a28feca2dfe259700b5631fd1b83f29bae48",
+   "callbackTx": "0x08c156c2fcfbbcba1434bd89d0894e4686fc883ae90ccf6d775e4c3a2b305594",
+   "keeperTx": "0xa262d3bfd3f031b9c8d59418e4b169f1ed861530315879239ae5020109ede295",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 495,
+    "reactSeen": 1074,
+    "callbackSeen": 1514,
+    "callbackSeenWs": null,
+    "keeperSeen": 874
+   },
+   "legs": {
+    "originToReact": 579,
+    "reactToCallback": 440,
+    "originToCallback": 1019,
+    "full": 1514
+   },
+   "blocks": {
+    "origin": 60348050,
+    "lasna": 8639229,
+    "callback": 60348055,
+    "keeper": 60348052,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991478800,
+    "reactTs": 1794991477,
+    "originToReactMs": -1800,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1000,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 255909,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223286
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1866136800000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535454000341",
+    "keeperFeeWei": "1339716000161",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x27e1d809163ba682d4a15d20f63e5b2a1549eeb57552bb3b8b9a42499b72729a",
+    "react": "https://lasna.reactscan.net/tx/0x0c0c6a0aa6d7517115ea71004f32a28feca2dfe259700b5631fd1b83f29bae48",
+    "callback": "https://sepolia.basescan.org/tx/0x08c156c2fcfbbcba1434bd89d0894e4686fc883ae90ccf6d775e4c3a2b305594",
+    "keeper": "https://sepolia.basescan.org/tx/0xa262d3bfd3f031b9c8d59418e4b169f1ed861530315879239ae5020109ede295"
+   },
+   "ok": true
+  },
+  {
+   "run": 2,
+   "at": "2026-11-18T08:44:50.144Z",
+   "originTx": "0xc5c0f0de57f66412cc4e81472f8dcbaf0ea8fd8e7e0bc3867d388bd441350bd5",
+   "reactTx": "0x73db8405249afd0716b26c414798f644b6b4c5f1a2d9baa8447d695173bb893f",
+   "callbackTx": "0xa585ac11a9cc6ae014b5a39862af273db84dd2231a31e5c51923213b73ffb1d1",
+   "keeperTx": "0xad988c0b672e912fc39bf448ab06335a9637dcac8c630ddb43766b8a74482320",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 703,
+    "reactSeen": 1819,
+    "callbackSeen": 2195,
+    "callbackSeenWs": null,
+    "keeperSeen": 1188
+   },
+   "legs": {
+    "originToReact": 1116,
+    "reactToCallback": 376,
+    "originToCallback": 1492,
+    "full": 2195
+   },
+   "blocks": {
+    "origin": 60348111,
+    "lasna": 8639241,
+    "callback": 60348118,
+    "keeper": 60348113,
+    "baseDelta": 7,
+    "baseDeltaMs": 1400
+   },
+   "onchain": {
+    "originMs": 1794991491000,
+    "reactTs": 1794991490,
+    "originToReactMs": -1000,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1400,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267001,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 213254
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939344000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602006000341",
+    "keeperFeeWei": "1279524000161",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xc5c0f0de57f66412cc4e81472f8dcbaf0ea8fd8e7e0bc3867d388bd441350bd5",
+    "react": "https://lasna.reactscan.net/tx/0x73db8405249afd0716b26c414798f644b6b4c5f1a2d9baa8447d695173bb893f",
+    "callback": "https://sepolia.basescan.org/tx/0xa585ac11a9cc6ae014b5a39862af273db84dd2231a31e5c51923213b73ffb1d1",
+    "keeper": "https://sepolia.basescan.org/tx/0xad988c0b672e912fc39bf448ab06335a9637dcac8c630ddb43766b8a74482320"
+   },
+   "ok": true
+  },
+  {
+   "run": 3,
+   "at": "2026-11-18T08:45:02.346Z",
+   "originTx": "0xac644ffb469c17dd87ce45f5143be66c52d74d695154487ee31f70b751b3449a",
+   "reactTx": "0xf72323397d775cd7f34a88adb02a0d38012c54d0e09ac04f1ed7a8373eb231f2",
+   "callbackTx": "0xf40235e71b3c411ef540ea214abbd6aee6e810aaf49b75e44dd8eadb733c1687",
+   "keeperTx": "0x96c3fddbcc799395abc59b98ac51081d7b4f6974b0ccc8ac6f6261a98772e2d3",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 311,
+    "reactSeen": 1077,
+    "callbackSeen": 1566,
+    "callbackSeenWs": null,
+    "keeperSeen": 796
+   },
+   "legs": {
+    "originToReact": 766,
+    "reactToCallback": 489,
+    "originToCallback": 1255,
+    "full": 1566
+   },
+   "blocks": {
+    "origin": 60348170,
+    "lasna": 8639252,
+    "callback": 60348176,
+    "keeper": 60348172,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991502800,
+    "reactTs": 1794991502,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266409,
+    "reactTxs": 308671,
+    "reactTxCount": 3,
+    "keeperTx": 223256
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935516000000",
+    "kairosLasnaChargeWei": "42877000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598454000336",
+    "keeperFeeWei": "1339536000161",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xac644ffb469c17dd87ce45f5143be66c52d74d695154487ee31f70b751b3449a",
+    "react": "https://lasna.reactscan.net/tx/0xf72323397d775cd7f34a88adb02a0d38012c54d0e09ac04f1ed7a8373eb231f2",
+    "callback": "https://sepolia.basescan.org/tx/0xf40235e71b3c411ef540ea214abbd6aee6e810aaf49b75e44dd8eadb733c1687",
+    "keeper": "https://sepolia.basescan.org/tx/0x96c3fddbcc799395abc59b98ac51081d7b4f6974b0ccc8ac6f6261a98772e2d3"
+   },
+   "ok": true
+  },
+  {
+   "run": 4,
+   "at": "2026-11-18T08:45:14.144Z",
+   "originTx": "0x58c73508d692fc5fd7c4dddbaa1975265b6e6a27d194b2c55329a29aa359eff2",
+   "reactTx": "0x4b9e682e7befbe9ef11742c95f0e196d3d28df7767fb7b542b32c300a5d27624",
+   "callbackTx": "0x3e61e72c53dc23a9f47c4019b2d9ba41b0f8ed1c69475538d78137e3bf89cb0e",
+   "keeperTx": "0x970e826f51da8fcd87211cfb6871db5cc152b8301c80a68d884f5c98cf03d2aa",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 395,
+    "reactSeen": 1279,
+    "callbackSeen": 1755,
+    "callbackSeenWs": null,
+    "keeperSeen": 776
+   },
+   "legs": {
+    "originToReact": 884,
+    "reactToCallback": 476,
+    "originToCallback": 1360,
+    "full": 1755
+   },
+   "blocks": {
+    "origin": 60348229,
+    "lasna": 8639263,
+    "callback": 60348236,
+    "keeper": 60348231,
+    "baseDelta": 7,
+    "baseDeltaMs": 1400
+   },
+   "onchain": {
+    "originMs": 1794991514600,
+    "reactTs": 1794991514,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1400,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267041,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223866
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939608000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602246000202",
+    "keeperFeeWei": "1343196000095",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x58c73508d692fc5fd7c4dddbaa1975265b6e6a27d194b2c55329a29aa359eff2",
+    "react": "https://lasna.reactscan.net/tx/0x4b9e682e7befbe9ef11742c95f0e196d3d28df7767fb7b542b32c300a5d27624",
+    "callback": "https://sepolia.basescan.org/tx/0x3e61e72c53dc23a9f47c4019b2d9ba41b0f8ed1c69475538d78137e3bf89cb0e",
+    "keeper": "https://sepolia.basescan.org/tx/0x970e826f51da8fcd87211cfb6871db5cc152b8301c80a68d884f5c98cf03d2aa"
+   },
+   "ok": true
+  },
+  {
+   "run": 5,
+   "at": "2026-11-18T08:45:26.095Z",
+   "originTx": "0x660f6b4e0243d2d32c5438cfd5c0f91b43080798944e3fccd1a12dab97337817",
+   "reactTx": "0xd25164da6de527bdd160f58d71a54c8088e28c859b99149dc87e3e370d64d553",
+   "callbackTx": "0x79be0418812a8563bbc7d6b86dc53e5738deca2fcd1c4eff609bbb7a50e8bee7",
+   "keeperTx": "0xb5d9317d9b8486f1d04525eae9e8ccab2c9cae9c24e8427f2190996c1bfde465",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 365,
+    "reactSeen": 942,
+    "callbackSeen": 1182,
+    "callbackSeenWs": null,
+    "keeperSeen": 845
+   },
+   "legs": {
+    "originToReact": 577,
+    "reactToCallback": 240,
+    "originToCallback": 817,
+    "full": 1182
+   },
+   "blocks": {
+    "origin": 60348289,
+    "lasna": 8639274,
+    "callback": 60348293,
+    "keeper": 60348291,
+    "baseDelta": 4,
+    "baseDeltaMs": 800
+   },
+   "onchain": {
+    "originMs": 1794991526600,
+    "reactTs": 1794991525,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2400,
+    "fullMs": 800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 255869,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223286
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1865872800000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535214000336",
+    "keeperFeeWei": "1339716000161",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x660f6b4e0243d2d32c5438cfd5c0f91b43080798944e3fccd1a12dab97337817",
+    "react": "https://lasna.reactscan.net/tx/0xd25164da6de527bdd160f58d71a54c8088e28c859b99149dc87e3e370d64d553",
+    "callback": "https://sepolia.basescan.org/tx/0x79be0418812a8563bbc7d6b86dc53e5738deca2fcd1c4eff609bbb7a50e8bee7",
+    "keeper": "https://sepolia.basescan.org/tx/0xb5d9317d9b8486f1d04525eae9e8ccab2c9cae9c24e8427f2190996c1bfde465"
+   },
+   "ok": true
+  },
+  {
+   "run": 6,
+   "at": "2026-11-18T08:45:38.195Z",
+   "originTx": "0x788a2ca0ddf0ad08f4746f6a3514b5003169996ba72a753be613ba3e38f784c9",
+   "reactTx": "0x840d3769af3ec01ad2b8dfc9912fa601320350a02f9aa3a6f83e9eeb2cf9c7c7",
+   "callbackTx": "0xd640b5f0d85b929ce2bfc6e2ddb917707734e534020f92dc50b19e88ddf83492",
+   "keeperTx": "0x6766115f9f7fde3e39ebca986dea9902519c47b171c70ca841d97099da0b05ad",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 552,
+    "reactSeen": 1536,
+    "callbackSeen": 1989,
+    "callbackSeenWs": null,
+    "keeperSeen": 722
+   },
+   "legs": {
+    "originToReact": 984,
+    "reactToCallback": 453,
+    "originToCallback": 1437,
+    "full": 1989
+   },
+   "blocks": {
+    "origin": 60348350,
+    "lasna": 8639286,
+    "callback": 60348357,
+    "keeper": 60348351,
+    "baseDelta": 7,
+    "baseDeltaMs": 1400
+   },
+   "onchain": {
+    "originMs": 1794991538800,
+    "reactTs": 1794991538,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1400,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 267029,
+    "reactTxs": 308707,
+    "reactTxCount": 3,
+    "keeperTx": 223856
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939608000000",
+    "kairosLasnaChargeWei": "42880600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602174000337",
+    "keeperFeeWei": "1343136000160",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x788a2ca0ddf0ad08f4746f6a3514b5003169996ba72a753be613ba3e38f784c9",
+    "react": "https://lasna.reactscan.net/tx/0x840d3769af3ec01ad2b8dfc9912fa601320350a02f9aa3a6f83e9eeb2cf9c7c7",
+    "callback": "https://sepolia.basescan.org/tx/0xd640b5f0d85b929ce2bfc6e2ddb917707734e534020f92dc50b19e88ddf83492",
+    "keeper": "https://sepolia.basescan.org/tx/0x6766115f9f7fde3e39ebca986dea9902519c47b171c70ca841d97099da0b05ad"
+   },
+   "ok": true
+  },
+  {
+   "run": 7,
+   "at": "2026-11-18T08:45:50.125Z",
+   "originTx": "0xd75b7a6269bf24249a80f3039666680f2f0c1a9c4948af6e17e6fa6f4144245d",
+   "reactTx": "0x5b15c23269dbccf0e08fcaa3267c3616432a2def6c4a6ef9f54d3e7bef8509ff",
+   "callbackTx": "0x2c75e1ed3cd51df1a9504d40a8efdba7c5d59428e994a2cb57d93aadfeb2133d",
+   "keeperTx": "0x89768ea8bb3ea55277bc5d71a81a74c51de86fcc7a475b08162ce7288dac4100",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 400,
+    "reactSeen": 1342,
+    "callbackSeen": 1775,
+    "callbackSeenWs": null,
+    "keeperSeen": 746
+   },
+   "legs": {
+    "originToReact": 942,
+    "reactToCallback": 433,
+    "originToCallback": 1375,
+    "full": 1775
+   },
+   "blocks": {
+    "origin": 60348409,
+    "lasna": 8639297,
+    "callback": 60348416,
+    "keeper": 60348411,
+    "baseDelta": 7,
+    "baseDeltaMs": 1400
+   },
+   "onchain": {
+    "originMs": 1794991550600,
+    "reactTs": 1794991550,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1400,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266451,
+    "reactTxs": 308661,
+    "reactTxCount": 3,
+    "keeperTx": 223316
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935714000000",
+    "kairosLasnaChargeWei": "42876000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598706000337",
+    "keeperFeeWei": "1339896000160",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xd75b7a6269bf24249a80f3039666680f2f0c1a9c4948af6e17e6fa6f4144245d",
+    "react": "https://lasna.reactscan.net/tx/0x5b15c23269dbccf0e08fcaa3267c3616432a2def6c4a6ef9f54d3e7bef8509ff",
+    "callback": "https://sepolia.basescan.org/tx/0x2c75e1ed3cd51df1a9504d40a8efdba7c5d59428e994a2cb57d93aadfeb2133d",
+    "keeper": "https://sepolia.basescan.org/tx/0x89768ea8bb3ea55277bc5d71a81a74c51de86fcc7a475b08162ce7288dac4100"
+   },
+   "ok": true
+  },
+  {
+   "run": 8,
+   "at": "2026-11-18T08:46:02.072Z",
+   "originTx": "0x7c0d20dfb67109c75970c85ec71453b89cbb2523361fee45471350a9cabf5624",
+   "reactTx": "0x6abebc37210df0764665f757b90e5e71c0a1911df64e51178bff3755720fc025",
+   "callbackTx": "0x790522538a9e593bf535cbfc94d277c15186d0d1db177ace8ab95546feb3aeb1",
+   "keeperTx": "0xc41ea686286c9a68374ac22db95494497f69ac9e86a2ae7390c0d48a0d0084d1",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 385,
+    "reactSeen": 1134,
+    "callbackSeen": 1572,
+    "callbackSeenWs": null,
+    "keeperSeen": 581
+   },
+   "legs": {
+    "originToReact": 749,
+    "reactToCallback": 438,
+    "originToCallback": 1187,
+    "full": 1572
+   },
+   "blocks": {
+    "origin": 60348469,
+    "lasna": 8639308,
+    "callback": 60348475,
+    "keeper": 60348470,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991562600,
+    "reactTs": 1794991561,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1200,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 266999,
+    "reactTxs": 308685,
+    "reactTxCount": 3,
+    "keeperTx": 213234
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939410000000",
+    "kairosLasnaChargeWei": "42878400000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601994000198",
+    "keeperFeeWei": "1279404000094",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x7c0d20dfb67109c75970c85ec71453b89cbb2523361fee45471350a9cabf5624",
+    "react": "https://lasna.reactscan.net/tx/0x6abebc37210df0764665f757b90e5e71c0a1911df64e51178bff3755720fc025",
+    "callback": "https://sepolia.basescan.org/tx/0x790522538a9e593bf535cbfc94d277c15186d0d1db177ace8ab95546feb3aeb1",
+    "keeper": "https://sepolia.basescan.org/tx/0xc41ea686286c9a68374ac22db95494497f69ac9e86a2ae7390c0d48a0d0084d1"
+   },
+   "ok": true
+  },
+  {
+   "run": 9,
+   "at": "2026-11-18T08:46:14.311Z",
+   "originTx": "0x6b4e7f4d4bef5ca8f532adbbba70404fcdbb85d03192e53c45d8312e5d1d03f8",
+   "reactTx": "0x0b9cdbad8237d8fb08899d3cf5991ef2ccdd8b6d6dc01c1f33b7f0ab2e258c5f",
+   "callbackTx": "0xa1c5f641598b97eb75ad69c7497fd32ec9ca47d42e174a1b530658132d3becbf",
+   "keeperTx": "0x3ba4c98db2eeb2aa257eb5813442a41dbcdf74326d4cfbd7a72e25d267ab7939",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 355,
+    "reactSeen": 1682,
+    "callbackSeen": 2172,
+    "callbackSeenWs": null,
+    "keeperSeen": 940
+   },
+   "legs": {
+    "originToReact": 1327,
+    "reactToCallback": 490,
+    "originToCallback": 1817,
+    "full": 2172
+   },
+   "blocks": {
+    "origin": 60348530,
+    "lasna": 8639320,
+    "callback": 60348539,
+    "keeper": 60348532,
+    "baseDelta": 9,
+    "baseDeltaMs": 1800
+   },
+   "onchain": {
+    "originMs": 1794991574800,
+    "reactTs": 1794991574,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266531,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223276
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1936242000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1599186000198",
+    "keeperFeeWei": "1339656000094",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x6b4e7f4d4bef5ca8f532adbbba70404fcdbb85d03192e53c45d8312e5d1d03f8",
+    "react": "https://lasna.reactscan.net/tx/0x0b9cdbad8237d8fb08899d3cf5991ef2ccdd8b6d6dc01c1f33b7f0ab2e258c5f",
+    "callback": "https://sepolia.basescan.org/tx/0xa1c5f641598b97eb75ad69c7497fd32ec9ca47d42e174a1b530658132d3becbf",
+    "keeper": "https://sepolia.basescan.org/tx/0x3ba4c98db2eeb2aa257eb5813442a41dbcdf74326d4cfbd7a72e25d267ab7939"
+   },
+   "ok": true
+  },
+  {
+   "run": 10,
+   "at": "2026-11-18T08:46:26.100Z",
+   "originTx": "0xe7c85bf919fa3b13cf56ab3cae216f6fc506549e1e5b845d78b300cdf898b465",
+   "reactTx": "0x9d373c389273ddcfe38eeaa1f241aa1bd439ef2b756ad6d506f08e927da277b5",
+   "callbackTx": "0xbba7dfb6c993c0304c62091cae2d264990fc64f2990ac0fb2ebf0bcb2ae23693",
+   "keeperTx": "0xb1da9b5e62f518bba05d948dac2a7062b71696a91c4dd2d87b06c151d379eaec",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 395,
+    "reactSeen": 1299,
+    "callbackSeen": 1646,
+    "callbackSeenWs": null,
+    "keeperSeen": 755
+   },
+   "legs": {
+    "originToReact": 904,
+    "reactToCallback": 347,
+    "originToCallback": 1251,
+    "full": 1646
+   },
+   "blocks": {
+    "origin": 60348589,
+    "lasna": 8639330,
+    "callback": 60348595,
+    "keeper": 60348591,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991586600,
+    "reactTs": 1794991585,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 256377,
+    "reactTxs": 308707,
+    "reactTxCount": 3,
+    "keeperTx": 223846
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1869304800000",
+    "kairosLasnaChargeWei": "42880600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1538262000202",
+    "keeperFeeWei": "1343076000095",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xe7c85bf919fa3b13cf56ab3cae216f6fc506549e1e5b845d78b300cdf898b465",
+    "react": "https://lasna.reactscan.net/tx/0x9d373c389273ddcfe38eeaa1f241aa1bd439ef2b756ad6d506f08e927da277b5",
+    "callback": "https://sepolia.basescan.org/tx/0xbba7dfb6c993c0304c62091cae2d264990fc64f2990ac0fb2ebf0bcb2ae23693",
+    "keeper": "https://sepolia.basescan.org/tx/0xb1da9b5e62f518bba05d948dac2a7062b71696a91c4dd2d87b06c151d379eaec"
+   },
+   "ok": true
+  },
+  {
+   "run": 11,
+   "at": "2026-11-18T08:46:38.095Z",
+   "originTx": "0x7fae54d7f267923b8b29bc0b167ba3a13ec9619fb0342726f182db8729a6ac7b",
+   "reactTx": "0x02fd576c82e52889aa79036378372024b17e3e59c84936b1acdeef589e03c266",
+   "callbackTx": "0x02d4d12f3fb9c2432811c7b076ae76cf17f3be4c28385e6e67b4d805ceb1d214",
+   "keeperTx": "0xc5b12502a89b9b661d753cf2dcac5182091e3145dd155e563e4575ab52433f47",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 463,
+    "reactSeen": 1099,
+    "callbackSeen": 1603,
+    "callbackSeenWs": null,
+    "keeperSeen": 598
+   },
+   "legs": {
+    "originToReact": 636,
+    "reactToCallback": 504,
+    "originToCallback": 1140,
+    "full": 1603
+   },
+   "blocks": {
+    "origin": 60348649,
+    "lasna": 8639341,
+    "callback": 60348655,
+    "keeper": 60348650,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991598600,
+    "reactTs": 1794991597,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1200,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 266411,
+    "reactTxs": 308661,
+    "reactTxCount": 3,
+    "keeperTx": 212704
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935450000000",
+    "kairosLasnaChargeWei": "42876000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598466000206",
+    "keeperFeeWei": "1276224000097",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x7fae54d7f267923b8b29bc0b167ba3a13ec9619fb0342726f182db8729a6ac7b",
+    "react": "https://lasna.reactscan.net/tx/0x02fd576c82e52889aa79036378372024b17e3e59c84936b1acdeef589e03c266",
+    "callback": "https://sepolia.basescan.org/tx/0x02d4d12f3fb9c2432811c7b076ae76cf17f3be4c28385e6e67b4d805ceb1d214",
+    "keeper": "https://sepolia.basescan.org/tx/0xc5b12502a89b9b661d753cf2dcac5182091e3145dd155e563e4575ab52433f47"
+   },
+   "ok": true
+  },
+  {
+   "run": 12,
+   "at": "2026-11-18T08:46:50.152Z",
+   "originTx": "0x14b020482cbb7f98e986cacb950e04b01f1e17fd3d2c622d578bc2eae8d955a6",
+   "reactTx": "0x39033634dab196cbc05b91737727d6613a332b3a2993c4b68c721f616d1a454c",
+   "callbackTx": "0x22fb277eeba6d87f11f1ba9171973ce0c0bdbcff6e399435561b2d3a231343b6",
+   "keeperTx": "0x5b136534a3756cfdbf4afd7d920534adb3f1317f13e830920eafc17ed280c242",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 305,
+    "reactSeen": 840,
+    "callbackSeen": 1355,
+    "callbackSeenWs": null,
+    "keeperSeen": 777
+   },
+   "legs": {
+    "originToReact": 535,
+    "reactToCallback": 515,
+    "originToCallback": 1050,
+    "full": 1355
+   },
+   "blocks": {
+    "origin": 60348709,
+    "lasna": 8639352,
+    "callback": 60348714,
+    "keeper": 60348711,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991610600,
+    "reactTs": 1794991609,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1000,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 256409,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223866
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1869436800000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1538454000209",
+    "keeperFeeWei": "1343196000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x14b020482cbb7f98e986cacb950e04b01f1e17fd3d2c622d578bc2eae8d955a6",
+    "react": "https://lasna.reactscan.net/tx/0x39033634dab196cbc05b91737727d6613a332b3a2993c4b68c721f616d1a454c",
+    "callback": "https://sepolia.basescan.org/tx/0x22fb277eeba6d87f11f1ba9171973ce0c0bdbcff6e399435561b2d3a231343b6",
+    "keeper": "https://sepolia.basescan.org/tx/0x5b136534a3756cfdbf4afd7d920534adb3f1317f13e830920eafc17ed280c242"
+   },
+   "ok": true
+  },
+  {
+   "run": 13,
+   "at": "2026-11-18T08:47:02.172Z",
+   "originTx": "0x9595c154e57e5e220bf679518d9529cced52e38e5276e70414b8e41e7e3c35de",
+   "reactTx": "0x8dfba14012698068ccb7134b4f35d76165e2fa113fe62d31d8aeeef75c567ba6",
+   "callbackTx": "0x2b94463122652aa1f0e91239f49ca3dc040b2bb7ec0ccb331e2e1672737a3e6f",
+   "keeperTx": "0x83969b2d0fd2f2ba852de1363f891fd17af0448a41e90f54c550c6be25fbb55c",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 298,
+    "reactSeen": 1395,
+    "callbackSeen": 1985,
+    "callbackSeenWs": null,
+    "keeperSeen": 771
+   },
+   "legs": {
+    "originToReact": 1097,
+    "reactToCallback": 590,
+    "originToCallback": 1687,
+    "full": 1985
+   },
+   "blocks": {
+    "origin": 60348769,
+    "lasna": 8639364,
+    "callback": 60348777,
+    "keeper": 60348771,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991622600,
+    "reactTs": 1794991622,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266441,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223306
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935648000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598646000209",
+    "keeperFeeWei": "1339836000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x9595c154e57e5e220bf679518d9529cced52e38e5276e70414b8e41e7e3c35de",
+    "react": "https://lasna.reactscan.net/tx/0x8dfba14012698068ccb7134b4f35d76165e2fa113fe62d31d8aeeef75c567ba6",
+    "callback": "https://sepolia.basescan.org/tx/0x2b94463122652aa1f0e91239f49ca3dc040b2bb7ec0ccb331e2e1672737a3e6f",
+    "keeper": "https://sepolia.basescan.org/tx/0x83969b2d0fd2f2ba852de1363f891fd17af0448a41e90f54c550c6be25fbb55c"
+   },
+   "ok": true
+  },
+  {
+   "run": 14,
+   "at": "2026-11-18T08:47:14.189Z",
+   "originTx": "0x8a39e66927522e2ab6b780f65cc36c8dfb5a5e6c1f96331e1ba4d7583147a60a",
+   "reactTx": "0xfd87caccef4836d675a43ab49be39e7a54fbf32417232467eb18eb84a5f33311",
+   "callbackTx": "0x26837d6a24fda0c819fd350a6336dcae9aae7cb6ee1c3879fd60d2b9479ffa3e",
+   "keeperTx": "0x989ec06fc9566fa71de0a1db77ea8b17fd27fbf1a9bb2cc0cef929686679bdbc",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 484,
+    "reactSeen": 1353,
+    "callbackSeen": 1653,
+    "callbackSeenWs": null,
+    "keeperSeen": 872
+   },
+   "legs": {
+    "originToReact": 869,
+    "reactToCallback": 300,
+    "originToCallback": 1169,
+    "full": 1653
+   },
+   "blocks": {
+    "origin": 60348830,
+    "lasna": 8639375,
+    "callback": 60348836,
+    "keeper": 60348832,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991634800,
+    "reactTs": 1794991634,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266971,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223846
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939146000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601826000213",
+    "keeperFeeWei": "1343076000101",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x8a39e66927522e2ab6b780f65cc36c8dfb5a5e6c1f96331e1ba4d7583147a60a",
+    "react": "https://lasna.reactscan.net/tx/0xfd87caccef4836d675a43ab49be39e7a54fbf32417232467eb18eb84a5f33311",
+    "callback": "https://sepolia.basescan.org/tx/0x26837d6a24fda0c819fd350a6336dcae9aae7cb6ee1c3879fd60d2b9479ffa3e",
+    "keeper": "https://sepolia.basescan.org/tx/0x989ec06fc9566fa71de0a1db77ea8b17fd27fbf1a9bb2cc0cef929686679bdbc"
+   },
+   "ok": true
+  },
+  {
+   "run": 15,
+   "at": "2026-11-18T08:47:26.159Z",
+   "originTx": "0xb600aed2e7d03ba29f5233d397d14e82bf4612b089d2c83611274971563d4b42",
+   "reactTx": "0x34d9acc851ae0fd907bf4c24f6b29fa0c0bd29ca61c51c62d07680ba3507ce3d",
+   "callbackTx": "0x2f9342f987f661963951b33c0946804b15e645ccfcdadb278fa5286eb45c8d94",
+   "keeperTx": "0xed9bc66f0835ea9eaf34826ca18d0b62c992468539869fdee3380c2e8f25e496",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 573,
+    "reactSeen": 1980,
+    "callbackSeen": 2393,
+    "callbackSeenWs": null,
+    "keeperSeen": 925
+   },
+   "legs": {
+    "originToReact": 1407,
+    "reactToCallback": 413,
+    "originToCallback": 1820,
+    "full": 2393
+   },
+   "blocks": {
+    "origin": 60348890,
+    "lasna": 8639387,
+    "callback": 60348899,
+    "keeper": 60348892,
+    "baseDelta": 9,
+    "baseDeltaMs": 1800
+   },
+   "onchain": {
+    "originMs": 1794991646800,
+    "reactTs": 1794991646,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266379,
+    "reactTxs": 308671,
+    "reactTxCount": 3,
+    "keeperTx": 223296
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935318000000",
+    "kairosLasnaChargeWei": "42877000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598274000209",
+    "keeperFeeWei": "1339776000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xb600aed2e7d03ba29f5233d397d14e82bf4612b089d2c83611274971563d4b42",
+    "react": "https://lasna.reactscan.net/tx/0x34d9acc851ae0fd907bf4c24f6b29fa0c0bd29ca61c51c62d07680ba3507ce3d",
+    "callback": "https://sepolia.basescan.org/tx/0x2f9342f987f661963951b33c0946804b15e645ccfcdadb278fa5286eb45c8d94",
+    "keeper": "https://sepolia.basescan.org/tx/0xed9bc66f0835ea9eaf34826ca18d0b62c992468539869fdee3380c2e8f25e496"
+   },
+   "ok": true
+  },
+  {
+   "run": 16,
+   "at": "2026-11-18T08:47:38.160Z",
+   "originTx": "0x1e98a8904288e74ed9fde66bdb28ca9d7443bb97b0dce00d396eb6e825d9b56b",
+   "reactTx": "0x58c8519d3f435d409e065fec3d5139a239e5ef64fcb234b60f638877a67a0132",
+   "callbackTx": "0xdfe9368711fc91b00d5bc37c09337c65f95c66d9a5efb2f91998d1bf8e4a8a82",
+   "keeperTx": "0x199afaab50a93491e602e7e7b6b1fcded028cad304716ec8b7c6e8178003c437",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 303,
+    "reactSeen": 1620,
+    "callbackSeen": 1892,
+    "callbackSeenWs": null,
+    "keeperSeen": 699
+   },
+   "legs": {
+    "originToReact": 1317,
+    "reactToCallback": 272,
+    "originToCallback": 1589,
+    "full": 1892
+   },
+   "blocks": {
+    "origin": 60348949,
+    "lasna": 8639398,
+    "callback": 60348957,
+    "keeper": 60348951,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991658600,
+    "reactTs": 1794991658,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266961,
+    "reactTxs": 308642,
+    "reactTxCount": 3,
+    "keeperTx": 223836
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939080000000",
+    "kairosLasnaChargeWei": "42874100000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601766000348",
+    "keeperFeeWei": "1343016000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x1e98a8904288e74ed9fde66bdb28ca9d7443bb97b0dce00d396eb6e825d9b56b",
+    "react": "https://lasna.reactscan.net/tx/0x58c8519d3f435d409e065fec3d5139a239e5ef64fcb234b60f638877a67a0132",
+    "callback": "https://sepolia.basescan.org/tx/0xdfe9368711fc91b00d5bc37c09337c65f95c66d9a5efb2f91998d1bf8e4a8a82",
+    "keeper": "https://sepolia.basescan.org/tx/0x199afaab50a93491e602e7e7b6b1fcded028cad304716ec8b7c6e8178003c437"
+   },
+   "ok": true
+  },
+  {
+   "run": 17,
+   "at": "2026-11-18T08:47:50.173Z",
+   "originTx": "0xc54241ca2188b5e24166ee17ce2479b419893cb148685f75969e178e1e594d24",
+   "reactTx": "0xde596e9660b1d4316d6b267d3334ef9f2637c65300b67fa8259f8b768d9c3571",
+   "callbackTx": "0x6d1e43ed205a9b56ca11874dd3e1a609fb5698a75a86a25c575d53f73e66fa1d",
+   "keeperTx": "0xd5a61899e2538a74c02aecfb2d266b6337fcc3a46d314c6cd5189972d6d15766",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 285,
+    "reactSeen": 1056,
+    "callbackSeen": 1540,
+    "callbackSeenWs": null,
+    "keeperSeen": 736
+   },
+   "legs": {
+    "originToReact": 771,
+    "reactToCallback": 484,
+    "originToCallback": 1255,
+    "full": 1540
+   },
+   "blocks": {
+    "origin": 60349009,
+    "lasna": 8639409,
+    "callback": 60349015,
+    "keeper": 60349011,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991670600,
+    "reactTs": 1794991669,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 255859,
+    "reactTxs": 308673,
+    "reactTxCount": 3,
+    "keeperTx": 223256
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1865806800000",
+    "kairosLasnaChargeWei": "42877200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535154000208",
+    "keeperFeeWei": "1339536000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xc54241ca2188b5e24166ee17ce2479b419893cb148685f75969e178e1e594d24",
+    "react": "https://lasna.reactscan.net/tx/0xde596e9660b1d4316d6b267d3334ef9f2637c65300b67fa8259f8b768d9c3571",
+    "callback": "https://sepolia.basescan.org/tx/0x6d1e43ed205a9b56ca11874dd3e1a609fb5698a75a86a25c575d53f73e66fa1d",
+    "keeper": "https://sepolia.basescan.org/tx/0xd5a61899e2538a74c02aecfb2d266b6337fcc3a46d314c6cd5189972d6d15766"
+   },
+   "ok": true
+  },
+  {
+   "run": 18,
+   "at": "2026-11-18T08:48:02.324Z",
+   "originTx": "0xc392b31cefa1ab52ae3f76ceceecc4d4646a556b8ee8ea1c33bc3ea0c96aedba",
+   "reactTx": "0xb31f62d4c41a92a6ad49c9bf4bcaaa94f3c37b05ab33ab4984fca5fde4594c75",
+   "callbackTx": "0xf51289d006f1683f365f422c772b2ea0fbf45b2ffea64bdbb34fcc12c1050a85",
+   "keeperTx": "0xe6ac65d4f8bacbe00bf48d2c50e7bed98c04a2596ee48a8795f51604afdbf6ee",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 354,
+    "reactSeen": 1544,
+    "callbackSeen": 2012,
+    "callbackSeenWs": null,
+    "keeperSeen": 820
+   },
+   "legs": {
+    "originToReact": 1190,
+    "reactToCallback": 468,
+    "originToCallback": 1658,
+    "full": 2012
+   },
+   "blocks": {
+    "origin": 60349070,
+    "lasna": 8639421,
+    "callback": 60349078,
+    "keeper": 60349072,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991682800,
+    "reactTs": 1794991682,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266991,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223826
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939278000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601946000209",
+    "keeperFeeWei": "1342956000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xc392b31cefa1ab52ae3f76ceceecc4d4646a556b8ee8ea1c33bc3ea0c96aedba",
+    "react": "https://lasna.reactscan.net/tx/0xb31f62d4c41a92a6ad49c9bf4bcaaa94f3c37b05ab33ab4984fca5fde4594c75",
+    "callback": "https://sepolia.basescan.org/tx/0xf51289d006f1683f365f422c772b2ea0fbf45b2ffea64bdbb34fcc12c1050a85",
+    "keeper": "https://sepolia.basescan.org/tx/0xe6ac65d4f8bacbe00bf48d2c50e7bed98c04a2596ee48a8795f51604afdbf6ee"
+   },
+   "ok": true
+  },
+  {
+   "run": 19,
+   "at": "2026-11-18T08:48:14.162Z",
+   "originTx": "0x2b520158fe5c1724944c40f5b9df7f96988d9de926c6c087147a7b8ef687b2c5",
+   "reactTx": "0x55693744309b67b474b9be9dc6ff5c1f67e02e211d9ef43b0b00ce30aac8ba7b",
+   "callbackTx": "0x010bf9337e7d2adad34a0c76a639d0384debc11aaeb41a77de8291702bf3692a",
+   "keeperTx": "0x7f626f1ae2665395972178d62f2c3447f95ea470ae18417c2267caecf4278195",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 290,
+    "reactSeen": 1900,
+    "callbackSeen": 2117,
+    "callbackSeenWs": null,
+    "keeperSeen": 703
+   },
+   "legs": {
+    "originToReact": 1610,
+    "reactToCallback": 217,
+    "originToCallback": 1827,
+    "full": 2117
+   },
+   "blocks": {
+    "origin": 60349129,
+    "lasna": 8639432,
+    "callback": 60349138,
+    "keeper": 60349131,
+    "baseDelta": 9,
+    "baseDeltaMs": 1800
+   },
+   "onchain": {
+    "originMs": 1794991694600,
+    "reactTs": 1794991694,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266481,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223356
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935912000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598886000348",
+    "keeperFeeWei": "1340136000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x2b520158fe5c1724944c40f5b9df7f96988d9de926c6c087147a7b8ef687b2c5",
+    "react": "https://lasna.reactscan.net/tx/0x55693744309b67b474b9be9dc6ff5c1f67e02e211d9ef43b0b00ce30aac8ba7b",
+    "callback": "https://sepolia.basescan.org/tx/0x010bf9337e7d2adad34a0c76a639d0384debc11aaeb41a77de8291702bf3692a",
+    "keeper": "https://sepolia.basescan.org/tx/0x7f626f1ae2665395972178d62f2c3447f95ea470ae18417c2267caecf4278195"
+   },
+   "ok": true
+  },
+  {
+   "run": 20,
+   "at": "2026-11-18T08:48:26.090Z",
+   "originTx": "0x415496608d9343fdd049aba8f8c08ad6f172580b47dab797257cc92456f7cb24",
+   "reactTx": "0xa7f068700cf008eb80965344fc4084fb6f55b144a63a73d2cbc794eadd395c4f",
+   "callbackTx": "0xeed1af32311ff962bb9ef27d4a6c4c05806e67bf94af60b21051f3b8f21dc08b",
+   "keeperTx": "0x4a3cd6763e701a406819dc5103c74800f1e5f8a5c69f266e15e900480685fa0b",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 395,
+    "reactSeen": 1512,
+    "callbackSeen": 2010,
+    "callbackSeenWs": null,
+    "keeperSeen": 593
+   },
+   "legs": {
+    "originToReact": 1117,
+    "reactToCallback": 498,
+    "originToCallback": 1615,
+    "full": 2010
+   },
+   "blocks": {
+    "origin": 60349189,
+    "lasna": 8639443,
+    "callback": 60349197,
+    "keeper": 60349190,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991706600,
+    "reactTs": 1794991706,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1600,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 267051,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 213314
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939674000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602306000209",
+    "keeperFeeWei": "1279884000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x415496608d9343fdd049aba8f8c08ad6f172580b47dab797257cc92456f7cb24",
+    "react": "https://lasna.reactscan.net/tx/0xa7f068700cf008eb80965344fc4084fb6f55b144a63a73d2cbc794eadd395c4f",
+    "callback": "https://sepolia.basescan.org/tx/0xeed1af32311ff962bb9ef27d4a6c4c05806e67bf94af60b21051f3b8f21dc08b",
+    "keeper": "https://sepolia.basescan.org/tx/0x4a3cd6763e701a406819dc5103c74800f1e5f8a5c69f266e15e900480685fa0b"
+   },
+   "ok": true
+  },
+  {
+   "run": 21,
+   "at": "2026-11-18T08:48:38.208Z",
+   "originTx": "0x18d03534ff0b79119a83eadd0414306550c8cc7b1a3523cbda1c2d850b12df3c",
+   "reactTx": "0xfc4abb85b912c207b6ab9fffce754727789640a044a01e265d57cdb2bc4b9b6e",
+   "callbackTx": "0x79b137fd410e7816238ff4d90e7a928767906c596b1644d45d7d9f33542a9db3",
+   "keeperTx": "0x078aace0aaf7657ce35aa757359c633755e45008fd090d48842f79dac36cd034",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 475,
+    "reactSeen": 1155,
+    "callbackSeen": 1441,
+    "callbackSeenWs": null,
+    "keeperSeen": 653
+   },
+   "legs": {
+    "originToReact": 680,
+    "reactToCallback": 286,
+    "originToCallback": 966,
+    "full": 1441
+   },
+   "blocks": {
+    "origin": 60349250,
+    "lasna": 8639454,
+    "callback": 60349255,
+    "keeper": 60349251,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991718800,
+    "reactTs": 1794991718,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 1800,
+    "fullMs": 1000,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 255929,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223256
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1866268800000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535574000209",
+    "keeperFeeWei": "1339536000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x18d03534ff0b79119a83eadd0414306550c8cc7b1a3523cbda1c2d850b12df3c",
+    "react": "https://lasna.reactscan.net/tx/0xfc4abb85b912c207b6ab9fffce754727789640a044a01e265d57cdb2bc4b9b6e",
+    "callback": "https://sepolia.basescan.org/tx/0x79b137fd410e7816238ff4d90e7a928767906c596b1644d45d7d9f33542a9db3",
+    "keeper": "https://sepolia.basescan.org/tx/0x078aace0aaf7657ce35aa757359c633755e45008fd090d48842f79dac36cd034"
+   },
+   "ok": true
+  },
+  {
+   "run": 22,
+   "at": "2026-11-18T08:48:50.145Z",
+   "originTx": "0xd139b5d53b1d7f2b4e338648d36a1e90010171f67e3d17f2f2335a99695e8604",
+   "reactTx": "0x03263bf176bf22223c8647e110f73afb96209981c289b8ee92f330e1996b9429",
+   "callbackTx": "0xf75f6fddbef7dd905982124b9f9027a4ffa739bae5956abe3e65c47d4593e3e9",
+   "keeperTx": "0x7096b1109806b52c381b7b9f5260ef2f128dba4b70fe38c5e027eaddbeb878ab",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 295,
+    "reactSeen": 1655,
+    "callbackSeen": 1953,
+    "callbackSeenWs": null,
+    "keeperSeen": 575
+   },
+   "legs": {
+    "originToReact": 1360,
+    "reactToCallback": 298,
+    "originToCallback": 1658,
+    "full": 1953
+   },
+   "blocks": {
+    "origin": 60349309,
+    "lasna": 8639466,
+    "callback": 60349317,
+    "keeper": 60349310,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991730600,
+    "reactTs": 1794991730,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1600,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 266991,
+    "reactTxs": 308697,
+    "reactTxCount": 3,
+    "keeperTx": 213294
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939278000000",
+    "kairosLasnaChargeWei": "42879600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601946000209",
+    "keeperFeeWei": "1279764000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xd139b5d53b1d7f2b4e338648d36a1e90010171f67e3d17f2f2335a99695e8604",
+    "react": "https://lasna.reactscan.net/tx/0x03263bf176bf22223c8647e110f73afb96209981c289b8ee92f330e1996b9429",
+    "callback": "https://sepolia.basescan.org/tx/0xf75f6fddbef7dd905982124b9f9027a4ffa739bae5956abe3e65c47d4593e3e9",
+    "keeper": "https://sepolia.basescan.org/tx/0x7096b1109806b52c381b7b9f5260ef2f128dba4b70fe38c5e027eaddbeb878ab"
+   },
+   "ok": true
+  },
+  {
+   "run": 23,
+   "at": "2026-11-18T08:49:02.133Z",
+   "originTx": "0xc41c4649b1173a1e1aabc72b85191dc5c1479f4de0a57c7d60ddbdad2f0c9819",
+   "reactTx": "0x7dc3515d8e6c5e0b1caeaf23a95b9b59e6a6ab79e01f3eff6a890825d0b43bd4",
+   "callbackTx": "0x00679ab720940d7ba361fe7c93528e51262948e5d85edcb6bade4fa30f51b1ba",
+   "keeperTx": "0x9d65b97cb6a08c4c5caf3d26bd9bd2608ab8623fa8df8044ff4a67805c991f13",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 341,
+    "reactSeen": 1105,
+    "callbackSeen": 1540,
+    "callbackSeenWs": null,
+    "keeperSeen": 766
+   },
+   "legs": {
+    "originToReact": 764,
+    "reactToCallback": 435,
+    "originToCallback": 1199,
+    "full": 1540
+   },
+   "blocks": {
+    "origin": 60349369,
+    "lasna": 8639477,
+    "callback": 60349375,
+    "keeper": 60349371,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991742600,
+    "reactTs": 1794991741,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 255909,
+    "reactTxs": 308661,
+    "reactTxCount": 3,
+    "keeperTx": 223276
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1866136800000",
+    "kairosLasnaChargeWei": "42876000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535454000345",
+    "keeperFeeWei": "1339656000163",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xc41c4649b1173a1e1aabc72b85191dc5c1479f4de0a57c7d60ddbdad2f0c9819",
+    "react": "https://lasna.reactscan.net/tx/0x7dc3515d8e6c5e0b1caeaf23a95b9b59e6a6ab79e01f3eff6a890825d0b43bd4",
+    "callback": "https://sepolia.basescan.org/tx/0x00679ab720940d7ba361fe7c93528e51262948e5d85edcb6bade4fa30f51b1ba",
+    "keeper": "https://sepolia.basescan.org/tx/0x9d65b97cb6a08c4c5caf3d26bd9bd2608ab8623fa8df8044ff4a67805c991f13"
+   },
+   "ok": true
+  },
+  {
+   "run": 24,
+   "at": "2026-11-18T08:49:14.156Z",
+   "originTx": "0x22bacdf3fedd7691f3a315b632b11045161a34eaed955d24e6b59b4a823253f1",
+   "reactTx": "0xd116ea59549d1d33f511d8ad285273a88fde88d37d3f4f6bf156ac7d2681de6b",
+   "callbackTx": "0x166967ac33c961889407ae762f76085bbc77871e553461a72d51716acde4cfc6",
+   "keeperTx": "0xd389c2f1dbc1e6ebd7fd5f7779ba38fda11cd2d0074636a6909169a748a7a97f",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 294,
+    "reactSeen": 858,
+    "callbackSeen": 1376,
+    "callbackSeenWs": null,
+    "keeperSeen": 774
+   },
+   "legs": {
+    "originToReact": 564,
+    "reactToCallback": 518,
+    "originToCallback": 1082,
+    "full": 1376
+   },
+   "blocks": {
+    "origin": 60349429,
+    "lasna": 8639488,
+    "callback": 60349434,
+    "keeper": 60349431,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991754600,
+    "reactTs": 1794991753,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1000,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 256439,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223796
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1869634800000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1538634000206",
+    "keeperFeeWei": "1342776000097",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x22bacdf3fedd7691f3a315b632b11045161a34eaed955d24e6b59b4a823253f1",
+    "react": "https://lasna.reactscan.net/tx/0xd116ea59549d1d33f511d8ad285273a88fde88d37d3f4f6bf156ac7d2681de6b",
+    "callback": "https://sepolia.basescan.org/tx/0x166967ac33c961889407ae762f76085bbc77871e553461a72d51716acde4cfc6",
+    "keeper": "https://sepolia.basescan.org/tx/0xd389c2f1dbc1e6ebd7fd5f7779ba38fda11cd2d0074636a6909169a748a7a97f"
+   },
+   "ok": true
+  },
+  {
+   "run": 25,
+   "at": "2026-11-18T08:49:26.170Z",
+   "originTx": "0xfd5777dd2514f428841ba502038e404410dca46e5850853c256074e04fb27ae7",
+   "reactTx": "0x6cc79661c8f65d8ac3a53145c5d6998f86bbea8a2a9b8a8d23df270adb3f8ead",
+   "callbackTx": "0xe39ddf5624ef47a00832afcdf0da9b778b1aa6b39a6cabe2fed73cf6bddfd541",
+   "keeperTx": "0x8559e449181c87ba0ce3f64bd2cea8d877370d18bf17349c53634820d7028258",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 506,
+    "reactSeen": 1611,
+    "callbackSeen": 2155,
+    "callbackSeenWs": null,
+    "keeperSeen": 890
+   },
+   "legs": {
+    "originToReact": 1105,
+    "reactToCallback": 544,
+    "originToCallback": 1649,
+    "full": 2155
+   },
+   "blocks": {
+    "origin": 60349490,
+    "lasna": 8639500,
+    "callback": 60349498,
+    "keeper": 60349492,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991766800,
+    "reactTs": 1794991766,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266471,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223216
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935846000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598826000206",
+    "keeperFeeWei": "1339296000097",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xfd5777dd2514f428841ba502038e404410dca46e5850853c256074e04fb27ae7",
+    "react": "https://lasna.reactscan.net/tx/0x6cc79661c8f65d8ac3a53145c5d6998f86bbea8a2a9b8a8d23df270adb3f8ead",
+    "callback": "https://sepolia.basescan.org/tx/0xe39ddf5624ef47a00832afcdf0da9b778b1aa6b39a6cabe2fed73cf6bddfd541",
+    "keeper": "https://sepolia.basescan.org/tx/0x8559e449181c87ba0ce3f64bd2cea8d877370d18bf17349c53634820d7028258"
+   },
+   "ok": true
+  },
+  {
+   "run": 26,
+   "at": "2026-11-18T08:49:38.258Z",
+   "originTx": "0xac80c994955cd0eb10cf043485a8d240a400455be49e409627f66645ac8a46ad",
+   "reactTx": "0x55eaa2207adc67e98a35eaf1bf0a020205a0c9de3ff617b35d20aaa13b6ec46f",
+   "callbackTx": "0xbed100a60abb69a17cb1bab71bdf40b8795917374de0b3fa8844708f1b4ad6fd",
+   "keeperTx": "0x19a330f03b1951438be3be62b14dce33b6bae1eb45461ab6e0c75777cd2c6e5b",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 393,
+    "reactSeen": 1179,
+    "callbackSeen": 1621,
+    "callbackSeenWs": null,
+    "keeperSeen": 867
+   },
+   "legs": {
+    "originToReact": 786,
+    "reactToCallback": 442,
+    "originToCallback": 1228,
+    "full": 1621
+   },
+   "blocks": {
+    "origin": 60349550,
+    "lasna": 8639511,
+    "callback": 60349556,
+    "keeper": 60349552,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991778800,
+    "reactTs": 1794991778,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266967,
+    "reactTxs": 308664,
+    "reactTxCount": 3,
+    "keeperTx": 223876
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939278000000",
+    "kairosLasnaChargeWei": "42876300000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601802000209",
+    "keeperFeeWei": "1343256000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xac80c994955cd0eb10cf043485a8d240a400455be49e409627f66645ac8a46ad",
+    "react": "https://lasna.reactscan.net/tx/0x55eaa2207adc67e98a35eaf1bf0a020205a0c9de3ff617b35d20aaa13b6ec46f",
+    "callback": "https://sepolia.basescan.org/tx/0xbed100a60abb69a17cb1bab71bdf40b8795917374de0b3fa8844708f1b4ad6fd",
+    "keeper": "https://sepolia.basescan.org/tx/0x19a330f03b1951438be3be62b14dce33b6bae1eb45461ab6e0c75777cd2c6e5b"
+   },
+   "ok": true
+  },
+  {
+   "run": 27,
+   "at": "2026-11-18T08:49:50.170Z",
+   "originTx": "0x36c7adf4bccdcad18531357380ff6d29b6c07a55dd9c0f748e5242586a20cac9",
+   "reactTx": "0x14e13a4e91cee2def355aa4167ff3fa9a029026844e8fa7803ef5412c6022dc1",
+   "callbackTx": "0xf7ba5c289a6897cc787cb4ee2b9b586d75e5b2c18bf7d0605b79fa3470fd536c",
+   "keeperTx": "0x4cdf4c60c6c8b508e6aa7d1d74aa46bc711dfb8297ef2c98ba42d2fbb99ac34f",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 473,
+    "reactSeen": 2013,
+    "callbackSeen": 2295,
+    "callbackSeenWs": null,
+    "keeperSeen": 967
+   },
+   "legs": {
+    "originToReact": 1540,
+    "reactToCallback": 282,
+    "originToCallback": 1822,
+    "full": 2295
+   },
+   "blocks": {
+    "origin": 60349610,
+    "lasna": 8639523,
+    "callback": 60349619,
+    "keeper": 60349612,
+    "baseDelta": 9,
+    "baseDeltaMs": 1800
+   },
+   "onchain": {
+    "originMs": 1794991790800,
+    "reactTs": 1794991790,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266491,
+    "reactTxs": 308661,
+    "reactTxCount": 3,
+    "keeperTx": 223276
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935978000000",
+    "kairosLasnaChargeWei": "42876000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598946000348",
+    "keeperFeeWei": "1339656000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x36c7adf4bccdcad18531357380ff6d29b6c07a55dd9c0f748e5242586a20cac9",
+    "react": "https://lasna.reactscan.net/tx/0x14e13a4e91cee2def355aa4167ff3fa9a029026844e8fa7803ef5412c6022dc1",
+    "callback": "https://sepolia.basescan.org/tx/0xf7ba5c289a6897cc787cb4ee2b9b586d75e5b2c18bf7d0605b79fa3470fd536c",
+    "keeper": "https://sepolia.basescan.org/tx/0x4cdf4c60c6c8b508e6aa7d1d74aa46bc711dfb8297ef2c98ba42d2fbb99ac34f"
+   },
+   "ok": true
+  },
+  {
+   "run": 28,
+   "at": "2026-11-18T08:50:02.162Z",
+   "originTx": "0xde2d05efcd2af75135c78a1f060a7ef0668e43e7c5471dc20a1169d53a80ec15",
+   "reactTx": "0xb646a60fd0a1270d8db7e79e34cf59816af1446914db8f4a4c901f6759866294",
+   "callbackTx": "0x8668c7dec6799753d532474bdf1e84389b118bb2500e0e9491dcdb64dd3abc25",
+   "keeperTx": "0x660ae2e979cf1bf5650810fedfbe7f92a03276fbb6949989bfccfc320a48012b",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 290,
+    "reactSeen": 1537,
+    "callbackSeen": 2006,
+    "callbackSeenWs": null,
+    "keeperSeen": 747
+   },
+   "legs": {
+    "originToReact": 1247,
+    "reactToCallback": 469,
+    "originToCallback": 1716,
+    "full": 2006
+   },
+   "blocks": {
+    "origin": 60349669,
+    "lasna": 8639534,
+    "callback": 60349677,
+    "keeper": 60349671,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991802600,
+    "reactTs": 1794991802,
+    "originToReactMs": -600,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267061,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223866
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939740000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602366000343",
+    "keeperFeeWei": "1343196000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xde2d05efcd2af75135c78a1f060a7ef0668e43e7c5471dc20a1169d53a80ec15",
+    "react": "https://lasna.reactscan.net/tx/0xb646a60fd0a1270d8db7e79e34cf59816af1446914db8f4a4c901f6759866294",
+    "callback": "https://sepolia.basescan.org/tx/0x8668c7dec6799753d532474bdf1e84389b118bb2500e0e9491dcdb64dd3abc25",
+    "keeper": "https://sepolia.basescan.org/tx/0x660ae2e979cf1bf5650810fedfbe7f92a03276fbb6949989bfccfc320a48012b"
+   },
+   "ok": true
+  },
+  {
+   "run": 29,
+   "at": "2026-11-18T08:50:14.152Z",
+   "originTx": "0x12c9fab4061a3b1358ace4f6aa17e27cc60963fe857b8e9891a806992ffe51e6",
+   "reactTx": "0xe60268fa1a9eebb4008511ba7ff0ee2f3cd87e870d18945f23e4dbd3914eb860",
+   "callbackTx": "0x1034ade32d385b2e45a3291691f3940077895b191915e7a80a238fe1b43f443f",
+   "keeperTx": "0x0e2565c7f47b86664d66baf4f5d066388d3585a0ef1c20bb77847adbdfbe07be",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 380,
+    "reactSeen": 1084,
+    "callbackSeen": 1535,
+    "callbackSeenWs": null,
+    "keeperSeen": 694
+   },
+   "legs": {
+    "originToReact": 704,
+    "reactToCallback": 451,
+    "originToCallback": 1155,
+    "full": 1535
+   },
+   "blocks": {
+    "origin": 60349729,
+    "lasna": 8639545,
+    "callback": 60349735,
+    "keeper": 60349731,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991814600,
+    "reactTs": 1794991813,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 255939,
+    "reactTxs": 308661,
+    "reactTxCount": 3,
+    "keeperTx": 223236
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1866334800000",
+    "kairosLasnaChargeWei": "42876000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535634000348",
+    "keeperFeeWei": "1339416000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x12c9fab4061a3b1358ace4f6aa17e27cc60963fe857b8e9891a806992ffe51e6",
+    "react": "https://lasna.reactscan.net/tx/0xe60268fa1a9eebb4008511ba7ff0ee2f3cd87e870d18945f23e4dbd3914eb860",
+    "callback": "https://sepolia.basescan.org/tx/0x1034ade32d385b2e45a3291691f3940077895b191915e7a80a238fe1b43f443f",
+    "keeper": "https://sepolia.basescan.org/tx/0x0e2565c7f47b86664d66baf4f5d066388d3585a0ef1c20bb77847adbdfbe07be"
+   },
+   "ok": true
+  },
+  {
+   "run": 30,
+   "at": "2026-11-18T08:50:26.177Z",
+   "originTx": "0x55f4ee8f7b0a3f2630a6d231050efe7366dc8ca0aa8cbfadd1900f8782948f57",
+   "reactTx": "0x3a19c05948ed0f9d90d7f375978de48364db0ee24be19019d7b6a3cf04561735",
+   "callbackTx": "0x1e82dd5999d7cd3abd7d45f14f8fb6c589cf653656b30fe80fd8f152531f03ad",
+   "keeperTx": "0x06755a6615b3bb5bddeea33b3aa5863a826055073aef4e9a63884392d7eda869",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 500,
+    "reactSeen": 1754,
+    "callbackSeen": 2079,
+    "callbackSeenWs": null,
+    "keeperSeen": 894
+   },
+   "legs": {
+    "originToReact": 1254,
+    "reactToCallback": 325,
+    "originToCallback": 1579,
+    "full": 2079
+   },
+   "blocks": {
+    "origin": 60349790,
+    "lasna": 8639557,
+    "callback": 60349798,
+    "keeper": 60349792,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991826800,
+    "reactTs": 1794991826,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267021,
+    "reactTxs": 308697,
+    "reactTxCount": 3,
+    "keeperTx": 223856
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939476000000",
+    "kairosLasnaChargeWei": "42879600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602126000209",
+    "keeperFeeWei": "1343136000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x55f4ee8f7b0a3f2630a6d231050efe7366dc8ca0aa8cbfadd1900f8782948f57",
+    "react": "https://lasna.reactscan.net/tx/0x3a19c05948ed0f9d90d7f375978de48364db0ee24be19019d7b6a3cf04561735",
+    "callback": "https://sepolia.basescan.org/tx/0x1e82dd5999d7cd3abd7d45f14f8fb6c589cf653656b30fe80fd8f152531f03ad",
+    "keeper": "https://sepolia.basescan.org/tx/0x06755a6615b3bb5bddeea33b3aa5863a826055073aef4e9a63884392d7eda869"
+   },
+   "ok": true
+  },
+  {
+   "run": 31,
+   "at": "2026-11-18T08:50:38.197Z",
+   "originTx": "0x94e913b7e9a3636b284802060be0b02c08d2c3d78326402a677d460bbfbe6589",
+   "reactTx": "0x202b7981a0a394fa127f60de384623692626a0cf6b64e235bee103911418b639",
+   "callbackTx": "0x5f2bad7f5d4d3fa1755ce7851d6a1afbe585f579af3aeda9b1c23eb52279d9f3",
+   "keeperTx": "0x3eb98ab2e380566022413e0c3e2e8207c2129c8a8be5e6d7d4c3908d88953044",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 526,
+    "reactSeen": 1406,
+    "callbackSeen": 1694,
+    "callbackSeenWs": null,
+    "keeperSeen": 898
+   },
+   "legs": {
+    "originToReact": 880,
+    "reactToCallback": 288,
+    "originToCallback": 1168,
+    "full": 1694
+   },
+   "blocks": {
+    "origin": 60349850,
+    "lasna": 8639568,
+    "callback": 60349856,
+    "keeper": 60349852,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991838800,
+    "reactTs": 1794991838,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266451,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223316
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935714000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598706000209",
+    "keeperFeeWei": "1339896000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x94e913b7e9a3636b284802060be0b02c08d2c3d78326402a677d460bbfbe6589",
+    "react": "https://lasna.reactscan.net/tx/0x202b7981a0a394fa127f60de384623692626a0cf6b64e235bee103911418b639",
+    "callback": "https://sepolia.basescan.org/tx/0x5f2bad7f5d4d3fa1755ce7851d6a1afbe585f579af3aeda9b1c23eb52279d9f3",
+    "keeper": "https://sepolia.basescan.org/tx/0x3eb98ab2e380566022413e0c3e2e8207c2129c8a8be5e6d7d4c3908d88953044"
+   },
+   "ok": true
+  },
+  {
+   "run": 32,
+   "at": "2026-11-18T08:50:50.429Z",
+   "originTx": "0x7dc8a5a151ea51dafbd349cf8406dcd41987d57d251607c08c113099a393977f",
+   "reactTx": "0x25e7d98328055a8fab7630ea64b02e478ba51b099e2c49dc246ea2452a41735e",
+   "callbackTx": "0xf31654793b58d05fb557a60aa922d3a9a24dbee6466974398819ed6597f3d609",
+   "keeperTx": "0x3aea7527e5c16cc567cbc9cdc438c52f75346c95ca5dd296ed3c169982bfe15f",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 428,
+    "reactSeen": 1680,
+    "callbackSeen": 2108,
+    "callbackSeenWs": null,
+    "keeperSeen": 693
+   },
+   "legs": {
+    "originToReact": 1252,
+    "reactToCallback": 428,
+    "originToCallback": 1680,
+    "full": 2108
+   },
+   "blocks": {
+    "origin": 60349911,
+    "lasna": 8639580,
+    "callback": 60349919,
+    "keeper": 60349912,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991851000,
+    "reactTs": 1794991850,
+    "originToReactMs": -1000,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1600,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 267051,
+    "reactTxs": 308697,
+    "reactTxCount": 3,
+    "keeperTx": 213264
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939674000000",
+    "kairosLasnaChargeWei": "42879600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602306000209",
+    "keeperFeeWei": "1279584000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x7dc8a5a151ea51dafbd349cf8406dcd41987d57d251607c08c113099a393977f",
+    "react": "https://lasna.reactscan.net/tx/0x25e7d98328055a8fab7630ea64b02e478ba51b099e2c49dc246ea2452a41735e",
+    "callback": "https://sepolia.basescan.org/tx/0xf31654793b58d05fb557a60aa922d3a9a24dbee6466974398819ed6597f3d609",
+    "keeper": "https://sepolia.basescan.org/tx/0x3aea7527e5c16cc567cbc9cdc438c52f75346c95ca5dd296ed3c169982bfe15f"
+   },
+   "ok": true
+  },
+  {
+   "run": 33,
+   "at": "2026-11-18T08:51:02.237Z",
+   "originTx": "0x3feed15c1b635319c6ce815c4c554bbcd47d0f67d855dc511fd4a94957bf3157",
+   "reactTx": "0x3f387fe9a8bf295a01d07873aa5fefb05382666792c80c7eadc92a0cb075312f",
+   "callbackTx": "0x0802aec47626b5192377c422ead47cda6b83ec38bbb9c83004299ad419bb69be",
+   "keeperTx": "0xa6b3ba4ccaef628f0cd77ceaf7ec3222a7015cdd704a1928d73b6cb9ea3778c0",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 509,
+    "reactSeen": 1518,
+    "callbackSeen": 1839,
+    "callbackSeenWs": null,
+    "keeperSeen": 662
+   },
+   "legs": {
+    "originToReact": 1009,
+    "reactToCallback": 321,
+    "originToCallback": 1330,
+    "full": 1839
+   },
+   "blocks": {
+    "origin": 60349970,
+    "lasna": 8639591,
+    "callback": 60349977,
+    "keeper": 60349971,
+    "baseDelta": 7,
+    "baseDeltaMs": 1400
+   },
+   "onchain": {
+    "originMs": 1794991862800,
+    "reactTs": 1794991862,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1400,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 266491,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223236
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935978000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598946000209",
+    "keeperFeeWei": "1339416000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x3feed15c1b635319c6ce815c4c554bbcd47d0f67d855dc511fd4a94957bf3157",
+    "react": "https://lasna.reactscan.net/tx/0x3f387fe9a8bf295a01d07873aa5fefb05382666792c80c7eadc92a0cb075312f",
+    "callback": "https://sepolia.basescan.org/tx/0x0802aec47626b5192377c422ead47cda6b83ec38bbb9c83004299ad419bb69be",
+    "keeper": "https://sepolia.basescan.org/tx/0xa6b3ba4ccaef628f0cd77ceaf7ec3222a7015cdd704a1928d73b6cb9ea3778c0"
+   },
+   "ok": true
+  },
+  {
+   "run": 34,
+   "at": "2026-11-18T08:51:14.212Z",
+   "originTx": "0x6085a0256657bd5ba72ae8cbf652e409529f1554cd2f7325e9ef97a75906bd9d",
+   "reactTx": "0xa1d537af69b7c5279def2bbc376404950f1b493d49d1f14d77cf7c2db2826ea8",
+   "callbackTx": "0xc2f7a8b6edb1571f7d7602443f8c5af7b76a038322bfdc7518dd56bc3bfa9e23",
+   "keeperTx": "0x76f0ab78395ab13cfd2504f51cdf3b694ce22ee946e8cfb1fecf8d4a04a760b7",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 522,
+    "reactSeen": 1150,
+    "callbackSeen": 1508,
+    "callbackSeenWs": null,
+    "keeperSeen": 889
+   },
+   "legs": {
+    "originToReact": 628,
+    "reactToCallback": 358,
+    "originToCallback": 986,
+    "full": 1508
+   },
+   "blocks": {
+    "origin": 60350030,
+    "lasna": 8639602,
+    "callback": 60350035,
+    "keeper": 60350032,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991874800,
+    "reactTs": 1794991873,
+    "originToReactMs": -1800,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1000,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 256439,
+    "reactTxs": 308707,
+    "reactTxCount": 3,
+    "keeperTx": 223876
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1869634800000",
+    "kairosLasnaChargeWei": "42880600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1538634000209",
+    "keeperFeeWei": "1343256000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x6085a0256657bd5ba72ae8cbf652e409529f1554cd2f7325e9ef97a75906bd9d",
+    "react": "https://lasna.reactscan.net/tx/0xa1d537af69b7c5279def2bbc376404950f1b493d49d1f14d77cf7c2db2826ea8",
+    "callback": "https://sepolia.basescan.org/tx/0xc2f7a8b6edb1571f7d7602443f8c5af7b76a038322bfdc7518dd56bc3bfa9e23",
+    "keeper": "https://sepolia.basescan.org/tx/0x76f0ab78395ab13cfd2504f51cdf3b694ce22ee946e8cfb1fecf8d4a04a760b7"
+   },
+   "ok": true
+  },
+  {
+   "run": 35,
+   "at": "2026-11-18T08:51:26.217Z",
+   "originTx": "0x78b69048024f317f6737920d1edcd2a8924ce83639622ab0e25f5610d6b91ebb",
+   "reactTx": "0x62382832448e9f77ecf0b382cca9e1d25a929bc3b1074f7f9b4f355c522bd9a5",
+   "callbackTx": "0x8df2f3e8c834f6637b3c20cc0694bfc27d5748f341c7363631dc4f6528b83bf7",
+   "keeperTx": "0x9471d2d84c359b0d86bcf502eebe4c50e0f1701c30cfc59c841dc3818ff0a0f8",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 477,
+    "reactSeen": 2094,
+    "callbackSeen": 2455,
+    "callbackSeenWs": null,
+    "keeperSeen": 849
+   },
+   "legs": {
+    "originToReact": 1617,
+    "reactToCallback": 361,
+    "originToCallback": 1978,
+    "full": 2455
+   },
+   "blocks": {
+    "origin": 60350090,
+    "lasna": 8639614,
+    "callback": 60350100,
+    "keeper": 60350092,
+    "baseDelta": 10,
+    "baseDeltaMs": 2000
+   },
+   "onchain": {
+    "originMs": 1794991886800,
+    "reactTs": 1794991886,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2800,
+    "fullMs": 2000,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266501,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223276
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1936044000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1599006000348",
+    "keeperFeeWei": "1339656000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x78b69048024f317f6737920d1edcd2a8924ce83639622ab0e25f5610d6b91ebb",
+    "react": "https://lasna.reactscan.net/tx/0x62382832448e9f77ecf0b382cca9e1d25a929bc3b1074f7f9b4f355c522bd9a5",
+    "callback": "https://sepolia.basescan.org/tx/0x8df2f3e8c834f6637b3c20cc0694bfc27d5748f341c7363631dc4f6528b83bf7",
+    "keeper": "https://sepolia.basescan.org/tx/0x9471d2d84c359b0d86bcf502eebe4c50e0f1701c30cfc59c841dc3818ff0a0f8"
+   },
+   "ok": true
+  },
+  {
+   "run": 36,
+   "at": "2026-11-18T08:51:38.238Z",
+   "originTx": "0x817118ea1a70d793756ae1ad4d298d1566c5979accff95a9883e7f171abc7b24",
+   "reactTx": "0x215ffc7f05c5683a4782c28fd38dbc11b7e3684ae31f5a3850d8f80998de916e",
+   "callbackTx": "0xd8ee4fd64e407e4fd6b78c2106cb35a8c40d4bb2c0b5cf3e504fad15c977a5b8",
+   "keeperTx": "0xfc07009076e6ec1d6dba70419664dd68ff4c71773a130bca47ee40dc4d64530f",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 483,
+    "reactSeen": 1498,
+    "callbackSeen": 2064,
+    "callbackSeenWs": null,
+    "keeperSeen": 887
+   },
+   "legs": {
+    "originToReact": 1015,
+    "reactToCallback": 566,
+    "originToCallback": 1581,
+    "full": 2064
+   },
+   "blocks": {
+    "origin": 60350150,
+    "lasna": 8639625,
+    "callback": 60350158,
+    "keeper": 60350152,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794991898800,
+    "reactTs": 1794991898,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267071,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223856
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939806000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602426000209",
+    "keeperFeeWei": "1343136000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x817118ea1a70d793756ae1ad4d298d1566c5979accff95a9883e7f171abc7b24",
+    "react": "https://lasna.reactscan.net/tx/0x215ffc7f05c5683a4782c28fd38dbc11b7e3684ae31f5a3850d8f80998de916e",
+    "callback": "https://sepolia.basescan.org/tx/0xd8ee4fd64e407e4fd6b78c2106cb35a8c40d4bb2c0b5cf3e504fad15c977a5b8",
+    "keeper": "https://sepolia.basescan.org/tx/0xfc07009076e6ec1d6dba70419664dd68ff4c71773a130bca47ee40dc4d64530f"
+   },
+   "ok": true
+  },
+  {
+   "run": 37,
+   "at": "2026-11-18T08:51:50.546Z",
+   "originTx": "0x3751e58cbc23b180c33b57d6108956522ac31b23d888ed34c8e5d2fed824afba",
+   "reactTx": "0xcbd0b363e706752959ef85d6d0294456e118f72cd7da07766006ae673cdec4b5",
+   "callbackTx": "0xfdc271ee4793a9c6f1133ed4ebb78625c41d68fcaf74f7d4652aad831d1c69bd",
+   "keeperTx": "0xd45c2ea5583a1dacdd915313fc82a381bdc2ad3e6128c8ba4bacd18444c041ea",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 304,
+    "reactSeen": 906,
+    "callbackSeen": 1153,
+    "callbackSeenWs": null,
+    "keeperSeen": 784
+   },
+   "legs": {
+    "originToReact": 602,
+    "reactToCallback": 247,
+    "originToCallback": 849,
+    "full": 1153
+   },
+   "blocks": {
+    "origin": 60350211,
+    "lasna": 8639636,
+    "callback": 60350215,
+    "keeper": 60350213,
+    "baseDelta": 4,
+    "baseDeltaMs": 800
+   },
+   "onchain": {
+    "originMs": 1794991911000,
+    "reactTs": 1794991910,
+    "originToReactMs": -1000,
+    "reactToCallbackMs": 1800,
+    "fullMs": 800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 255939,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 212724
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1866334800000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535634000348",
+    "keeperFeeWei": "1276344000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x3751e58cbc23b180c33b57d6108956522ac31b23d888ed34c8e5d2fed824afba",
+    "react": "https://lasna.reactscan.net/tx/0xcbd0b363e706752959ef85d6d0294456e118f72cd7da07766006ae673cdec4b5",
+    "callback": "https://sepolia.basescan.org/tx/0xfdc271ee4793a9c6f1133ed4ebb78625c41d68fcaf74f7d4652aad831d1c69bd",
+    "keeper": "https://sepolia.basescan.org/tx/0xd45c2ea5583a1dacdd915313fc82a381bdc2ad3e6128c8ba4bacd18444c041ea"
+   },
+   "ok": true
+  },
+  {
+   "run": 38,
+   "at": "2026-11-18T08:52:02.175Z",
+   "originTx": "0x2f96775fbb2acb65aa8c3afede4faa8ea313c4ff716f446f1e86b13e378ec247",
+   "reactTx": "0xf3b6bf56b068c84a5bf968f34d1458bd31f1dfce00f67ea6ae31d6a58b4a3d9c",
+   "callbackTx": "0x44994e38db3f30bac06876b2b1ebbaf8fb149875f944acefa596056ca2bfe775",
+   "keeperTx": "0x510349daaed4f07b702d904b468c2aa3630f06a9f2c064e2e34517965f803676",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 501,
+    "reactSeen": 1799,
+    "callbackSeen": 2267,
+    "callbackSeenWs": null,
+    "keeperSeen": 954
+   },
+   "legs": {
+    "originToReact": 1298,
+    "reactToCallback": 468,
+    "originToCallback": 1766,
+    "full": 2267
+   },
+   "blocks": {
+    "origin": 60350270,
+    "lasna": 8639648,
+    "callback": 60350279,
+    "keeper": 60350272,
+    "baseDelta": 9,
+    "baseDeltaMs": 1800
+   },
+   "onchain": {
+    "originMs": 1794991922800,
+    "reactTs": 1794991922,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267041,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223836
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939608000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602246000209",
+    "keeperFeeWei": "1343016000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x2f96775fbb2acb65aa8c3afede4faa8ea313c4ff716f446f1e86b13e378ec247",
+    "react": "https://lasna.reactscan.net/tx/0xf3b6bf56b068c84a5bf968f34d1458bd31f1dfce00f67ea6ae31d6a58b4a3d9c",
+    "callback": "https://sepolia.basescan.org/tx/0x44994e38db3f30bac06876b2b1ebbaf8fb149875f944acefa596056ca2bfe775",
+    "keeper": "https://sepolia.basescan.org/tx/0x510349daaed4f07b702d904b468c2aa3630f06a9f2c064e2e34517965f803676"
+   },
+   "ok": true
+  },
+  {
+   "run": 39,
+   "at": "2026-11-18T08:52:14.233Z",
+   "originTx": "0x9b5b84e2b20edf1c3707137a85cd700eb1349b44e61a8c4a4ed64cf18bb0c6b9",
+   "reactTx": "0xf55204a229fc411ae0ac4c6bed5cf42989f5521733e2e86ebcab6aa2f5014fd8",
+   "callbackTx": "0x5c9888b8406ff4174ed9d0dbdba771393610e3a5ccb5bfbdfafed114c79d47e0",
+   "keeperTx": "0xd31f305aa4e4e74b601499c5930f5b87525844efe61eb513e797d2ac72658915",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 487,
+    "reactSeen": 1313,
+    "callbackSeen": 1645,
+    "callbackSeenWs": null,
+    "keeperSeen": 850
+   },
+   "legs": {
+    "originToReact": 826,
+    "reactToCallback": 332,
+    "originToCallback": 1158,
+    "full": 1645
+   },
+   "blocks": {
+    "origin": 60350330,
+    "lasna": 8639659,
+    "callback": 60350336,
+    "keeper": 60350332,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794991934800,
+    "reactTs": 1794991934,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266441,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223276
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935648000000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598646000209",
+    "keeperFeeWei": "1339656000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x9b5b84e2b20edf1c3707137a85cd700eb1349b44e61a8c4a4ed64cf18bb0c6b9",
+    "react": "https://lasna.reactscan.net/tx/0xf55204a229fc411ae0ac4c6bed5cf42989f5521733e2e86ebcab6aa2f5014fd8",
+    "callback": "https://sepolia.basescan.org/tx/0x5c9888b8406ff4174ed9d0dbdba771393610e3a5ccb5bfbdfafed114c79d47e0",
+    "keeper": "https://sepolia.basescan.org/tx/0xd31f305aa4e4e74b601499c5930f5b87525844efe61eb513e797d2ac72658915"
+   },
+   "ok": true
+  },
+  {
+   "run": 40,
+   "at": "2026-11-18T08:52:26.329Z",
+   "originTx": "0x78738477aa141d756307a314afb862d1518f4b8f1c4c7c20399f0f5d26538462",
+   "reactTx": "0x1382159da44ffc4f4de14b02671227f45551f4e1ce86540e5a20a78e1940d461",
+   "callbackTx": "0xcc719f2eb62a5ef520624990872413a992f86dad078a7b614983d9d5e2150881",
+   "keeperTx": "0x4c6fa6fa985f7ad6c6f0042937acd6d4dce39c6a005bdb0a206a369b2cbf1193",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 381,
+    "reactSeen": 1738,
+    "callbackSeen": 2368,
+    "callbackSeenWs": null,
+    "keeperSeen": 767
+   },
+   "legs": {
+    "originToReact": 1357,
+    "reactToCallback": 630,
+    "originToCallback": 1987,
+    "full": 2368
+   },
+   "blocks": {
+    "origin": 60350390,
+    "lasna": 8639671,
+    "callback": 60350400,
+    "keeper": 60350392,
+    "baseDelta": 10,
+    "baseDeltaMs": 2000
+   },
+   "onchain": {
+    "originMs": 1794991946800,
+    "reactTs": 1794991946,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2800,
+    "fullMs": 2000,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267061,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223836
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939740000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602366000348",
+    "keeperFeeWei": "1343016000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x78738477aa141d756307a314afb862d1518f4b8f1c4c7c20399f0f5d26538462",
+    "react": "https://lasna.reactscan.net/tx/0x1382159da44ffc4f4de14b02671227f45551f4e1ce86540e5a20a78e1940d461",
+    "callback": "https://sepolia.basescan.org/tx/0xcc719f2eb62a5ef520624990872413a992f86dad078a7b614983d9d5e2150881",
+    "keeper": "https://sepolia.basescan.org/tx/0x4c6fa6fa985f7ad6c6f0042937acd6d4dce39c6a005bdb0a206a369b2cbf1193"
+   },
+   "ok": true
+  },
+  {
+   "run": 41,
+   "at": "2026-11-18T08:52:38.248Z",
+   "originTx": "0x0e5f91d814c8e2f316500b7d15257034562575c8455d0c89da95c50a5c2b2656",
+   "reactTx": "0x40bee137ae35e110924d06c4284e2ceeb6fc0b577edccb67b6fc9ea91375bc57",
+   "callbackTx": "0xe79cb263fb4eaf157d2e3bb221e8da6519c35e6777589b587f6035030e4ffd4e",
+   "keeperTx": "0x9f239a0e3f94850ccafe55979c3ba54497a1e76df4a23698cef62552f2951f61",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 438,
+    "reactSeen": 1727,
+    "callbackSeen": 2212,
+    "callbackSeenWs": null,
+    "keeperSeen": 846
+   },
+   "legs": {
+    "originToReact": 1289,
+    "reactToCallback": 485,
+    "originToCallback": 1774,
+    "full": 2212
+   },
+   "blocks": {
+    "origin": 60350450,
+    "lasna": 8639682,
+    "callback": 60350459,
+    "keeper": 60350452,
+    "baseDelta": 9,
+    "baseDeltaMs": 1800
+   },
+   "onchain": {
+    "originMs": 1794991958800,
+    "reactTs": 1794991958,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1800,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266439,
+    "reactTxs": 308671,
+    "reactTxCount": 3,
+    "keeperTx": 223266
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935714000000",
+    "kairosLasnaChargeWei": "42877000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598634000348",
+    "keeperFeeWei": "1339596000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x0e5f91d814c8e2f316500b7d15257034562575c8455d0c89da95c50a5c2b2656",
+    "react": "https://lasna.reactscan.net/tx/0x40bee137ae35e110924d06c4284e2ceeb6fc0b577edccb67b6fc9ea91375bc57",
+    "callback": "https://sepolia.basescan.org/tx/0xe79cb263fb4eaf157d2e3bb221e8da6519c35e6777589b587f6035030e4ffd4e",
+    "keeper": "https://sepolia.basescan.org/tx/0x9f239a0e3f94850ccafe55979c3ba54497a1e76df4a23698cef62552f2951f61"
+   },
+   "ok": true
+  },
+  {
+   "run": 42,
+   "at": "2026-11-18T08:52:50.507Z",
+   "originTx": "0xa2cd2cbe0e6604bf61ef1bd0123091e5d00f3b1b5e5ee94b95acfa66492a564b",
+   "reactTx": "0x1a872bc75b3a9fcc8623ccc78e748a181a9da78a9434707f30d2317048f41ca6",
+   "callbackTx": "0xd4c6beebc441da57439156697e812858a469f69bfd929ba16b8f8a420779728f",
+   "keeperTx": "0xbe23253f2131bd5217b95a7869b0d0c3efd060b6eaffd786a4ee59133bdf249a",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 433,
+    "reactSeen": 1133,
+    "callbackSeen": 1377,
+    "callbackSeenWs": null,
+    "keeperSeen": 805
+   },
+   "legs": {
+    "originToReact": 700,
+    "reactToCallback": 244,
+    "originToCallback": 944,
+    "full": 1377
+   },
+   "blocks": {
+    "origin": 60350511,
+    "lasna": 8639693,
+    "callback": 60350516,
+    "keeper": 60350513,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991971000,
+    "reactTs": 1794991970,
+    "originToReactMs": -1000,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1000,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266991,
+    "reactTxs": 308709,
+    "reactTxCount": 3,
+    "keeperTx": 213274
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939278000000",
+    "kairosLasnaChargeWei": "42880800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601946000209",
+    "keeperFeeWei": "1279644000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xa2cd2cbe0e6604bf61ef1bd0123091e5d00f3b1b5e5ee94b95acfa66492a564b",
+    "react": "https://lasna.reactscan.net/tx/0x1a872bc75b3a9fcc8623ccc78e748a181a9da78a9434707f30d2317048f41ca6",
+    "callback": "https://sepolia.basescan.org/tx/0xd4c6beebc441da57439156697e812858a469f69bfd929ba16b8f8a420779728f",
+    "keeper": "https://sepolia.basescan.org/tx/0xbe23253f2131bd5217b95a7869b0d0c3efd060b6eaffd786a4ee59133bdf249a"
+   },
+   "ok": true
+  },
+  {
+   "run": 43,
+   "at": "2026-11-18T08:53:02.196Z",
+   "originTx": "0xdb98440e23d9ae92ca67053fcc9c1097a087169fe983a6445b982fdd663ce788",
+   "reactTx": "0x26fa918a71568e34161441b8a88eb01c0c06de7fca2a1a84ea9c81d92304c49c",
+   "callbackTx": "0x81b9a358d38d7681a02120b08e7c2b4d7bf2511c322034f2dc32490e712a5913",
+   "keeperTx": "0xe3e70296b99f945e655f93d1353c57b94b7267ab3774fac3f6dcdd3fe3ebab30",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 468,
+    "reactSeen": 1151,
+    "callbackSeen": 1534,
+    "callbackSeenWs": null,
+    "keeperSeen": 737
+   },
+   "legs": {
+    "originToReact": 683,
+    "reactToCallback": 383,
+    "originToCallback": 1066,
+    "full": 1534
+   },
+   "blocks": {
+    "origin": 60350570,
+    "lasna": 8639704,
+    "callback": 60350575,
+    "keeper": 60350571,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991982800,
+    "reactTs": 1794991981,
+    "originToReactMs": -1800,
+    "reactToCallbackMs": 2800,
+    "fullMs": 1000,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 255959,
+    "reactTxs": 308683,
+    "reactTxCount": 3,
+    "keeperTx": 223256
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1866466800000",
+    "kairosLasnaChargeWei": "42878200000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1535754000348",
+    "keeperFeeWei": "1339536000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xdb98440e23d9ae92ca67053fcc9c1097a087169fe983a6445b982fdd663ce788",
+    "react": "https://lasna.reactscan.net/tx/0x26fa918a71568e34161441b8a88eb01c0c06de7fca2a1a84ea9c81d92304c49c",
+    "callback": "https://sepolia.basescan.org/tx/0x81b9a358d38d7681a02120b08e7c2b4d7bf2511c322034f2dc32490e712a5913",
+    "keeper": "https://sepolia.basescan.org/tx/0xe3e70296b99f945e655f93d1353c57b94b7267ab3774fac3f6dcdd3fe3ebab30"
+   },
+   "ok": true
+  },
+  {
+   "run": 44,
+   "at": "2026-11-18T08:53:14.174Z",
+   "originTx": "0xce13f258bdcd4f7669a69ef6d958ad96cb5c12eacbeeecc419f9d9e5cf9d81ab",
+   "reactTx": "0xe1e8b0397aea31e1848730271ccb9c98390ee1fc83b1967ed5d8995836242e3e",
+   "callbackTx": "0xd67cf8b620ced3b9fa8c073d19b2cfc610e5f28550f052c5d911723765e66713",
+   "keeperTx": "0x1e844d047c9101bfc68f3226847d536b0dd422c2d616ded671819a1dae95d897",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 281,
+    "reactSeen": 771,
+    "callbackSeen": 1298,
+    "callbackSeenWs": null,
+    "keeperSeen": 558
+   },
+   "legs": {
+    "originToReact": 490,
+    "reactToCallback": 527,
+    "originToCallback": 1017,
+    "full": 1298
+   },
+   "blocks": {
+    "origin": 60350629,
+    "lasna": 8639715,
+    "callback": 60350634,
+    "keeper": 60350630,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794991994600,
+    "reactTs": 1794991993,
+    "originToReactMs": -1600,
+    "reactToCallbackMs": 2600,
+    "fullMs": 1000,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 267061,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 213284
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939740000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602366000209",
+    "keeperFeeWei": "1279704000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xce13f258bdcd4f7669a69ef6d958ad96cb5c12eacbeeecc419f9d9e5cf9d81ab",
+    "react": "https://lasna.reactscan.net/tx/0xe1e8b0397aea31e1848730271ccb9c98390ee1fc83b1967ed5d8995836242e3e",
+    "callback": "https://sepolia.basescan.org/tx/0xd67cf8b620ced3b9fa8c073d19b2cfc610e5f28550f052c5d911723765e66713",
+    "keeper": "https://sepolia.basescan.org/tx/0x1e844d047c9101bfc68f3226847d536b0dd422c2d616ded671819a1dae95d897"
+   },
+   "ok": true
+  },
+  {
+   "run": 45,
+   "at": "2026-11-18T08:53:26.225Z",
+   "originTx": "0xbf2853a45e6fb6c57b9756dc70a2886590e6fe617333541551d7ebb6b60b9603",
+   "reactTx": "0x69a288dcb53a12ec16b8a3ef79ff727a0c2d80eba72e7855ee8d7e08ab1d39bf",
+   "callbackTx": "0x1cf2f75c2a00b92f0a5d761be1b47ef8090298e690fdb0691240f56d873bf1bb",
+   "keeperTx": "0xf1573890fa11e75b69ffb761a0875a418784e6eb1aed6e9c0b29668d607ec8a7",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 523,
+    "reactSeen": 1534,
+    "callbackSeen": 2019,
+    "callbackSeenWs": null,
+    "keeperSeen": 899
+   },
+   "legs": {
+    "originToReact": 1011,
+    "reactToCallback": 485,
+    "originToCallback": 1496,
+    "full": 2019
+   },
+   "blocks": {
+    "origin": 60350690,
+    "lasna": 8639727,
+    "callback": 60350698,
+    "keeper": 60350692,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794992006800,
+    "reactTs": 1794992006,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266451,
+    "reactTxs": 308640,
+    "reactTxCount": 3,
+    "keeperTx": 223296
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935714000000",
+    "kairosLasnaChargeWei": "42873900000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598706000348",
+    "keeperFeeWei": "1339776000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0xbf2853a45e6fb6c57b9756dc70a2886590e6fe617333541551d7ebb6b60b9603",
+    "react": "https://lasna.reactscan.net/tx/0x69a288dcb53a12ec16b8a3ef79ff727a0c2d80eba72e7855ee8d7e08ab1d39bf",
+    "callback": "https://sepolia.basescan.org/tx/0x1cf2f75c2a00b92f0a5d761be1b47ef8090298e690fdb0691240f56d873bf1bb",
+    "keeper": "https://sepolia.basescan.org/tx/0xf1573890fa11e75b69ffb761a0875a418784e6eb1aed6e9c0b29668d607ec8a7"
+   },
+   "ok": true
+  },
+  {
+   "run": 46,
+   "at": "2026-11-18T08:53:38.227Z",
+   "originTx": "0x059fcc42e1da058e306055023c2bf738fe2e1365263835eda1ba98e5e7e6ca6c",
+   "reactTx": "0x5273068892c98a11c3dbfcbc87e70ed9f870a453724b6bd8d2e7f2c7d3a3326b",
+   "callbackTx": "0x9f8f88db53aecd45f24b923bfa770048391a36216cf834494e618a8f914b0272",
+   "keeperTx": "0xb8bf07a888750f8d48fbee748f3ae878c64004fd65b3fa286915f2d90115f885",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 473,
+    "reactSeen": 1089,
+    "callbackSeen": 1507,
+    "callbackSeenWs": null,
+    "keeperSeen": 710
+   },
+   "legs": {
+    "originToReact": 616,
+    "reactToCallback": 418,
+    "originToCallback": 1034,
+    "full": 1507
+   },
+   "blocks": {
+    "origin": 60350750,
+    "lasna": 8639738,
+    "callback": 60350755,
+    "keeper": 60350751,
+    "baseDelta": 5,
+    "baseDeltaMs": 1000
+   },
+   "onchain": {
+    "originMs": 1794992018800,
+    "reactTs": 1794992018,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 1800,
+    "fullMs": 1000,
+    "keeperMs": 200
+   },
+   "gas": {
+    "callbackTx": 256409,
+    "reactTxs": 308697,
+    "reactTxCount": 3,
+    "keeperTx": 223866
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1869436800000",
+    "kairosLasnaChargeWei": "42879600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1538454000343",
+    "keeperFeeWei": "1343196000165",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x059fcc42e1da058e306055023c2bf738fe2e1365263835eda1ba98e5e7e6ca6c",
+    "react": "https://lasna.reactscan.net/tx/0x5273068892c98a11c3dbfcbc87e70ed9f870a453724b6bd8d2e7f2c7d3a3326b",
+    "callback": "https://sepolia.basescan.org/tx/0x9f8f88db53aecd45f24b923bfa770048391a36216cf834494e618a8f914b0272",
+    "keeper": "https://sepolia.basescan.org/tx/0xb8bf07a888750f8d48fbee748f3ae878c64004fd65b3fa286915f2d90115f885"
+   },
+   "ok": true
+  },
+  {
+   "run": 47,
+   "at": "2026-11-18T08:53:50.252Z",
+   "originTx": "0x1fca9b1cf74271131b4be34f8993a8c3abfbcef3e78ae2a825008f09b8a2eeaf",
+   "reactTx": "0xf326d4628e51b919a816644fa3d792b8d0eac0ac5c49716009676b8409d80e94",
+   "callbackTx": "0x35616ddb33a772547952c3a0f7edab408a4fa0c8e77fb47e36655b46d4e5cafd",
+   "keeperTx": "0xe6f67662311ccbc663ac4cf499da2627c9372d2deeadf34c4dd8e2272669b4c5",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 473,
+    "reactSeen": 1479,
+    "callbackSeen": 2028,
+    "callbackSeenWs": null,
+    "keeperSeen": 838
+   },
+   "legs": {
+    "originToReact": 1006,
+    "reactToCallback": 549,
+    "originToCallback": 1555,
+    "full": 2028
+   },
+   "blocks": {
+    "origin": 60350810,
+    "lasna": 8639750,
+    "callback": 60350818,
+    "keeper": 60350812,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794992030800,
+    "reactTs": 1794992030,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266489,
+    "reactTxs": 308671,
+    "reactTxCount": 3,
+    "keeperTx": 223286
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1936044000000",
+    "kairosLasnaChargeWei": "42877000000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598934000206",
+    "keeperFeeWei": "1339716000099",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x1fca9b1cf74271131b4be34f8993a8c3abfbcef3e78ae2a825008f09b8a2eeaf",
+    "react": "https://lasna.reactscan.net/tx/0xf326d4628e51b919a816644fa3d792b8d0eac0ac5c49716009676b8409d80e94",
+    "callback": "https://sepolia.basescan.org/tx/0x35616ddb33a772547952c3a0f7edab408a4fa0c8e77fb47e36655b46d4e5cafd",
+    "keeper": "https://sepolia.basescan.org/tx/0xe6f67662311ccbc663ac4cf499da2627c9372d2deeadf34c4dd8e2272669b4c5"
+   },
+   "ok": true
+  },
+  {
+   "run": 48,
+   "at": "2026-11-18T08:54:02.279Z",
+   "originTx": "0x8f62e0ab104201687bc9c16e70fda2a7e92ab74d8b08200af08bda9c43d296a7",
+   "reactTx": "0xc4103c86402725b64e0584123f0671ccd1dc165c9b9fdcee88ad903ec84e18d5",
+   "callbackTx": "0xc9b8980a10f8fb19d6e47e1097d705f35b92a7801657e164ee61afd8219c3941",
+   "keeperTx": "0xf239cad572eb7c3323ccb46028321c302d49523de4cb5cf65afb1263ef35985d",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 385,
+    "reactSeen": 1263,
+    "callbackSeen": 1601,
+    "callbackSeenWs": null,
+    "keeperSeen": 841
+   },
+   "legs": {
+    "originToReact": 878,
+    "reactToCallback": 338,
+    "originToCallback": 1216,
+    "full": 1601
+   },
+   "blocks": {
+    "origin": 60350870,
+    "lasna": 8639761,
+    "callback": 60350876,
+    "keeper": 60350872,
+    "baseDelta": 6,
+    "baseDeltaMs": 1200
+   },
+   "onchain": {
+    "originMs": 1794992042800,
+    "reactTs": 1794992042,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2000,
+    "fullMs": 1200,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266961,
+    "reactTxs": 308719,
+    "reactTxCount": 3,
+    "keeperTx": 223866
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939080000000",
+    "kairosLasnaChargeWei": "42881800000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1601766000206",
+    "keeperFeeWei": "1343196000097",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x8f62e0ab104201687bc9c16e70fda2a7e92ab74d8b08200af08bda9c43d296a7",
+    "react": "https://lasna.reactscan.net/tx/0xc4103c86402725b64e0584123f0671ccd1dc165c9b9fdcee88ad903ec84e18d5",
+    "callback": "https://sepolia.basescan.org/tx/0xc9b8980a10f8fb19d6e47e1097d705f35b92a7801657e164ee61afd8219c3941",
+    "keeper": "https://sepolia.basescan.org/tx/0xf239cad572eb7c3323ccb46028321c302d49523de4cb5cf65afb1263ef35985d"
+   },
+   "ok": true
+  },
+  {
+   "run": 49,
+   "at": "2026-11-18T08:54:14.240Z",
+   "originTx": "0x465f0849c5c2ed3548c3658a8ae30676de8f6229b38417e92d76a770ec987312",
+   "reactTx": "0xfc8f26955d9d1f314cf59e729b96c860d7735b826a58ee1f8739e28a711b280f",
+   "callbackTx": "0x8562a18ae4b9dfb53fd762007f22a9fce073ffbfa7b4c974a0e9c98788b2bb52",
+   "keeperTx": "0x0d2c7ed02aecbd5bfcf7464ebbb539eccf10fb1ac308b7d69971f58f5d8a892c",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 443,
+    "reactSeen": 1611,
+    "callbackSeen": 2086,
+    "callbackSeenWs": null,
+    "keeperSeen": 898
+   },
+   "legs": {
+    "originToReact": 1168,
+    "reactToCallback": 475,
+    "originToCallback": 1643,
+    "full": 2086
+   },
+   "blocks": {
+    "origin": 60350930,
+    "lasna": 8639772,
+    "callback": 60350938,
+    "keeper": 60350932,
+    "baseDelta": 8,
+    "baseDeltaMs": 1600
+   },
+   "onchain": {
+    "originMs": 1794992054800,
+    "reactTs": 1794992054,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2400,
+    "fullMs": 1600,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 266421,
+    "reactTxs": 308640,
+    "reactTxCount": 3,
+    "keeperTx": 223266
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1935516000000",
+    "kairosLasnaChargeWei": "42873900000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1598526000345",
+    "keeperFeeWei": "1339596000163",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x465f0849c5c2ed3548c3658a8ae30676de8f6229b38417e92d76a770ec987312",
+    "react": "https://lasna.reactscan.net/tx/0xfc8f26955d9d1f314cf59e729b96c860d7735b826a58ee1f8739e28a711b280f",
+    "callback": "https://sepolia.basescan.org/tx/0x8562a18ae4b9dfb53fd762007f22a9fce073ffbfa7b4c974a0e9c98788b2bb52",
+    "keeper": "https://sepolia.basescan.org/tx/0x0d2c7ed02aecbd5bfcf7464ebbb539eccf10fb1ac308b7d69971f58f5d8a892c"
+   },
+   "ok": true
+  },
+  {
+   "run": 50,
+   "at": "2026-11-18T08:54:26.255Z",
+   "originTx": "0x06c3f1e53b04eef6569ae212845245848191c7e962fd10b14d591829af4c22e1",
+   "reactTx": "0x369e5395f7d62a76039e79b6724dda5af721397732b2fcc198e21243b629dc57",
+   "callbackTx": "0xa4dec5622ecc863f4b122d9e417f26f013ec1bcf4f756c0e3ae463da00b40758",
+   "keeperTx": "0x34d5803d877375fac4e23f89a0480150e930c0e948ddf001457fbb46ebbb077b",
+   "decision": "rebalance requested",
+   "callbackKind": "rebalanced",
+   "keeperKind": "rebalanced",
+   "ms": {
+    "originSeen": 398,
+    "reactSeen": 1530,
+    "callbackSeen": 1866,
+    "callbackSeenWs": null,
+    "keeperSeen": 873
+   },
+   "legs": {
+    "originToReact": 1132,
+    "reactToCallback": 336,
+    "originToCallback": 1468,
+    "full": 1866
+   },
+   "blocks": {
+    "origin": 60350990,
+    "lasna": 8639783,
+    "callback": 60350997,
+    "keeper": 60350992,
+    "baseDelta": 7,
+    "baseDeltaMs": 1400
+   },
+   "onchain": {
+    "originMs": 1794992066800,
+    "reactTs": 1794992066,
+    "originToReactMs": -800,
+    "reactToCallbackMs": 2200,
+    "fullMs": 1400,
+    "keeperMs": 400
+   },
+   "gas": {
+    "callbackTx": 267001,
+    "reactTxs": 308697,
+    "reactTxCount": 3,
+    "keeperTx": 223856
+   },
+   "cost": {
+    "kairosBaseChargeWei": "1939344000000",
+    "kairosLasnaChargeWei": "42879600000000000",
+    "lasnaClean": false,
+    "callbackTxFeeWei": "1602006000345",
+    "keeperFeeWei": "1343136000163",
+    "baseGasPriceWei": "6000000",
+    "kairosLasnaReactTxs": 3
+   },
+   "links": {
+    "origin": "https://sepolia.basescan.org/tx/0x06c3f1e53b04eef6569ae212845245848191c7e962fd10b14d591829af4c22e1",
+    "react": "https://lasna.reactscan.net/tx/0x369e5395f7d62a76039e79b6724dda5af721397732b2fcc198e21243b629dc57",
+    "callback": "https://sepolia.basescan.org/tx/0xa4dec5622ecc863f4b122d9e417f26f013ec1bcf4f756c0e3ae463da00b40758",
+    "keeper": "https://sepolia.basescan.org/tx/0x34d5803d877375fac4e23f89a0480150e930c0e948ddf001457fbb46ebbb077b"
+   },
+   "ok": true
+  }
+ ]
 }

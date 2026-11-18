@@ -28,6 +28,7 @@ const lasna = createPublicClient({ transport: http(LASNA) });
 const T = {
   sync: keccak256(toHex("Sync(uint112,uint112)")),
   hold: keccak256(toHex("Holdings(uint256,uint256)")),
+  policy: keccak256(toHex("PolicyUpdated((uint16,uint16,uint16,uint16,uint32))")),
   skip: keccak256(toHex("RebalanceSkipped(bytes32,string)")),
 };
 const reactAbi = [{
@@ -63,7 +64,7 @@ async function main() {
     for (const l of logs) {
       const t0 = l.topics[0];
       const ok = (l.address.toLowerCase() === st.pair.toLowerCase() && t0 === T.sync)
-        || (l.address.toLowerCase() === st.vault.toLowerCase() && (t0 === T.hold || t0 === T.skip));
+        || (l.address.toLowerCase() === st.vault.toLowerCase() && (t0 === T.hold || t0 === T.skip || t0 === T.policy));
       if (!ok) continue;
       await sleep(LAG_MS); // mimic Lasna inclusion
       const rec = {

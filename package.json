@@ -8,7 +8,11 @@
     "health": "tsx scripts/health.ts",
     "topup": "tsx scripts/topup.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "secrets": "bash scripts/check-secrets.sh"
+    "secrets": "bash scripts/check-secrets.sh",
+    "balances": "tsx scripts/balances.ts",
+    "keeper": "tsx scripts/keeper.ts",
+    "bench": "tsx scripts/bench.ts",
+    "numbers": "tsx scripts/gen-numbers.ts"
   },
   "engines": {
     "node": ">=22"
