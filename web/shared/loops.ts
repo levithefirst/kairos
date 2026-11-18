@@ -12,11 +12,17 @@ export type Deployments = {
     skewer: Address;
     ethIsToken0: boolean;
     deployBlock: number;
+    faucet?: Address;
+    keeperVault?: Address;
   };
   lasna: { chainId: number; reactive: Address; deployBlock: number; system?: Address };
   callbackProxy: Address;
   deployer: Address;
   relayer?: Address;
+  keeper?: Address;
+  version?: number;
+  /** v1 contracts (retired 18 Nov 2026); older recorded runs link to these. */
+  previous?: { vault: Address; reactive: Address; lasnaDeployBlock?: number; baseDeployBlock?: number };
 };
 
 export type Leg = { tx: Hex; block: number; timestamp: number } | null;

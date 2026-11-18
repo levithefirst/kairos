@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
+import {RebalancingVault} from "../src/RebalancingVault.sol";
 import {Vm} from "forge-std/Test.sol";
 import {IReactive} from "reactive-lib/interfaces/IReactive.sol";
 import {AbstractPayer} from "reactive-lib/base/AbstractPayer.sol";
@@ -14,7 +15,7 @@ contract KairosReactiveTest is KairosFixture {
 
     // ---------------------------------------------------------------- 1. subscriptions
     function test_constructorSubscriptions() public view {
-        assertEq(sys.subCount(), 3);
+        assertEq(sys.subCount(), 4);
         assertEq(reactive.SYNC_TOPIC(), 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1); // kairos:allow-hex (Sync topic0)
 
         MockSystem.Sub memory s0 = sys.sub(0);
@@ -29,12 +30,18 @@ contract KairosReactiveTest is KairosFixture {
         MockSystem.Sub memory s1 = sys.sub(1);
         assertEq(s1.chainId, 84532);
         assertEq(s1.contractAddr, address(vault));
-        assertEq(s1.topic0, uint256(KairosVault.Holdings.selector));
+        assertEq(s1.topic0, uint256(RebalancingVault.Holdings.selector));
 
         MockSystem.Sub memory s2 = sys.sub(2);
         assertEq(s2.chainId, 84532);
         assertEq(s2.contractAddr, address(vault));
-        assertEq(s2.topic0, uint256(KairosVault.RebalanceSkipped.selector));
+        assertEq(s2.topic0, uint256(RebalancingVault.RebalanceSkipped.selector));
+
+        MockSystem.Sub memory s3 = sys.sub(3);
+        assertEq(s3.chainId, 84532);
+        assertEq(s3.contractAddr, address(vault));
+        assertEq(s3.topic0, uint256(RebalancingVault.PolicyUpdated.selector), "vault policy is mirrored");
+        assertEq(reactive.POLICY_TOPIC(), uint256(RebalancingVault.PolicyUpdated.selector));
     }
 
     // ---------------------------------------------------------------- 2. onlySystem
@@ -126,10 +133,8 @@ contract KairosReactiveTest is KairosFixture {
     }
 
     function test_policyTable_dustAndPaused() public {
-        KairosReactive.Policy memory p = _reactivePolicy();
         // vault value at price 1 is 10_000e18 (token1 units); drift 151 bps → trade value 151e18.
-        p.minTradeValue = 152e18;
-        reactive.setPolicy(p);
+        reactive.setGates(3, 20, 152e18);
         assertEq(_code(5151), 3, "dust");
         assertEq(_code(5153), 9, "above dust");
 
@@ -191,19 +196,18 @@ contract KairosReactiveTest is KairosFixture {
     }
 
     function test_ownerBounds() public {
-        KairosReactive.Policy memory p = _reactivePolicy();
-        p.bandBps = 49;
         vm.expectRevert(KairosReactive.PolicyOutOfBounds.selector);
-        reactive.setPolicy(p);
-        p.bandBps = 150;
-        p.cooldownSec = 3601;
+        reactive.setGates(3601, 20, 0); // cooldown > 1 h
         vm.expectRevert(KairosReactive.PolicyOutOfBounds.selector);
-        reactive.setPolicy(p);
+        reactive.setGates(3, 4, 0); // pending timeout < 5 s
         vm.expectRevert(KairosReactive.GasLimitOutOfBounds.selector);
         reactive.setCallbackGasLimit(99_999);
         vm.prank(address(0xBAD));
         vm.expectRevert();
         reactive.setPaused(true);
+        vm.prank(address(0xBAD));
+        vm.expectRevert();
+        reactive.setGates(3, 20, 0);
     }
 
     // ---------------------------------------------------------------- 12. coverDebt

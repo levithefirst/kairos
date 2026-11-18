@@ -10,7 +10,17 @@ export const vaultAbi = parseAbi([
   "function reserveHealth() view returns (uint256 ethBalance, uint256 debt)",
   "function token0() view returns (address)",
   "function token1() view returns (address)",
-  "function deposit(uint256 amount0, uint256 amount1)",
+  "function deposit(uint256 max0, uint256 max1, uint256 minShares, address receiver) returns (uint256 shares, uint256 used0, uint256 used1)",
+  "function withdraw(uint256 shares, uint256 min0, uint256 min1, address receiver) returns (uint256 out0, uint256 out1)",
+  "function previewWithdraw(uint256 shares) view returns (uint256 out0, uint256 out1)",
+  "function totalSupply() view returns (uint256)",
+  "function balanceOf(address) view returns (uint256)",
+  "function setTargetAndBand(uint16 targetWeightBps, uint16 bandBps)",
+  "function setPaused(bool paused)",
+  "function withdrawNative(address to, uint256 amount)",
+  "event PolicyUpdated((uint16 targetWeightBps, uint16 bandBps, uint16 maxSlippageBps, uint16 maxTradeBps, uint32 cooldownSec) policy)",
+  "event Deposit(address indexed sender, address indexed receiver, uint256 amount0, uint256 amount1, uint256 shares)",
+  "event Withdraw(address indexed owner, address indexed receiver, uint256 amount0, uint256 amount1, uint256 shares)",
   "function coverDebt()",
   "function _CALLBACK_SENDER() view returns (address)",
   "event CallbackReceived(bytes32 indexed originTx, uint256 originBlock, uint112 r0Seen, uint112 r1Seen)",
@@ -29,6 +39,10 @@ export const reactiveAbi = parseAbi([
   "function lastRequestAt() view returns (uint256)",
   "function reserveHealth() view returns (uint256 balance, uint256 debt)",
   "function coverDebt()",
+  "function setPaused(bool paused)",
+  "function withdrawNative(address to, uint256 amount)",
+  "function setGates(uint32 cooldownSec, uint32 pendingTimeoutSec, uint128 minTradeValue)",
+  "event PolicyMirrored(bytes32 indexed originTx, uint16 targetWeightBps, uint16 bandBps)",
   "function previewDecision(uint112 r0, uint112 r1) view returns (uint8 code, uint256 weightBps)",
   "event PolicyDecision(bytes32 indexed originTx, uint8 code, uint256 weightBps)",
   "event RebalanceRequested(bytes32 indexed originTx, uint256 originBlock, uint256 weightBps, uint256 lasnaTimestamp)",
@@ -45,6 +59,23 @@ export const skewerAbi = parseAbi([
   "function skewCount() view returns (uint256)",
   "event Skewed(bool down, uint256 amountIn, uint256 priceBefore, uint256 priceAfter, uint256 timestamp)",
   "error TooEarly(uint256 nextSkewAt, uint256 nowTimestamp)",
+]);
+
+export const keeperVaultAbi = parseAbi([
+  "function rebalance(uint256 observedBlock)",
+  "function keeper() view returns (address)",
+  "function currentWeightBps() view returns (uint256)",
+  "function lastRebalanceAt() view returns (uint256)",
+  "function rebalanceCount() view returns (uint256)",
+  "function policy() view returns (uint16 targetWeightBps, uint16 bandBps, uint16 maxSlippageBps, uint16 maxTradeBps, uint32 cooldownSec)",
+  "event RebalanceSkipped(bytes32 indexed originTx, string reason)",
+  "event Rebalanced(bytes32 indexed originTx, uint256 originBlock, bool sold0, uint256 amountIn, uint256 amountOut, uint256 weightBeforeBps, uint256 weightAfterBps, uint256 timestamp)",
+]);
+
+export const faucetAbi = parseAbi([
+  "function drip()",
+  "function nextDripAt(address) view returns (uint256)",
+  "event Dripped(address indexed to, uint256 ethAmount, uint256 usdAmount)",
 ]);
 
 export const pairAbi = parseAbi([

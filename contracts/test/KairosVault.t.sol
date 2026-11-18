@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
+import {RebalancingVault} from "../src/RebalancingVault.sol";
 import {Vm} from "forge-std/Test.sol";
 import {AbstractPayer} from "reactive-lib/base/AbstractPayer.sol";
 import {AbstractCallback} from "reactive-lib/base/AbstractCallback.sol";
@@ -22,7 +23,7 @@ contract KairosVaultTest is KairosFixture {
 
     function _skipReason(Vm.Log[] memory logs) internal pure returns (string memory) {
         for (uint256 i = 0; i < logs.length; i++) {
-            if (logs[i].topics[0] == KairosVault.RebalanceSkipped.selector) return abi.decode(logs[i].data, (string));
+            if (logs[i].topics[0] == RebalancingVault.RebalanceSkipped.selector) return abi.decode(logs[i].data, (string));
         }
         return "";
     }
@@ -85,14 +86,14 @@ contract KairosVaultTest is KairosFixture {
         bytes32 swapTopic = keccak256("Swap(address,uint256,uint256,uint256,uint256,address)");
         for (uint256 i = 0; i < logs.length; i++) {
             if (logs[i].emitter == address(pair) && logs[i].topics[0] == swapTopic) sawSwap = true;
-            if (logs[i].topics[0] == KairosVault.Rebalanced.selector) {
+            if (logs[i].topics[0] == RebalancingVault.Rebalanced.selector) {
                 sawRebalanced = true;
                 _checkRebalanced(logs[i].data, minOut, wBefore);
             }
         }
         assertTrue(sawSwap, "pair emitted Swap");
         assertTrue(sawRebalanced, "vault emitted Rebalanced");
-        assertEq(logs[logs.length - 1].topics[0], KairosVault.Holdings.selector, "Holdings is last");
+        assertEq(logs[logs.length - 1].topics[0], RebalancingVault.Holdings.selector, "Holdings is last");
     }
 
     function _checkRebalanced(bytes memory data, uint256 minOut, uint256 wBefore) internal pure {
@@ -150,15 +151,14 @@ contract KairosVaultTest is KairosFixture {
     function test_skipSlippageWithManipulatedPool() public {
         // Fresh tiny pool where the vault's own trade has a large price impact.
         kETH.mint(address(this), 0); // no-op, keep nonce math simple
-        KairosVault.Policy memory p = _vaultPolicy();
+        RebalancingVault.Policy memory p = _vaultPolicy();
         p.maxSlippageBps = 50; // < 0.3% fee + impact on a thin pool
         vault.setPolicy(p);
         // Drain the pool's depth by removing liquidity is not possible without LP tokens, so instead
         // skew and then make the vault huge relative to the pool.
         _skewOnly();
-        kETH.mint(address(this), 2_000 ether);
-        kUSD.mint(address(this), 6_000_000 ether);
-        vault.deposit(_amt0(2_000 ether, 0), _amt1(2_000 ether, 0)); // also pushes weight far out of band
+        // A one-sided donation (direct transfer) makes the vault huge relative to the pool and far out of band.
+        kETH.mint(address(vault), 2_000 ether);
         uint256 c = vault.rebalanceCount();
         assertEq(_skipReason(_callRecorded()), "slippage");
         assertEq(vault.rebalanceCount(), c, "no trade");
@@ -166,7 +166,7 @@ contract KairosVaultTest is KairosFixture {
 
     // ---------------------------------------------------------------- 8. size cap
     function test_sizeCapRespected() public {
-        KairosVault.Policy memory p = _vaultPolicy();
+        RebalancingVault.Policy memory p = _vaultPolicy();
         p.maxTradeBps = 100; // 1% of vault value per rebalance
         p.maxSlippageBps = 300;
         vault.setPolicy(p);
@@ -187,31 +187,34 @@ contract KairosVaultTest is KairosFixture {
 
     // ---------------------------------------------------------------- owner + bounds
     function test_policyBounds() public {
-        KairosVault.Policy memory p = _vaultPolicy();
+        RebalancingVault.Policy memory p = _vaultPolicy();
         p.bandBps = 1001;
-        vm.expectRevert(KairosVault.PolicyOutOfBounds.selector);
+        vm.expectRevert(RebalancingVault.PolicyOutOfBounds.selector);
         vault.setPolicy(p);
         p.bandBps = 150;
         p.maxSlippageBps = 301;
-        vm.expectRevert(KairosVault.PolicyOutOfBounds.selector);
+        vm.expectRevert(RebalancingVault.PolicyOutOfBounds.selector);
         vault.setPolicy(p);
         p.maxSlippageBps = 100;
         p.cooldownSec = 3601;
-        vm.expectRevert(KairosVault.PolicyOutOfBounds.selector);
+        vm.expectRevert(RebalancingVault.PolicyOutOfBounds.selector);
         vault.setPolicy(p);
         vm.prank(address(0xBAD));
         vm.expectRevert();
         vault.setPolicy(_vaultPolicy());
     }
 
-    function test_depositWithdrawEmitHoldings() public {
+    function test_withdrawIsProRataAndEmitsHoldings() public {
+        uint256 shares = vault.balanceOf(address(this));
         (uint256 b0, uint256 b1) = _bal();
+        uint256 supply = vault.totalSupply();
+        uint256 half = shares / 2;
         vm.expectEmit(false, false, false, true, address(vault));
-        emit KairosVault.Holdings(b0 - 1 ether, b1);
-        vault.withdraw(1 ether, 0, address(this));
-        vm.prank(address(0xBAD));
-        vm.expectRevert();
-        vault.withdraw(1, 0, address(0xBAD));
+        emit RebalancingVault.Holdings(b0 - (half * b0) / supply, b1 - (half * b1) / supply);
+        (uint256 o0, uint256 o1) = vault.withdraw(half, 0, 0, address(this));
+        assertEq(o0, (half * b0) / supply);
+        assertEq(o1, (half * b1) / supply);
+        assertEq(vault.balanceOf(address(this)), shares - half);
     }
 
     // ---------------------------------------------------------------- 12. coverDebt

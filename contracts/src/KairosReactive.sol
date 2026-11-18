@@ -21,6 +21,8 @@ contract KairosReactive is AbstractReactive, Ownable {
     uint256 public constant SYNC_TOPIC = uint256(keccak256("Sync(uint112,uint112)"));
     uint256 public constant HOLDINGS_TOPIC = uint256(keccak256("Holdings(uint256,uint256)"));
     uint256 public constant SKIPPED_TOPIC = uint256(keccak256("RebalanceSkipped(bytes32,string)"));
+    uint256 public constant POLICY_TOPIC =
+        uint256(keccak256("PolicyUpdated((uint16,uint16,uint16,uint16,uint32))"));
 
     // ---- Decision codes (emitted in PolicyDecision) ----
     uint8 public constant CODE_IN_BAND = 0;
@@ -46,6 +48,10 @@ contract KairosReactive is AbstractReactive, Ownable {
     event HoldingsMirrored(bytes32 indexed originTx, uint256 bal0, uint256 bal1);
     event PendingCleared(bytes32 indexed originTx);
     event PolicyUpdated(Policy policy);
+    /// @notice Target and band copied from the vault's PolicyUpdated event (the vault is the source of truth).
+    event PolicyMirrored(bytes32 indexed originTx, uint16 targetWeightBps, uint16 bandBps);
+    /// @notice A vault policy outside this contract's bounds was ignored (cannot happen with the deployed vault).
+    event PolicyMirrorRejected(bytes32 indexed originTx, uint16 targetWeightBps, uint16 bandBps);
     event Paused(bool paused);
     event CallbackGasLimitUpdated(uint64 gasLimit);
 
@@ -93,6 +99,7 @@ contract KairosReactive is AbstractReactive, Ownable {
         SYSTEM.subscribe(destChainId_, pair_, SYNC_TOPIC, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
         SYSTEM.subscribe(destChainId_, vault_, HOLDINGS_TOPIC, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
         SYSTEM.subscribe(destChainId_, vault_, SKIPPED_TOPIC, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
+        SYSTEM.subscribe(destChainId_, vault_, POLICY_TOPIC, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE);
     }
 
     /// @inheritdoc IReactive
@@ -111,6 +118,8 @@ contract KairosReactive is AbstractReactive, Ownable {
             } else if (log_.topic0 == SKIPPED_TOPIC) {
                 pending = false;
                 emit PendingCleared(bytes32(log_.topic1));
+            } else if (log_.topic0 == POLICY_TOPIC) {
+                _mirrorPolicy(originTx, log_.data);
             }
             return;
         }
@@ -189,8 +198,25 @@ contract KairosReactive is AbstractReactive, Ownable {
     // Owner
     // ------------------------------------------------------------------------------------------------
 
-    function setPolicy(Policy calldata policy_) external onlyOwner {
-        _setPolicy(policy_);
+    /// @notice Reactive-side gates only. Target weight and band are owned by the vault (set there, mirrored here).
+    function setGates(uint32 cooldownSec_, uint32 pendingTimeoutSec_, uint128 minTradeValue_) external onlyOwner {
+        Policy memory p = policy;
+        p.cooldownSec = cooldownSec_;
+        p.pendingTimeoutSec = pendingTimeoutSec_;
+        p.minTradeValue = minTradeValue_;
+        _setPolicy(p);
+    }
+
+    /// @dev Decodes the vault's PolicyUpdated((target, band, slippage, maxTrade, cooldown)) and copies target + band.
+    function _mirrorPolicy(bytes32 originTx, bytes calldata data) internal {
+        (uint16 target, uint16 band,,,) = abi.decode(data, (uint16, uint16, uint16, uint16, uint32));
+        if (target < 1000 || target > 9000 || band < 50 || band > 1000) {
+            emit PolicyMirrorRejected(originTx, target, band);
+            return;
+        }
+        policy.targetWeightBps = target;
+        policy.bandBps = band;
+        emit PolicyMirrored(originTx, target, band);
     }
 
     function setPaused(bool paused_) external onlyOwner {
