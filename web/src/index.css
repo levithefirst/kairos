@@ -5,6 +5,7 @@
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
 @import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -43,18 +44,75 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
+  overflow-x: hidden;
 }
+::selection { background: var(--accent); color: var(--on-accent); }
+
 .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
 .btn-accent { background: var(--accent); color: var(--on-accent); }
 .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
 :root:not(.dark) .btn-accent { border: 1px solid var(--text); }
 
-/* The one celebration: a 600 ms citron pulse on the weight marker. */
+.display {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(2.6rem, 8.4vw, 6.75rem);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+.ms-hero {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  font-weight: 500;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.loop-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+@media (min-width: 640px) {
+  .loop-rail { gap: 0.75rem; }
+}
+
+.footer-mark {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(5rem, 24vw, 18rem);
+  line-height: 0.72;
+  letter-spacing: -0.06em;
+  color: var(--text);
+  opacity: 0.07;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 @keyframes kairos-pulse { 0% { r: 5; opacity: 1 } 60% { r: 14; opacity: .35 } 100% { r: 5; opacity: 0 } }
 .pulse { animation: kairos-pulse 600ms ease-out 1; fill: var(--accent); }
 @keyframes kairos-blink { 50% { opacity: .35 } }
 .waiting { animation: kairos-blink 1s ease-in-out infinite; }
+@keyframes kairos-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.reveal { animation: kairos-rise 720ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.reveal-d1 { animation-delay: 90ms; }
+.reveal-d2 { animation-delay: 180ms; }
+.reveal-d3 { animation-delay: 270ms; }
+
 @media (prefers-reduced-motion: reduce) {
-  .pulse, .waiting { animation: none; }
+  .pulse, .waiting, .reveal { animation: none; }
 }

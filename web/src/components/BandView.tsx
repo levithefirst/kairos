@@ -33,7 +33,7 @@ export function StateChip({ state }: { state: BandState }) {
     rebalancing: { label: "REBALANCING", icon: "↻", cls: "text-rebalancing border-rebalancing" },
   }[state];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${map.cls}`} role="status">
+    <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 text-[10px] font-semibold tracking-[0.12em] ${map.cls}`} role="status">
       <span aria-hidden="true">{map.icon}</span>
       {map.label}
     </span>

@@ -28,7 +28,7 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
       </p>
       <dl className="m-0 grid gap-2 sm:grid-cols-2">
         {CODES.map((x) => (
-          <div key={x.c} className="rounded-lg border border-border-subtle p-3">
+          <div key={x.c} className="border-t border-border-subtle py-3">
             <dt className="flex items-baseline justify-between gap-2">
               <span>
                 <span className="num mr-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs">{x.c}</span>

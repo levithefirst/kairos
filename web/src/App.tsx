@@ -62,8 +62,8 @@ export default function App() {
   const chip = bandState(toEth(wNow), toEth(target), band, rebalancing);
 
   return (
-    <div className="min-h-dvh">
-      <a href="#loop-title" className="sr-only focus:not-sr-only">
+    <div className="min-h-dvh bg-bg">
+      <a href="#loop-title" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">
         Skip to the loop
       </a>
       <Header dark={dark} onTheme={toggle} onJudge={() => setJudge(true)} />
@@ -80,7 +80,7 @@ export default function App() {
           deployed={!!d}
         />
 
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-2 px-4 pb-8 sm:px-6 sm:gap-3 [&>*]:min-w-0">
           {!d && (
             <Card title="Status">
               <p className="text-sm text-text-2">
@@ -122,7 +122,7 @@ export default function App() {
             </Card>
           )}
           {s && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-8 md:grid-cols-2 md:gap-12">
               <VaultDetails s={s} ethIsToken0={ethIsToken0} now={s.now + (now + offset.current - s.now)} vault={d!.baseSepolia.vault} faucet={d?.baseSepolia.faucet} />
               <HealthCard s={s} now={now + offset.current} />
             </div>
