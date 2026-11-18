@@ -150,7 +150,7 @@ async function main() {
     await waitBase(await baseW.writeContract({ address: st.kETH!, abi: erc20Abi, functionName: "approve", args: [st.vault!, VAULT_ETH] }), "approve kETH");
     await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "approve", args: [st.vault!, vaultUsd] }), "approve kUSD");
     const [a0, a1] = amt(VAULT_ETH, vaultUsd);
-    await waitBase(await baseW.writeContract({ address: st.vault!, abi: vaultAbi, functionName: "deposit", args: [a0, a1, 0n, me] }), "vault.deposit (10 kETH + 30,000 kUSD, first shares)");
+    await waitBase(await baseW.writeContract({ address: st.vault!, abi: vaultAbi, functionName: "deposit", args: [a0, a1, 0n, me] }), `vault.deposit (10 kETH + ${formatEther(vaultUsd)} kUSD at spot, first shares)`);
     st.deposited = true;
     saveState(st);
   }
@@ -208,7 +208,7 @@ async function main() {
       await waitBase(await baseW.writeContract({ address: st.kETH!, abi: erc20Abi, functionName: "approve", args: [st.keeperVault!, VAULT_ETH] }), "approve kETH");
       await waitBase(await baseW.writeContract({ address: st.kUSD!, abi: erc20Abi, functionName: "approve", args: [st.keeperVault!, kUsd] }), "approve kUSD");
       const [k0, k1] = amt(VAULT_ETH, kUsd);
-      await waitBase(await baseW.writeContract({ address: st.keeperVault!, abi: vaultAbi, functionName: "deposit", args: [k0, k1, 0n, me] }), "keeperVault.deposit (10 kETH + 30,000 kUSD)");
+      await waitBase(await baseW.writeContract({ address: st.keeperVault!, abi: vaultAbi, functionName: "deposit", args: [k0, k1, 0n, me] }), `keeperVault.deposit (10 kETH + ${formatEther(kUsd)} kUSD at spot)`);
       st.keeperDeposited = true;
       saveState(st);
     }
