@@ -31,7 +31,7 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
           <div key={x.c} className="border-t border-border-subtle py-3">
             <dt className="flex items-baseline justify-between gap-2">
               <span>
-                <span className="num mr-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs">{x.c}</span>
+                <span className="num mr-2 border border-border-subtle px-1.5 py-0.5 text-xs">{x.c}</span>
                 <span className="font-medium">{x.label}</span>
               </span>
               <span className="flex gap-2 text-xs">

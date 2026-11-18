@@ -78,9 +78,14 @@ export default function App() {
           skewerAddr={d?.baseSepolia.skewer}
           ethIsToken0={ethIsToken0}
           deployed={!!d}
+          weightEthBps={s ? toEth(wNow) : undefined}
+          targetEthBps={s ? toEth(target) : undefined}
+          bandBps={s ? band : undefined}
+          bandChip={s ? chip : undefined}
+          p50={runsFile?.summary?.full?.p50}
         />
 
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-2 px-4 pb-8 sm:px-6 sm:gap-3 [&>*]:min-w-0">
+        <div className="wrap grid grid-cols-1 gap-0 pb-12 [&>*]:min-w-0">
           {!d && (
             <Card title="Status">
               <p className="text-sm text-text-2">
@@ -89,7 +94,7 @@ export default function App() {
             </Card>
           )}
           {s && (
-            <Card title="Band · kETH weight, last 5 min" id="band" right={<StateChip state={chip} />}>
+            <Card title="kETH weight over the last five minutes" id="band" right={<StateChip state={chip} />}>
               <p className="mb-2 text-sm">
                 <span className="num text-2xl font-medium">{pct(toEth(wNow))}</span>
                 <span className="ml-2 text-text-2">
@@ -122,7 +127,7 @@ export default function App() {
             </Card>
           )}
           {s && (
-            <div className="grid gap-8 md:grid-cols-2 md:gap-12">
+            <div className="grid gap-0 md:grid-cols-2 md:gap-x-16">
               <VaultDetails s={s} ethIsToken0={ethIsToken0} now={s.now + (now + offset.current - s.now)} vault={d!.baseSepolia.vault} faucet={d?.baseSepolia.faucet} />
               <HealthCard s={s} now={now + offset.current} />
             </div>
