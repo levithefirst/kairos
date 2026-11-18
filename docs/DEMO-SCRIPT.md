@@ -6,9 +6,9 @@ mode. Before recording, open the site and wait until the hero shows three hashes
 
 ## Numbers to say (generated, do not paraphrase)
 
-<!-- kairos:pitch:start (generated) -->Over 50 scripted live loops the full loop has p50 **1,775 ms** / p95 **2,368 ms** (client-observed), and **1,400 ms** at p50 on-chain from the market move's block to the vault swap's block; 50/50 completed.<!-- kairos:pitch:end -->
+<!-- kairos:pitch:start (generated) -->On the live site, a guest tap shows the vault's swap in **2,430 ms** (median of 10 taps). Over 50 scripted live loops the full loop has p50 **1,775 ms** / p95 **2,368 ms** (client-observed), and **1,400 ms** at p50 on-chain from the market move's block to the vault swap's block; 50/50 completed.<!-- kairos:pitch:end -->
 
-Say "about two seconds" for the tap-to-swap time; that is what the site shows (see the browser row in the README table).
+Read the ms number on screen in the take. Say "about two seconds" only if that take shows 2.5 s or less (measured taps: see the browser row in the README table); never quote a number the take does not show.
 
 ## Shot list
 

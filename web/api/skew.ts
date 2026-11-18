@@ -78,6 +78,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (e: any) {
     const msg = e?.shortMessage || String(e);
     if (/TooEarly|nonce/i.test(msg)) return send(res, 429, { ok: false, error: "someone else just skewed it, try again in a few seconds", secondsLeft: 5 });
-    return send(res, 502, { ok: false, error: msg.slice(0, 200) });
+    // RPC overload or any other transient failure: nothing was broadcast; tell the visitor plainly.
+    return send(res, 503, { ok: false, error: "the testnet network is busy right now; try again in a few seconds, or use the Basescan button", fallback: true, detail: msg.slice(0, 120) });
   }
 }
