@@ -5,18 +5,28 @@
     "kUSD": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
     "factory": "0x2ddcad31660466c428d561e2f9be3a162b3c0627",
     "pair": "0xAebc90AD9703155161D85011979a3Db9A8d34E02",
-    "vault": "0x52af0313387d9b30120376e6a8ffd86ed65ba211",
+    "vault": "0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5",
     "skewer": "0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b",
     "ethIsToken0": false,
-    "deployBlock": 59096982
+    "deployBlock": 60347171,
+    "faucet": "0xfa97f156db95d565f3d6ceb29c2e35d2d3813ffd",
+    "keeperVault": "0x3b8ba2c9805caec71355f11338da5f425d09cd87"
   },
   "lasna": {
     "chainId": 5318007,
-    "reactive": "0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6",
-    "deployBlock": 8404049,
+    "reactive": "0x2ddcad31660466c428d561e2f9be3a162b3c0627",
+    "deployBlock": 8639073,
     "system": "0x8888888888888888888888888888888888888888"
   },
   "callbackProxy": "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
   "deployer": "0xa71Ec4CE4E12b83D28E527e23F30cf13aD663910",
-  "relayer": "0x3E758dA840452805B6bD3A6fD1048E7BFeD2E34b"
+  "relayer": "0x3E758dA840452805B6bD3A6fD1048E7BFeD2E34b",
+  "keeper": "0xA1A47E7121D3B72150B1F7Bc63e9869c75FD4B93",
+  "version": 2,
+  "previous": {
+    "vault": "0x52af0313387d9b30120376e6a8ffd86ed65ba211",
+    "reactive": "0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6",
+    "lasnaDeployBlock": 8404049,
+    "baseDeployBlock": 59096982
+  }
 }

@@ -16,5 +16,8 @@ v 84532 "$(j vault)" src/KairosVault.sol:KairosVault "$(cast abi-encode 'c(addre
 v 84532 "$(j skewer)" src/KairosSkewer.sol:KairosSkewer "$(cast abi-encode 'c(address,address,address,uint256,uint256)' $(j pair) $(j kETH) $(j kUSD) 800 10)"
 v 84532 "$(j factory)" lib/v2-core/contracts/UniswapV2Factory.sol:UniswapV2Factory "$(cast abi-encode 'c(address)' $ME)"
 v 84532 "$(j pair)" lib/v2-core/contracts/UniswapV2Pair.sol:UniswapV2Pair
+KEEPER=$(python3 -c "import json;print(json.load(open('../web/src/deployments.json')).get('keeper',''))")
+[ -n "$(j faucet)" ] && v 84532 "$(j faucet)" src/KairosFaucet.sol:KairosFaucet "$(cast abi-encode 'c(address,address)' $(j kETH) $(j kUSD))"
+[ -n "$(j keeperVault)" ] && v 84532 "$(j keeperVault)" src/KeeperVault.sol:KeeperVault "$(cast abi-encode 'c(address,(uint16,uint16,uint16,uint16,uint32),address)' $(j pair) '(5000,150,100,2500,3)' $KEEPER)"
 echo "KairosReactive: constructor args are read from the creation tx by Sourcify"
 v 5318007 "$(j reactive)" src/KairosReactive.sol:KairosReactive
