@@ -1,6 +1,16 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { formatEther, type Address } from "viem";
 import { getClients, getDeployments, send } from "./_lib.js";
+import { privateKeyToAccount } from "viem/accounts";
+
+let relayerAddr: Address | null | undefined;
+/** Address of the configured relayer key (derived once; the key itself never leaves this function's process). */
+function relayerAddress(): Address | null {
+  if (relayerAddr !== undefined) return relayerAddr;
+  const pk = process.env.RELAYER_PRIVATE_KEY;
+  relayerAddr = pk && /^0x[0-9a-fA-F]{64}$/.test(pk) ? privateKeyToAccount(pk as `0x${string}`).address : (getDeployments()?.relayer ?? null);
+  return relayerAddr;
+}
 import { erc20Abi, pairAbi, payableServiceAbi, reactiveAbi, skewerAbi, vaultAbi } from "../shared/abi.js";
 import { CALLBACK_PROXY, SYSTEM_CONTRACT } from "../shared/chains.js";
 import { recentLoops, type LoopStatus } from "../shared/loops.js";
@@ -49,7 +59,8 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       lc.readContract({ address: r, abi: reactiveAbi, functionName: "requestCount" }),
       lc.readContract({ address: r, abi: reactiveAbi, functionName: "policy" }),
       lc.readContract({ address: r, abi: reactiveAbi, functionName: "paused" }),
-      d.relayer ? bc.getBalance({ address: d.relayer as Address }) : Promise.resolve(null),
+      // Check the account behind the key this deployment actually uses (not just the address on record).
+      relayerAddress() ? bc.getBalance({ address: relayerAddress()! }) : Promise.resolve(null),
       bc.readContract({ address: v, abi: vaultAbi, functionName: "totalSupply" }).catch(() => null),
     ]);
     const guest = guestStatus(
@@ -90,6 +101,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
           vault: { balance: formatEther(vEth), reserves: formatEther(vRes as bigint), debt: formatEther(vDebt as bigint) },
           reactive: { balance: formatEther(rEth), reserves: formatEther(rRes as bigint), debt: formatEther(rDebt as bigint) },
           relayer: relayerBal === null ? null : formatEther(relayerBal as bigint),
+          relayerAddress: relayerAddress(),
         },
         skewer: { nextSkewAt: Number(nextSkewAt) },
         shares: shares === null ? null : { totalSupply: shares },

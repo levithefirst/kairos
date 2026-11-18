@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-18T12:58:44.927Z",
+ "generatedAt": "2026-11-18T13:06:13.871Z",
  "pollMs": 50,
  "summary": {
   "full": {
@@ -55,7 +55,16 @@
    "n": 50,
    "method": "on-chain: (keeper rebalance block − origin block) × 200 ms"
   },
-  "browser": null,
+  "browser": {
+   "p50": 2430,
+   "p95": 3735,
+   "min": 2000,
+   "max": 3735,
+   "n": 10,
+   "url": "https://kairos-4x4vu6erv-levithefirst-1227s-projects.vercel.app",
+   "at": "2026-11-18T13:03:55.364Z",
+   "method": "real phone-sized browser (360 px, touch) on the live site: tap 'Skew the pool' until the vault swap is on screen, timed by the page itself; includes the guest relayer hop and 150 ms page polling"
+  },
   "passed": 50,
   "total": 50
  },

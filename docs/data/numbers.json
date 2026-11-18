@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-18T12:58:44.927Z",
+  "generatedAt": "2026-11-18T13:06:13.871Z",
   "batch": {
     "runs": 50,
     "passed": 50,
@@ -10,7 +10,16 @@
     "reactive": "0x2ddcad31660466c428d561e2f9be3a162b3c0627",
     "keeperVault": "0x3b8ba2c9805caec71355f11338da5f425d09cd87"
   },
-  "browser": null,
+  "browser": {
+    "p50": 2430,
+    "p95": 3735,
+    "min": 2000,
+    "max": 3735,
+    "n": 10,
+    "url": "https://kairos-4x4vu6erv-levithefirst-1227s-projects.vercel.app",
+    "at": "2026-11-18T13:03:55.364Z",
+    "method": "real phone-sized browser (360 px, touch) on the live site: tap 'Skew the pool' until the vault swap is on screen, timed by the page itself; includes the guest relayer hop and 150 ms page polling"
+  },
   "kairos": {
     "clientFull": {
       "p50": 1775,

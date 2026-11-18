@@ -133,6 +133,22 @@ export function Hero(p: Props) {
           <p className="text-xs text-text-2">
             Moves the kETH price 8% past its anchor with a real swap. No wallet, no signup: a throwaway relayer pays the testnet gas.
           </p>
+          {guestDown && !p.message && (
+            <p role="status" className="text-sm text-warning" data-testid="guest-status">
+              {p.guest!.message}{" "}
+              {p.guest!.reason.startsWith("relayer") && p.skewerAddr ? (
+                <>
+                  Meanwhile, anyone with a wallet can still run a real loop:{" "}
+                  <a className="underline" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
+                    call skew() on Basescan
+                  </a>
+                  . The latest completed loop is shown below.
+                </>
+              ) : (
+                <>The latest completed loop is shown below, and every recorded run is in the latency table.</>
+              )}
+            </p>
+          )}
           {p.skewerAddr && (
             <a className="text-xs underline underline-offset-2 text-text-2 hover:text-text" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
               Or trigger it yourself on Basescan → skew()
@@ -195,22 +211,6 @@ export function Hero(p: Props) {
             </span>
             <span className="text-sm text-text-2">{fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}</span>
           </div>
-          {guestDown && !p.message && (
-            <p role="status" className="mt-3 text-sm text-warning" data-testid="guest-status">
-              {p.guest!.message}{" "}
-              {p.guest!.reason.startsWith("relayer") && p.skewerAddr ? (
-                <>
-                  Meanwhile, anyone with a wallet can still run a real loop:{" "}
-                  <a className="underline" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
-                    call skew() on Basescan
-                  </a>
-                  . The latest completed loop is shown below.
-                </>
-              ) : (
-                <>The latest completed loop is shown below, and every recorded run is in the latency table.</>
-              )}
-            </p>
-          )}
           {p.message && (
             <p role="status" className="mt-3 text-sm text-warning">
               {p.message.text}

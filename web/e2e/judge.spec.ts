@@ -55,3 +55,11 @@ test("no horizontal page scroll at this width", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("target weight, drift band and shares are shown", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("policy-line")).toContainText(/set by the vault owner/);
+  await expect(page.getByText(/target \d+\.\d\d% ± \d+\.\d\d%/).first()).toBeVisible();
+  await expect(page.getByText("Shares outstanding (kVS)")).toBeVisible();
+  await expect(page.getByText(/Anyone can deposit and withdraw/)).toBeVisible();
+});
