@@ -122,6 +122,8 @@ export function useTheme() {
     setDark((d) => {
       const next = !d;
       document.documentElement.classList.toggle("dark", next);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", next ? "#0E0F0C" : "#FAFAF7");
       try {
         localStorage.setItem("kairos-theme", next ? "dark" : "light");
       } catch {

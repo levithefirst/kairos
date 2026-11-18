@@ -16,7 +16,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
   const sold = lc ? (lc.sold0 === ethIsToken0 ? "kETH" : "kUSD") : "";
   const got = lc ? (sold === "kETH" ? "kUSD" : "kETH") : "";
   return (
-    <Card title="Vault" id="vault">
+    <Card title="The vault" id="vault">
       <dl className="m-0">
         <Row k="Holdings" v={`${fmtToken(ethBal, 4)} kETH · ${fmtToken(usdBal, 0)} kUSD`} />
         <Row k="Pool price" v={`${price.toLocaleString("en-US", { maximumFractionDigits: 2 })} kUSD/kETH`} />
@@ -34,7 +34,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
                 </span>
               </>
             ) : (
-              "—"
+              "-"
             )
           }
         />

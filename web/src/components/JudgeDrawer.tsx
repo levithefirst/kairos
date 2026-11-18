@@ -83,12 +83,12 @@ export function JudgeDrawer({ open, onClose, d, loop }: { open: boolean; onClose
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 ml-auto h-dvh max-h-none w-full max-w-md border-l border-border-subtle bg-surface p-0 text-text backdrop:bg-black/50"
+      className="m-0 ml-auto h-dvh max-h-none w-full max-w-md border-l border-border-subtle bg-bg p-0 text-text backdrop:bg-black/55"
       aria-labelledby="judge-h"
     >
       <div className="flex h-full flex-col overflow-y-auto p-5">
         <div className="flex items-center justify-between">
-          <h2 id="judge-h" className="m-0 text-lg font-semibold">Judge guide</h2>
+          <h2 id="judge-h" className="m-0 text-lg font-semibold tracking-tight">Judge guide</h2>
           <button type="button" onClick={onClose} className="rounded border border-border px-2 py-1 text-sm" aria-label="Close judge guide">
             Close
           </button>
@@ -96,7 +96,7 @@ export function JudgeDrawer({ open, onClose, d, loop }: { open: boolean; onClose
         <p className="mt-2 text-sm text-text-2">Each criterion, mapped to the exact evidence. Same content as docs/JUDGE-GUIDE.md.</p>
         {items.map((it) => (
           <section key={it.c} className="mt-5">
-            <h3 className="m-0 text-sm font-semibold">{it.c}</h3>
+            <h3 className="m-0 font-medium tracking-tight">{it.c}</h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm">
               {it.ev.map((e, i) => (
                 <li key={i}>{e}</li>

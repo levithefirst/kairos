@@ -62,8 +62,8 @@ export default function App() {
   const chip = bandState(toEth(wNow), toEth(target), band, rebalancing);
 
   return (
-    <div className="min-h-dvh">
-      <a href="#loop-title" className="sr-only focus:not-sr-only">
+    <div className="min-h-dvh bg-bg">
+      <a href="#loop-title" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">
         Skip to the loop
       </a>
       <Header dark={dark} onTheme={toggle} onJudge={() => setJudge(true)} />
@@ -78,9 +78,14 @@ export default function App() {
           skewerAddr={d?.baseSepolia.skewer}
           ethIsToken0={ethIsToken0}
           deployed={!!d}
+          weightEthBps={s ? toEth(wNow) : undefined}
+          targetEthBps={s ? toEth(target) : undefined}
+          bandBps={s ? band : undefined}
+          bandChip={s ? chip : undefined}
+          p50={runsFile?.summary?.full?.p50}
         />
 
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
+        <div className="wrap grid grid-cols-1 gap-0 pb-12 [&>*]:min-w-0">
           {!d && (
             <Card title="Status">
               <p className="text-sm text-text-2">
@@ -89,7 +94,7 @@ export default function App() {
             </Card>
           )}
           {s && (
-            <Card title="Band · kETH weight, last 5 min" id="band" right={<StateChip state={chip} />}>
+            <Card title="kETH weight over the last five minutes" id="band" right={<StateChip state={chip} />}>
               <p className="mb-2 text-sm">
                 <span className="num text-2xl font-medium">{pct(toEth(wNow))}</span>
                 <span className="ml-2 text-text-2">
@@ -122,7 +127,7 @@ export default function App() {
             </Card>
           )}
           {s && (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-0 md:grid-cols-2 md:gap-x-16">
               <VaultDetails s={s} ethIsToken0={ethIsToken0} now={s.now + (now + offset.current - s.now)} vault={d!.baseSepolia.vault} faucet={d?.baseSepolia.faucet} />
               <HealthCard s={s} now={now + offset.current} />
             </div>
