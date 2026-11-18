@@ -208,15 +208,31 @@ body::after {
 
 .panel {
   min-width: 0;
-  padding-top: 2.75rem;
+  padding-top: 2rem;
   border-top: 1px solid var(--border-subtle);
+}
+@media (min-width: 768px) {
+  .panel { padding-top: 2.25rem; }
 }
 .panel-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
+}
+.band-plot {
+  width: 100%;
+}
+.band-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.band-plot text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .panel-head h2 {
   margin: 0;
@@ -239,8 +255,8 @@ body::after {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-2);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  border-bottom: 1px solid var(--border);
   padding: 0.5rem 0.5rem 0.5rem 0;
   text-align: left;
 }

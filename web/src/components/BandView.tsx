@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { BandPoint } from "../lib/types";
 import { pct } from "../lib/format";
 
@@ -15,9 +15,16 @@ type Props = {
   pulseKey: number;
 };
 
-const W = 640;
-const H = 220;
-const PAD = { l: 44, r: 12, t: 12, b: 26 };
+const PAD = { l: 48, r: 12, t: 16, b: 28 };
+
+function plotSize(width: number): { w: number; h: number } {
+  const w = Math.max(280, Math.round(width));
+  // Phone: taller plot so 11px tick labels stay 11 CSS pixels. Desktop: wide instrument strip.
+  const h = w < 640
+    ? Math.round(Math.max(200, Math.min(248, w * 0.7)))
+    : Math.round(Math.max(220, Math.min(300, w * 0.28)));
+  return { w, h };
+}
 
 export type BandState = "in" | "out" | "rebalancing";
 
@@ -46,6 +53,23 @@ export function BandView(p: Props) {
   const target = toEth(p.targetBps);
   const [hover, setHover] = useState<{ x: number; w: number; secAgo: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 640, h: 220 });
+  const W = box.w;
+  const H = box.h;
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const apply = (width: number) => {
+      const next = plotSize(width);
+      setBox((prev) => (prev.w === next.w && prev.h === next.h ? prev : next));
+    };
+    apply(el.clientWidth);
+    const ro = new ResizeObserver((entries) => apply(entries[0]?.contentRect.width ?? el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Step series ending at "now".
   const series = useMemo(() => {
@@ -88,71 +112,75 @@ export function BandView(p: Props) {
 
   return (
     <figure className="m-0">
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full max-w-full touch-none select-none"
-        role="img"
-        aria-label={`kETH weight over the last 5 minutes. Now ${pct(nowW)}, target ${pct(target)} ± ${pct(p.bandBps)}.`}
-        onPointerMove={onMove}
-        onPointerLeave={() => setHover(null)}
-      >
-        <defs>
-          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--out-of-band)" strokeWidth="2" opacity="0.55" />
-          </pattern>
-        </defs>
-        {/* band */}
-        <rect x={PAD.l} width={W - PAD.l - PAD.r} y={y(target + p.bandBps)} height={y(target - p.bandBps) - y(target + p.bandBps)} fill="var(--band-fill)" />
-        {/* grid + y labels */}
-        {yTicks.map((t) => (
-          <g key={t}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--border-subtle)" strokeWidth="1" strokeDasharray={t === target ? "4 4" : undefined} />
-            <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--text-2)" className="num">
-              {(t / 100).toFixed(1)}%
-            </text>
-          </g>
-        ))}
-        <text x={PAD.l + 4} y={y(target) - 4} fontSize="10" fill="var(--text-2)">
-          target {pct(target)}
-        </text>
-        {/* breach segments */}
-        {breaches.map((b, i) => {
-          const edge = b.w > target ? target + p.bandBps : target - p.bandBps;
-          const y0 = Math.min(y(edge), y(b.w));
-          return <rect key={i} x={b.x0} width={Math.max(4, b.x1 - b.x0)} y={y0} height={Math.abs(y(edge) - y(b.w))} fill="url(#hatch)" />;
-        })}
-        {/* weight line */}
-        <path d={path} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinejoin="round" />
-        {/* rebalance markers */}
-        {rebalances.map((r, i) => (
-          <circle key={i} cx={x(r.block)} cy={y(r.w)} r="4.5" fill="var(--rebalancing)" stroke="var(--surface)" strokeWidth="2">
-            <title>rebalanced to {pct(r.w)}</title>
-          </circle>
-        ))}
-        {/* now marker + pulse */}
-        <circle cx={x(p.toBlock)} cy={y(nowW)} r="5" fill="var(--text)" stroke="var(--surface)" strokeWidth="2" />
-        {p.pulseKey > 0 && <circle key={p.pulseKey} cx={x(p.toBlock)} cy={y(nowW)} r="5" className="pulse" />}
-        {/* x labels */}
-        <text x={PAD.l} y={H - 8} fontSize="10" fill="var(--text-2)">
-          −{Math.round(((p.toBlock - p.fromBlock) * p.blockMs) / 60000)} min
-        </text>
-        <text x={W - PAD.r} y={H - 8} textAnchor="end" fontSize="10" fill="var(--text-2)">
-          now
-        </text>
-        {hover && (
-          <g pointerEvents="none">
-            <line x1={hover.x} x2={hover.x} y1={PAD.t} y2={H - PAD.b} stroke="var(--border)" strokeWidth="1" />
-            <rect x={Math.min(hover.x + 6, W - 128)} y={PAD.t + 2} width="120" height="34" rx="4" fill="var(--surface-2)" stroke="var(--border-subtle)" />
-            <text x={Math.min(hover.x + 14, W - 120)} y={PAD.t + 16} fontSize="11" fill="var(--text)" className="num">
-              kETH {pct(hover.w)}
-            </text>
-            <text x={Math.min(hover.x + 14, W - 120)} y={PAD.t + 30} fontSize="10" fill="var(--text-2)">
-              {hover.secAgo} s ago
-            </text>
-          </g>
-        )}
-      </svg>
+      <div ref={wrapRef} className="band-plot">
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${W} ${H}`}
+          width="100%"
+          height={H}
+          className="touch-none select-none"
+          role="img"
+          aria-label={`kETH weight over the last 5 minutes. Now ${pct(nowW)}, target ${pct(target)} ± ${pct(p.bandBps)}.`}
+          onPointerMove={onMove}
+          onPointerLeave={() => setHover(null)}
+        >
+          <defs>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--out-of-band)" strokeWidth="2" opacity="0.55" />
+            </pattern>
+          </defs>
+          {/* band */}
+          <rect x={PAD.l} width={W - PAD.l - PAD.r} y={y(target + p.bandBps)} height={y(target - p.bandBps) - y(target + p.bandBps)} fill="var(--band-fill)" />
+          {/* grid + y labels */}
+          {yTicks.map((t) => (
+            <g key={t}>
+              <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--border-subtle)" strokeWidth="1" strokeDasharray={t === target ? "4 4" : undefined} />
+              <text x={PAD.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--text-2)" className="num">
+                {(t / 100).toFixed(1)}%
+              </text>
+            </g>
+          ))}
+          <text x={PAD.l + 4} y={y(target) - 6} fontSize="11" fill="var(--text-2)">
+            target {pct(target)}
+          </text>
+          {/* breach segments */}
+          {breaches.map((b, i) => {
+            const edge = b.w > target ? target + p.bandBps : target - p.bandBps;
+            const y0 = Math.min(y(edge), y(b.w));
+            return <rect key={i} x={b.x0} width={Math.max(4, b.x1 - b.x0)} y={y0} height={Math.abs(y(edge) - y(b.w))} fill="url(#hatch)" />;
+          })}
+          {/* weight line */}
+          <path d={path} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinejoin="round" />
+          {/* rebalance markers */}
+          {rebalances.map((r, i) => (
+            <circle key={i} cx={x(r.block)} cy={y(r.w)} r="4.5" fill="var(--rebalancing)" stroke="var(--surface)" strokeWidth="2">
+              <title>rebalanced to {pct(r.w)}</title>
+            </circle>
+          ))}
+          {/* now marker + pulse */}
+          <circle cx={x(p.toBlock)} cy={y(nowW)} r="5" fill="var(--text)" stroke="var(--surface)" strokeWidth="2" />
+          {p.pulseKey > 0 && <circle key={p.pulseKey} cx={x(p.toBlock)} cy={y(nowW)} r="5" className="pulse" />}
+          {/* x labels */}
+          <text x={PAD.l} y={H - 8} fontSize="11" fill="var(--text-2)">
+            −{Math.round(((p.toBlock - p.fromBlock) * p.blockMs) / 60000)} min
+          </text>
+          <text x={W - PAD.r} y={H - 8} textAnchor="end" fontSize="11" fill="var(--text-2)">
+            now
+          </text>
+          {hover && (
+            <g pointerEvents="none">
+              <line x1={hover.x} x2={hover.x} y1={PAD.t} y2={H - PAD.b} stroke="var(--border)" strokeWidth="1" />
+              <rect x={Math.min(hover.x + 6, W - 128)} y={PAD.t + 2} width="120" height="34" rx="4" fill="var(--surface-2)" stroke="var(--border-subtle)" />
+              <text x={Math.min(hover.x + 14, W - 120)} y={PAD.t + 16} fontSize="11" fill="var(--text)" className="num">
+                kETH {pct(hover.w)}
+              </text>
+              <text x={Math.min(hover.x + 14, W - 120)} y={PAD.t + 30} fontSize="11" fill="var(--text-2)">
+                {hover.secAgo} s ago
+              </text>
+            </g>
+          )}
+        </svg>
+      </div>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-2">
         <span>
           <span className="mr-1 inline-block h-2.5 w-4 align-middle" style={{ background: "var(--band-fill)", outline: "1px solid var(--border-subtle)" }} />
