@@ -3,7 +3,7 @@ import type { LiveRun, RunsFile } from "../lib/types";
 import { explorer, doc } from "../lib/links";
 import { fmtMs, short, percentile } from "../lib/format";
 
-type Row = { key: string; label: string; origin: string; react: string | null; callback: string | null; a?: number | null; b?: number | null; full?: number | null; chainMs?: number | null; ok: boolean };
+type Row = { key: string; label: string; origin: string; react: string | null; callback: string | null; a?: number | null; b?: number | null; full?: number | null; chainMs?: number | null; keeperMs?: number | null; ok: boolean };
 
 export function LatencyTable({ session, file }: { session: LiveRun[]; file: RunsFile | null }) {
   const rows: Row[] = [
@@ -29,12 +29,15 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
       b: r.legs.reactToCallback,
       full: r.legs.full,
       chainMs: r.blocks.baseDeltaMs,
+      keeperMs: r.ms.keeperSeen ?? null,
       ok: r.ok,
     })),
   ];
-  const fulls = rows.map((r) => r.full).filter((x): x is number => typeof x === "number");
-  const p50 = percentile(fulls, 50);
-  const p95 = percentile(fulls, 95);
+  // Header quotes the canonical batch numbers (docs/data/numbers.json via runs.json), never a mix with this session.
+  const sum = file?.summary;
+  const fulls = (file?.runs ?? []).map((r) => r.legs.full).filter((x): x is number => typeof x === "number");
+  const p50 = sum?.full?.p50 ?? percentile(fulls, 50);
+  const p95 = sum?.full?.p95 ?? percentile(fulls, 95);
   const hash = (h: string | null, href: (x: string) => string) =>
     h ? (
       <a className="underline decoration-border underline-offset-2" href={href(h)} target="_blank" rel="noreferrer">
@@ -49,7 +52,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
       id="latency"
       right={
         <span className="num text-sm">
-          p50 <strong>{fmtMs(p50)}</strong> · p95 <strong>{fmtMs(p95)}</strong> ms <span className="text-text-2">(n={fulls.length})</span>
+          p50 <strong>{fmtMs(p50)}</strong> · p95 <strong>{fmtMs(p95)}</strong> ms <span className="text-text-2">({sum?.total ?? fulls.length} live runs)</span>
         </span>
       }
     >
@@ -57,7 +60,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
         <p className="text-sm text-text-2">No recorded runs yet. They appear here after the first measured batch.</p>
       ) : (
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <table className="w-full min-w-[640px] border-collapse text-sm">
+          <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
               <tr className="text-left text-xs text-text-2">
                 <th className="py-1.5 pr-2 font-medium">Run</th>
@@ -67,7 +70,8 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
                 <th className="py-1.5 pr-2 text-right font-medium">①→② ms</th>
                 <th className="py-1.5 pr-2 text-right font-medium">②→③ ms</th>
                 <th className="py-1.5 pr-2 text-right font-medium">Full ms</th>
-                <th className="py-1.5 text-right font-medium">Base blocks ×200</th>
+                <th className="py-1.5 pr-2 text-right font-medium">On-chain ms</th>
+                <th className="py-1.5 text-right font-medium">Keeper ms</th>
               </tr>
             </thead>
             <tbody className="num">
@@ -83,7 +87,8 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
                   <td className="py-1.5 pr-2 text-right">{fmtMs(r.a)}</td>
                   <td className="py-1.5 pr-2 text-right">{fmtMs(r.b)}</td>
                   <td className="py-1.5 pr-2 text-right font-medium">{fmtMs(r.full)}</td>
-                  <td className="py-1.5 text-right text-text-2">{fmtMs(r.chainMs)}</td>
+                  <td className="py-1.5 pr-2 text-right text-text-2">{fmtMs(r.chainMs)}</td>
+                  <td className="py-1.5 text-right text-text-2">{fmtMs(r.keeperMs)}</td>
                 </tr>
               ))}
             </tbody>
@@ -91,8 +96,9 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
         </div>
       )}
       <p className="mt-3 text-xs text-text-2">
-        Full = skew sent → vault swap log seen by a poller (±50 ms recorded runs, ±300 ms in your browser, plus public-RPC lag). Base blocks × 200 ms is the
-        RPC-independent on-chain figure. Method:{" "}
+        Full = skew sent → vault swap log seen (client-observed: ±50 ms in recorded runs, ±150 ms in your browser, plus public-RPC lag).
+        On-chain = Base blocks from the market move to the swap × 200 ms (exact). Keeper = a polling keeper bot on an identical vault, same market move.
+        Method and the keeper comparison:{" "}
         <a className="underline" href={doc("docs/LATENCY.md")} target="_blank" rel="noreferrer">
           LATENCY.md
         </a>

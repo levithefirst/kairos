@@ -29,7 +29,7 @@ export function JudgeDrawer({ open, onClose, d, loop }: { open: boolean; onClose
           <A href={loop?.callback ? explorer.baseTx(loop.callback.tx) : undefined}>③ callback (pair Swap + vault Rebalanced)</A>
         </>,
         <>
-          ≥ 10 recorded runs: <A href={doc("docs/LATENCY.md")}>docs/LATENCY.md</A>
+          50 recorded live runs, every hash: <A href={doc("docs/data/bench-runs.csv")}>bench-runs.csv</A> · method: <A href={doc("docs/LATENCY.md")}>LATENCY.md</A>
         </>,
         <>
           Sourcify: <A href={b ? explorer.sourcify(84532, b.vault) : undefined}>KairosVault</A> · <A href={d ? explorer.sourcify(5318007, d.lasna.reactive) : undefined}>KairosReactive</A> ·{" "}

@@ -25,7 +25,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     const [
       reserves, bal0, bal1, vPolicy, rebalanceCount, lastRebalanceAt, vPaused, weightBps,
       vEth, vRes, vDebt, nextSkewAt, spot, anchor, block,
-      rEth, rRes, rDebt, pending, requestCount, rPolicy, rPaused, relayerBal,
+      rEth, rRes, rDebt, pending, requestCount, rPolicy, rPaused, relayerBal, shares,
     ] = await Promise.all([
       bc.readContract({ address: b.pair, abi: pairAbi, functionName: "getReserves" }),
       bc.readContract({ address: t0, abi: erc20Abi, functionName: "balanceOf", args: [v] }),
@@ -50,7 +50,15 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       lc.readContract({ address: r, abi: reactiveAbi, functionName: "policy" }),
       lc.readContract({ address: r, abi: reactiveAbi, functionName: "paused" }),
       d.relayer ? bc.getBalance({ address: d.relayer as Address }) : Promise.resolve(null),
+      bc.readContract({ address: v, abi: vaultAbi, functionName: "totalSupply" }).catch(() => null),
     ]);
+    const guest = guestStatus(
+      relayerBal as bigint | null,
+      (vEth as bigint) + (vRes as bigint),
+      vDebt as bigint,
+      (rEth as bigint) + (rRes as bigint),
+      rDebt as bigint,
+    );
 
     const [loops, band] = await Promise.all([
       recentLoops(c, d, 8, loopCache).catch(() => [] as LoopStatus[]),
@@ -84,6 +92,8 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
           relayer: relayerBal === null ? null : formatEther(relayerBal as bigint),
         },
         skewer: { nextSkewAt: Number(nextSkewAt) },
+        shares: shares === null ? null : { totalSupply: shares },
+        guest,
         loops,
         band,
       },
@@ -100,4 +110,19 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     const points = replayBand(logs, b.pair, v, { bal0: b0Now, bal1: b1Now });
     return { fromBlock: Number(from), toBlock: Number(latest), blockMs: 200, points };
   }
+}
+
+/**
+ * Whether the guest button can run a full loop right now, and if not, a friendly reason. Floors match
+ * scripts/balances.ts and the relayer floor in api/skew.ts.
+ */
+function guestStatus(relayer: bigint | null, vaultFunds: bigint, vaultDebt: bigint, reactiveFunds: bigint, reactiveDebt: bigint) {
+  if (!process.env.RELAYER_PRIVATE_KEY) return { available: false, reason: "relayer-off", message: "The guest button is off on this deployment." };
+  if (relayer !== null && relayer < 2_000_000_000_000_000n)
+    return { available: false, reason: "relayer-low", message: "The guest button is resting: its testnet gas wallet is low and is being topped up." };
+  if (reactiveDebt > 0n || reactiveFunds < 300_000_000_000_000_000n)
+    return { available: false, reason: "reactive-low", message: "The reactive contract is being topped up with lREACT, so loops are paused for a moment." };
+  if (vaultDebt > 0n || vaultFunds < 1_000_000_000_000_000n)
+    return { available: false, reason: "vault-low", message: "The vault's callback fees are being topped up, so loops are paused for a moment." };
+  return { available: true, reason: "ok", message: "" };
 }
