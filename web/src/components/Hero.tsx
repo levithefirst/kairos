@@ -116,8 +116,10 @@ export function Hero(p: Props) {
     <section aria-labelledby="loop-title" className="border-b border-border-subtle">
       <div className="mx-auto max-w-6xl px-4 pt-5 pb-6 sm:px-6 sm:pt-10 sm:pb-10">
         <p className="eyebrow reveal">Reactive Omni · Every Second Counts</p>
-        <h1 id="loop-title" className="display reveal-d1 mt-3 max-w-[18ch]">
-          The right second, <span className="text-accent-text">every time.</span>
+        <h1 id="loop-title" className="display reveal-d1 mt-3">
+          The right second,
+          <br />
+          <span className="text-accent-text">every time.</span>
         </h1>
         <p className="reveal-d2 mt-4 max-w-2xl text-sm text-text-2 sm:text-base">
           Kairos rebalances your vault in the second it drifts, with no keeper. Push the pool out of line and watch a
@@ -131,7 +133,7 @@ export function Hero(p: Props) {
                 type="button"
                 onClick={p.onSkew}
                 disabled={!canClick}
-                className="btn-accent h-12 px-5 text-base font-semibold tracking-tight sm:h-14 sm:text-lg disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-accent h-12 w-full whitespace-nowrap px-4 text-[15px] font-semibold tracking-tight sm:h-14 sm:px-5 sm:text-lg disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {p.busy ? "Loop running…" : guestDown ? "Guest button resting" : p.cooldownLeft > 0 ? `Ready in ${p.cooldownLeft} s` : "Skew the pool"}
               </button>
