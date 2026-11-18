@@ -24,7 +24,7 @@ Read the ms number on screen in the take. Say "about two seconds" only if that t
 | 2:20–2:50 | Site "How it works" + "What Kairos is not". | "Not a stop-loss · not a bridge · two-sided, continuous" | "Kairos isn't a stop-loss and it isn't a bridge. It's two-sided and continuous, and it always returns to the same target. It fits LP vaults, DAO treasuries and index baskets: anything that holds a ratio." |
 | 2:50–3:00 | Hero again, wordmark. | "kairos · testnet · built during the event" | "Chronos is clock time. Kairos is the right second. Testnet, open source, all built during the buildathon." |
 
-Word count of the voice-over column: ~330.
+Word count of the voice-over column: 286 (limit 380).
 
 ## Captions file
 

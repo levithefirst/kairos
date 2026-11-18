@@ -1,5 +1,8 @@
 # Self-audit (as a harsh Reactive core-team judge)
 
+> Passes are dated history: numbers inside earlier passes were true on that date. **Current numbers live only in the
+> generated block of the README (from [docs/data/numbers.json](data/numbers.json)).**
+
 ## Pass 1 · 15 Nov 2026 · before testnet deploy
 
 | Criterion | Score | One-line evidence |
@@ -77,3 +80,22 @@ served from the edge cache (90–150 ms hits, 1.4 s miss).
   for the same loops: 5–8 Base blocks (1,000–1,600 ms). The hero prefilled a completed loop in 0.66–1.86 s.
 - In 4 of 5 taps the react and callback legs surfaced in the same browser poll (~460 ms cycle), so the hero shows a
   combined ①→③ leg for those; the split per leg is in LATENCY.md (50 ms polling).
+
+## Pass 4 · 18 Nov 2026 · win-audit fixes
+
+| Criterion | Before | After | One-line evidence |
+|---|---|---|---|
+| Execution | 5 | **5 / 5** | v2 live and Sourcify exact_match; 50/50 recorded live loops with every hash in a CSV; Playwright 10/10 on the v2 preview. |
+| Integration | 5 | **5 / 5** | Adds a second subscription that matters: the vault's own `PolicyUpdated` is mirrored by `react()`, so the owner re-targets the Lasna allocator with one Base tx (tested end to end). |
+| Usefulness | 3 | **4 / 5** | Anyone can deposit/withdraw (oracle-free shares, never-paused withdrawals); owner-set, bounded, evented target and band shown on the site; measured head-to-head against a keeper bot with an honest table. Still demo tokens on one pool. |
+| Craft | 4 | **5 / 5** | One generated set of numbers across README, LATENCY, SUBMISSION, JUDGE-GUIDE, DEMO-SCRIPT and the site; chart; 60-second judge path; history verified clean; guest path stress-tested. |
+
+### Weaknesses found in this pass, and what was done
+
+| # | Weakness (judge's view) | Fix |
+|---|---|---|
+| 1 | "Your demo script says ~1.5 s, the site says 2.1 s, the README 2,069 ms. Which is it?" | Every number is generated from `docs/data/numbers.json` into marked blocks, each with its method; the site reads the same `runs.json`; the demo script quotes the generated line and tells the narrator to read the number on screen. |
+| 2 | "Your per-leg on-chain split is impossible: the Lasna leg is negative." | Measured it: Lasna block timestamps ran 0.6–1.8 s behind Base's in 50/50 runs. Cross-chain timestamp differences are no longer presented as latency; per-leg figures are client-observed on one clock; raw timestamps remain in the CSV with the explanation. |
+| 3 | "Is it really better than a keeper?" | Built one (best case: 200 ms polling, same machine and RPC) and measured both on the same 50 market moves. The keeper is faster (784 vs 1,775 ms client p50); the table says so and states what Kairos buys instead (no server, no hot key, on-chain policy) with measured per-rebalance costs. |
+| 4 | "The guest status lies when the relayer key is rotated." | Found by the low-balance test: `/api/state` checked the address on record, not the configured key. Fixed; the button now rests with a friendly reason directly under it. |
+

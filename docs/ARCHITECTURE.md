@@ -4,11 +4,14 @@
 
 | Contract | Chain | Role |
 |---|---|---|
-| `KairosReactive` | Reactive Lasna (5318007) | The allocator. Subscribes to the pair and the vault, mirrors holdings, runs the policy in `react()`, requests callbacks. `AbstractReactive`. |
-| `KairosVault` | Base Sepolia (84532) | Holds kETH + kUSD. Executes rebalances on callback: auth, live reserves, sizing, slippage, swap. `AbstractCallback`. |
+| `KairosReactive` | Reactive Lasna (5318007) | The allocator. Subscribes to the pair and the vault, mirrors holdings and the owner's target/band, runs the policy in `react()`, requests callbacks. `AbstractReactive`. |
+| `RebalancingVault` | (abstract) | Shared vault core: ERC-20 shares, open deposit/withdraw, owner policy with bounds + `PolicyUpdated`, rebalance execution (live reserves, sizing, slippage, swap). |
+| `KairosVault` | Base Sepolia (84532) | `RebalancingVault` + Reactive callback auth (`onlyServiceProvider` + `onlyCallbackSender`), `coverDebt()`. `AbstractCallback`. |
+| `KeeperVault` | Base Sepolia | Baseline only: the same `RebalancingVault`, triggered by one allowlisted keeper EOA (`scripts/keeper.ts`), to measure Kairos against a keeper on the same runs. |
 | `KairosSkewer` | Base Sepolia | Permissionless demo trigger: a real swap that swings the price ±8% around a fixed anchor, 10 s timestamp cooldown. |
-| `DemoToken` ×2 | Base Sepolia | kETH / kUSD, 18 decimals, `MINTER_ROLE` (deployer + skewer). Testnet only. |
-| `UniswapV2Factory` / `UniswapV2Pair` | Base Sepolia | Canonical v2-core, **unmodified**, compiled at its own `=0.5.16` pragma. No router: the vault and skewer transfer in, then call `pair.swap()` with exact 997/1000 math. |
+| `KairosFaucet` | Base Sepolia | Public demo-token drip (1 kETH + 3,000 kUSD per address per hour) so anyone can try a deposit. |
+| `DemoToken` ×2 | Base Sepolia | kETH / kUSD, 18 decimals, `MINTER_ROLE` (deployer, skewer, faucet). Testnet only. |
+| `UniswapV2Factory` / `UniswapV2Pair` | Base Sepolia | Canonical v2-core, **unmodified**, compiled at its own `=0.5.16` pragma. No router: vaults and skewer transfer in, then call `pair.swap()` with exact 997/1000 math. |
 | `KairosMath` | library | Weight math, exact `getAmountOut`, rebalance sizing by binary search. |
 
 There is no official Uniswap V2 deployment on Base Sepolia (checked 15 Nov 2026), so Kairos deploys the canonical
@@ -37,6 +40,32 @@ v2-core factory itself. The pair is a real V2 pair emitting real `Sync` and `Swa
 
 The origin tx hash travels the whole way (`LogRecord.txHash` → payload → `Rebalanced.originTx`, indexed), so any one
 hash finds the other two. The site and the e2e runner rely on exactly this.
+
+## Shares: anyone can deposit and withdraw
+
+Shares (`kVS`, ERC-20) are minted **pro rata to the vault's current token balances**: a depositor offers up to
+(max0, max1), the binding token decides the share count, and only the in-ratio amounts are pulled (rounded up in the
+vault's favour). Withdrawals burn shares for the pro-rata balances (rounded down) and are never paused. Because no
+price is read, manipulating the pool cannot mint extra shares; the first deposit burns `MINIMUM_SHARES` to `0xdEaD`
+so the share price cannot be inflated from a dust supply. Deposits and withdrawals emit `Holdings`, so the Lasna
+mirror stays exact, and a proportional deposit leaves the weight unchanged. A fuzz test checks a deposit followed by
+a withdrawal never returns more than was put in.
+
+## Owner policy, mirrored to Lasna
+
+The vault is the source of truth for the target weight and the drift band. The owner calls `setTargetAndBand`
+(or `setPolicy`), bounded on-chain (target 10–90%, band ±0.5–10 pp, slippage ≤ 3%, trade ≤ 50% of value, cooldown ≤ 1 h);
+the vault emits `PolicyUpdated`. KairosReactive subscribes to that event and copies target and band inside `react()`
+(rejecting anything outside its own bounds), so one transaction on Base re-targets the allocator on Lasna. The
+reactive-only gates (cooldown, pending timeout, dust) have their own owner setter, `setGates`. The site shows both
+chains' view and says when Lasna is still catching up.
+
+## Keeper baseline
+
+`KeeperVault` runs the identical `RebalancingVault` code with one allowlisted keeper address as its trigger.
+`scripts/keeper.ts` polls the vault's weight every 200 ms (one Base block) and sends `rebalance()` with cached nonce,
+fees and gas limit. `scripts/bench.ts` sends one market move per run and records both vaults' responses, so every
+comparison row in LATENCY.md is from the same swap.
 
 ## Feedback-loop guard
 
