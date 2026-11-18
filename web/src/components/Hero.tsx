@@ -207,7 +207,7 @@ export function Hero(p: Props) {
 
   return (
     <section aria-labelledby="loop-title" className="relative border-b border-border-subtle">
-      <div className="wrap pt-5 pb-6 sm:pt-8 sm:pb-10">
+      <div className="wrap pt-5 pb-6 sm:pt-8 sm:pb-8">
         <p className="eyebrow reveal">Reactive Omni · Every Second Counts</p>
 
         <div className="reveal-d1 mt-4 grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_16.5rem]">
