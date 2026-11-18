@@ -8,6 +8,8 @@ type Props = {
   busy: boolean;
   message: { text: string; fallback?: boolean; secondsLeft?: number } | null;
   cooldownLeft: number;
+  /** Guest path health from /api/state; when unavailable the button rests with a friendly reason. */
+  guest?: { available: boolean; reason: string; message: string };
   onSkew: () => void;
   skewerAddr?: string;
   ethIsToken0: boolean;
@@ -107,7 +109,8 @@ export function Hero(p: Props) {
   const cb = s?.callback;
   const weightLabel = (bps?: number) => (bps === undefined ? "" : pct(p.ethIsToken0 ? bps : 10_000 - bps));
 
-  const canClick = p.deployed && !p.busy && p.cooldownLeft <= 0;
+  const guestDown = p.guest && !p.guest.available;
+  const canClick = p.deployed && !p.busy && p.cooldownLeft <= 0 && !guestDown;
 
   return (
     <section aria-labelledby="loop-title" className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:pt-12">
@@ -125,11 +128,27 @@ export function Hero(p: Props) {
             disabled={!canClick}
             className="btn-accent h-14 rounded-lg px-6 text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {p.busy ? "Loop running…" : p.cooldownLeft > 0 ? `Ready in ${p.cooldownLeft} s` : "Skew the pool"}
+            {p.busy ? "Loop running…" : guestDown ? "Guest button resting" : p.cooldownLeft > 0 ? `Ready in ${p.cooldownLeft} s` : "Skew the pool"}
           </button>
           <p className="text-xs text-text-2">
             Moves the kETH price 8% past its anchor with a real swap. No wallet, no signup: a throwaway relayer pays the testnet gas.
           </p>
+          {guestDown && !p.message && (
+            <p role="status" className="text-sm text-warning" data-testid="guest-status">
+              {p.guest!.message}{" "}
+              {p.guest!.reason.startsWith("relayer") && p.skewerAddr ? (
+                <>
+                  Meanwhile, anyone with a wallet can still run a real loop:{" "}
+                  <a className="underline" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
+                    call skew() on Basescan
+                  </a>
+                  . The latest completed loop is shown below.
+                </>
+              ) : (
+                <>The latest completed loop is shown below, and every recorded run is in the latency table.</>
+              )}
+            </p>
+          )}
           {p.skewerAddr && (
             <a className="text-xs underline underline-offset-2 text-text-2 hover:text-text" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
               Or trigger it yourself on Basescan → skew()

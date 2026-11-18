@@ -73,6 +73,7 @@ export default function App() {
           busy={live.busy}
           message={live.message}
           cooldownLeft={cooldownLeft}
+          guest={s?.guest}
           onSkew={live.start}
           skewerAddr={d?.baseSepolia.skewer}
           ethIsToken0={ethIsToken0}
@@ -95,6 +96,13 @@ export default function App() {
                   kETH now · target {pct(toEth(target))} ± {pct(band)}
                 </span>
               </p>
+              <p className="mb-2 text-xs text-text-2" data-testid="policy-line">
+                Target weight and drift band are set by the vault owner (bounded 10–90% and ±0.5–10 pp) and mirrored to
+                the reactive contract on Lasna from the vault's own <code className="num">PolicyUpdated</code> event.
+                {s.reactive.policy.targetWeightBps !== s.vault.policy.targetWeightBps || s.reactive.policy.bandBps !== s.vault.policy.bandBps
+                  ? " Lasna is catching up with a policy change right now."
+                  : " Both chains agree right now."}
+              </p>
               {s.band ? (
                 <BandView
                   points={s.band.points}
@@ -115,7 +123,7 @@ export default function App() {
           )}
           {s && (
             <div className="grid gap-4 md:grid-cols-2">
-              <VaultDetails s={s} ethIsToken0={ethIsToken0} now={s.now + (now + offset.current - s.now)} />
+              <VaultDetails s={s} ethIsToken0={ethIsToken0} now={s.now + (now + offset.current - s.now)} vault={d!.baseSepolia.vault} faucet={d?.baseSepolia.faucet} />
               <HealthCard s={s} now={now + offset.current} />
             </div>
           )}

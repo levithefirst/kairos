@@ -1,11 +1,12 @@
 import { Card, Row } from "./Card";
 import type { StateResponse, LoopStatus } from "../lib/types";
 import { fmtToken, pct, ago } from "../lib/format";
+import { explorer } from "../lib/links";
 
 type S = Extract<StateResponse, { ok: true }>;
 
 
-export function VaultDetails({ s, ethIsToken0, now }: { s: S; ethIsToken0: boolean; now: number }) {
+export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; ethIsToken0: boolean; now: number; vault: string; faucet?: string }) {
   const ethBal = ethIsToken0 ? s.vault.bal0 : s.vault.bal1;
   const usdBal = ethIsToken0 ? s.vault.bal1 : s.vault.bal0;
   const toEth = (w: number) => (ethIsToken0 ? w : 10_000 - w);
@@ -38,13 +39,24 @@ export function VaultDetails({ s, ethIsToken0, now }: { s: S; ethIsToken0: boole
           }
         />
         <Row k="Rebalances executed" v={s.vault.rebalanceCount.toLocaleString("en-US")} />
+        {s.shares && <Row k="Shares outstanding (kVS)" v={fmtToken(s.shares.totalSupply, 2)} />}
         <Row k="Last swap" v={s.vault.lastRebalanceAt ? ago(now - s.vault.lastRebalanceAt) : "never"} />
         <Row
           k="Policy (vault side)"
           v={`slippage ≤ ${pct(s.vault.policy.maxSlippageBps)} · trade ≤ ${pct(s.vault.policy.maxTradeBps)} · cooldown ${s.vault.policy.cooldownSec} s`}
         />
       </dl>
-      <p className="mt-3 text-xs text-text-2">Demo vault with a single owner. Demo tokens kETH/kUSD have no value.</p>
+      <p className="mt-3 text-xs text-text-2">
+        Anyone can deposit and withdraw: shares are minted pro rata to the vault's balances, and withdrawals are never paused.
+        Try it from a wallet: get demo tokens from the{" "}
+        {faucet ? (
+          <a className="underline" href={explorer.baseWrite(faucet)} target="_blank" rel="noreferrer">faucet</a>
+        ) : (
+          "faucet"
+        )}
+        , approve, then <code className="num">deposit</code> on the{" "}
+        <a className="underline" href={explorer.baseWrite(vault)} target="_blank" rel="noreferrer">vault</a>. Demo tokens have no value.
+      </p>
     </Card>
   );
 }

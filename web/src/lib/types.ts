@@ -32,6 +32,8 @@ export type StateResponse =
         relayer: string | null;
       };
       skewer: { nextSkewAt: number };
+      shares: { totalSupply: string } | null;
+      guest: { available: boolean; reason: string; message: string };
       loops: LoopStatus[];
       band: { fromBlock: number; toBlock: number; blockMs: number; points: BandPoint[] } | null;
     };
@@ -44,15 +46,18 @@ export type RecordedRun = {
   callbackTx: string | null;
   decision: string;
   callbackKind: string | null;
-  ms: { originSeen: number | null; reactSeen: number | null; callbackSeen: number | null; callbackSeenWs: number | null };
+  ms: { originSeen: number | null; reactSeen: number | null; callbackSeen: number | null; callbackSeenWs: number | null; keeperSeen?: number | null };
   legs: { originToReact: number | null; reactToCallback: number | null; originToCallback: number | null; full: number | null };
-  blocks: { origin: number | null; lasna: number | null; callback: number | null; baseDelta: number | null; baseDeltaMs: number | null };
+  blocks: { origin: number | null; lasna: number | null; callback: number | null; baseDelta: number | null; baseDeltaMs: number | null; keeper?: number | null };
+  keeperTx?: string | null;
+  onchain?: { keeperMs: number | null; fullMs: number | null };
   ok: boolean;
 };
 
+type Stat = { p50: number | null; p95: number | null; min: number | null; max: number | null; n: number; method?: string };
 export type RunsFile = {
   generatedAt: string | null;
-  summary: null | Record<string, { p50: number | null; p95: number | null; min: number | null; max: number | null; n: number }> & { passed?: number; total?: number };
+  summary: null | ({ full: Stat; baseDeltaMs: Stat; keeper?: Stat; keeperOnchain?: Stat; browser?: Stat | null; passed?: number; total?: number } & Record<string, unknown>);
   runs: RecordedRun[];
 };
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
+import {RebalancingVault} from "../src/RebalancingVault.sol";
 import {Vm, console2} from "forge-std/Test.sol";
 import {KairosFixture} from "./KairosFixture.sol";
 import {KairosVault} from "../src/KairosVault.sol";
@@ -25,7 +26,7 @@ contract KairosLoopTest is KairosFixture {
 
         (uint256 a0, uint256 a1) = _bal();
         assertTrue(a0 != b0 && a1 != b1, "tokens moved");
-        assertEq(_count(cbLogs, KairosVault.Rebalanced.selector), 1);
+        assertEq(_count(cbLogs, RebalancingVault.Rebalanced.selector), 1);
         assertTrue(KairosMath.inBand(_weight(), 5000, 150));
 
         // The callback tx emits pair Sync BEFORE vault Holdings. Feed them back in that order.
@@ -44,7 +45,7 @@ contract KairosLoopTest is KairosFixture {
 
         // Rebalanced carries the origin (skew) tx hash: the three legs are linkable.
         for (uint256 i = 0; i < cbLogs.length; i++) {
-            if (cbLogs[i].topics[0] == KairosVault.Rebalanced.selector) {
+            if (cbLogs[i].topics[0] == RebalancingVault.Rebalanced.selector) {
                 assertEq(cbLogs[i].topics[1], bytes32(originTx));
             }
         }
@@ -77,7 +78,7 @@ contract KairosLoopTest is KairosFixture {
             _skewAndReact();
             assertEq(sys.cbCount(), k + 1, "each skew requests exactly one callback");
             (Vm.Log[] memory cbLogs,) = _deliverCallback(k);
-            assertEq(_count(cbLogs, KairosVault.Rebalanced.selector), 1, "each callback swaps");
+            assertEq(_count(cbLogs, RebalancingVault.Rebalanced.selector), 1, "each callback swaps");
             vm.warp(block.timestamp + 1);
             _deliverAll(cbLogs, _fakeTx());
             assertTrue(KairosMath.inBand(_weight(), 5000, 150));
@@ -90,7 +91,7 @@ contract KairosLoopTest is KairosFixture {
         _skewAndReact();
         vault.setPaused(true);
         (Vm.Log[] memory cbLogs,) = _deliverCallback(0);
-        assertEq(_count(cbLogs, KairosVault.RebalanceSkipped.selector), 1);
+        assertEq(_count(cbLogs, RebalancingVault.RebalanceSkipped.selector), 1);
         assertTrue(reactive.pending());
         _deliverAll(cbLogs, _fakeTx());
         assertFalse(reactive.pending(), "RebalanceSkipped cleared pending");

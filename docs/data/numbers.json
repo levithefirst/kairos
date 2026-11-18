@@ -1,0 +1,121 @@
+{
+  "generatedAt": "2026-11-18T13:06:13.871Z",
+  "batch": {
+    "runs": 50,
+    "passed": 50,
+    "from": "2026-11-18T08:44:38.225Z",
+    "to": "2026-11-18T08:54:26.255Z",
+    "pollMs": 50,
+    "vault": "0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5",
+    "reactive": "0x2ddcad31660466c428d561e2f9be3a162b3c0627",
+    "keeperVault": "0x3b8ba2c9805caec71355f11338da5f425d09cd87"
+  },
+  "browser": {
+    "p50": 2430,
+    "p95": 3735,
+    "min": 2000,
+    "max": 3735,
+    "n": 10,
+    "url": "https://kairos-4x4vu6erv-levithefirst-1227s-projects.vercel.app",
+    "at": "2026-11-18T13:03:55.364Z",
+    "method": "real phone-sized browser (360 px, touch) on the live site: tap 'Skew the pool' until the vault swap is on screen, timed by the page itself; includes the guest relayer hop and 150 ms page polling"
+  },
+  "kairos": {
+    "clientFull": {
+      "p50": 1775,
+      "p95": 2368,
+      "min": 1153,
+      "max": 2455,
+      "n": 50,
+      "method": "script: skew sent → Rebalanced log seen, 50 ms polling of public RPCs (±50 ms + RPC lag)"
+    },
+    "clientOriginToReact": {
+      "p50": 942,
+      "p95": 1540,
+      "min": 490,
+      "max": 1617,
+      "n": 50
+    },
+    "clientReactToCallback": {
+      "p50": 435,
+      "p95": 566,
+      "min": 217,
+      "max": 630,
+      "n": 50
+    },
+    "onchainFull": {
+      "p50": 1400,
+      "p95": 1800,
+      "min": 800,
+      "max": 2000,
+      "n": 50,
+      "method": "on-chain: (callback block − origin block) × 200 ms; Base Sepolia blocks are exactly 200 ms apart (measured over 100,000 blocks)"
+    },
+    "rawLasnaMinusOrigin": {
+      "p50": -800,
+      "p95": -600,
+      "min": -1800,
+      "max": -600,
+      "n": 50,
+      "negativeRuns": 50,
+      "method": "raw: Lasna react block timestamp − Base origin time; mixes latency with Lasna clock lag, not used as a latency figure"
+    }
+  },
+  "keeper": {
+    "clientFull": {
+      "p50": 784,
+      "p95": 954,
+      "min": 558,
+      "max": 1188,
+      "n": 50,
+      "method": "script: same skew → KeeperVault Rebalanced log seen, same 50 ms polling"
+    },
+    "onchainFull": {
+      "p50": 400,
+      "p95": 400,
+      "min": 200,
+      "max": 400,
+      "n": 50,
+      "method": "on-chain: (keeper rebalance block − origin block) × 200 ms"
+    },
+    "pollMs": 200
+  },
+  "gas": {
+    "kairosCallbackTx": {
+      "p50": 266481,
+      "p95": 267061,
+      "min": 255859,
+      "max": 267071,
+      "n": 50
+    },
+    "kairosReactTxsPerLoop": {
+      "p50": 308683,
+      "p95": 308719,
+      "min": 308640,
+      "max": 308719,
+      "n": 50
+    },
+    "keeperTx": {
+      "p50": 223286,
+      "p95": 223866,
+      "min": 212704,
+      "max": 223876,
+      "n": 50
+    }
+  },
+  "cost": {
+    "kairosVaultChargeWei": "1935912000000",
+    "kairosReactiveChargeWei": "42878200000000000",
+    "kairosCallbackTxFeeWei": "1598886000348",
+    "keeperFeeWei": "1339716000161",
+    "baseGasPriceWei": "6000000",
+    "lasnaCalibration": {
+      "coeffPer1000": "1000",
+      "extraGas": "100000",
+      "overheadGasMedian": "59967",
+      "overheadGasMin": "59943",
+      "overheadGasMax": "59967",
+      "blocks": 17
+    }
+  }
+}
