@@ -34,6 +34,7 @@ export const reactiveAbi = parseAbi([
   "function bal0() view returns (uint256)",
   "function bal1() view returns (uint256)",
   "function pending() view returns (bool)",
+  "function pendingSince() view returns (uint256)",
   "function paused() view returns (bool)",
   "function requestCount() view returns (uint256)",
   "function lastRequestAt() view returns (uint256)",
@@ -83,6 +84,7 @@ export const pairAbi = parseAbi([
   "function token0() view returns (address)",
   "function token1() view returns (address)",
   "function mint(address to) returns (uint256)",
+  "function sync()",
   "event Sync(uint112 reserve0, uint112 reserve1)",
 ]);
 

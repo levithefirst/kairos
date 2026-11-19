@@ -11,6 +11,10 @@ type Props = {
   /** Guest path health from /api/state; when unavailable the button rests with a friendly reason. */
   guest?: { available: boolean; reason: string; message: string };
   onSkew: () => void;
+  /** Re-requests a rebalance whose callback never arrived (POST /api/retry → pair.sync()). */
+  onRetry?: () => void;
+  recovery?: { callbackOverdue: boolean; canRetry: boolean; pendingAge: number | null; secondsSinceSync: number };
+  outOfBand?: boolean;
   skewerAddr?: string;
   ethIsToken0: boolean;
   deployed: boolean;
@@ -94,7 +98,9 @@ export function Hero(p: Props) {
     legReact = rec.legs.originToReact ?? undefined;
     legCallback = rec.legs.reactToCallback ?? undefined;
     full = rec.legs.full ?? undefined;
-    fullLabel = `recorded run #${rec.run}: skew sent → vault swap seen`;
+    fullLabel = `last recorded run (#${rec.run}, ${rec.at.slice(0, 10)}), not live: skew sent → vault swap seen`;
+  } else if (s?.origin && !s.done) {
+    fullLabel = s.react?.code === 9 ? "last loop on-chain: callback not delivered yet" : "last loop on-chain: waiting for react()";
   } else if (s?.baseBlocks !== undefined) {
     full = s.baseBlocks * 200;
     fullLabel = `last loop on-chain: ${s.baseBlocks} Base blocks × 200 ms, origin → callback`;
@@ -109,6 +115,9 @@ export function Hero(p: Props) {
   const cb = s?.callback;
   const weightLabel = (bps?: number) => (bps === undefined ? "" : pct(p.ethIsToken0 ? bps : 10_000 - bps));
 
+  // A requested callback that has not landed while the vault is still out of band and the request timed out.
+  const overdue = !!p.recovery?.callbackOverdue;
+  const undelivered = !cbTx && reactCode === 9 && (overdue || (!p.busy && !rec && !!s && !s.done && !live));
   const guestDown = p.guest && !p.guest.available;
   const canClick = p.deployed && !p.busy && p.cooldownLeft <= 0 && !guestDown;
 
@@ -165,7 +174,7 @@ export function Hero(p: Props) {
               state={waiting(live ? !!s?.origin : !!originTx)}
               tx={originTx}
               href={originTx ? explorer.baseTx(originTx) : undefined}
-              detail="skew() → pair Sync"
+              detail={p.run?.retry ? "retry: pair.sync() → Sync" : "skew() → pair Sync"}
               ms={live ? p.run?.ms.origin : undefined}
               msLabel=""
             />
@@ -189,7 +198,13 @@ export function Hero(p: Props) {
               n="③"
               title="Callback · vault swap"
               chain="Base Sepolia"
-              state={cb?.kind === "skipped" ? "skipped" : live && reactCode !== undefined && reactCode !== 9 ? "idle" : waiting(!!cbTx)}
+              state={
+                cb?.kind === "skipped" || undelivered
+                  ? "skipped"
+                  : live && reactCode !== undefined && reactCode !== 9
+                    ? "idle"
+                    : waiting(!!cbTx)
+              }
               tx={cbTx}
               href={cbTx ? explorer.baseTx(cbTx) : undefined}
               detail={
@@ -197,13 +212,20 @@ export function Hero(p: Props) {
                   ? `${weightLabel(cb.weightBeforeBps)} → ${weightLabel(cb.weightAfterBps)} kETH`
                   : cb?.kind === "skipped"
                     ? `skipped: ${cb.reason}`
-                    : rec?.callbackKind ?? "rebalance() swaps"
+                    : undelivered
+                      ? "not delivered by Reactive yet"
+                      : rec?.callbackKind ?? "rebalance() swaps"
               }
               ms={legCallback}
               msLabel={live && p.run?.sameTick ? "①→③ +" : undefined}
             />
           </ol>
 
+          {rec && !live && (
+            <p className="mt-3 mb-0 text-xs font-medium uppercase tracking-wide text-text-2" data-testid="recorded-badge">
+              Last recorded run · press “Skew the pool” for a live one
+            </p>
+          )}
           <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-1" aria-live="polite">
             <span className="num text-5xl font-medium leading-none sm:text-6xl" data-testid="full-ms">
               {full !== undefined ? fmtMs(full) : live ? "…" : "—"}
@@ -224,6 +246,22 @@ export function Hero(p: Props) {
                 </>
               )}
             </p>
+          )}
+          {overdue && !p.busy && (
+            <div role="status" className="mt-3 rounded-lg border border-warning p-3 text-sm" data-testid="callback-overdue">
+              <p className="m-0 font-medium text-warning">Vault out of band: the last rebalance callback was not delivered.</p>
+              <p className="mt-1 mb-0 text-text-2">
+                Kairos decided on Lasna and requested the callback, but the Reactive Network has not relayed it to Base Sepolia
+                (a testnet relay delay, not a vault revert: no debt, funds are fine). The request times out after 20 s, so
+                the next pool update asks again.
+              </p>
+              {p.recovery?.canRetry && p.onRetry && (
+                <button type="button" onClick={p.onRetry} className="mt-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium">
+                  Retry the callback
+                </button>
+              )}
+              <span className="ml-2 text-xs text-text-2">Re-emits the pair&apos;s Sync (pair.sync(), no price move) so react() requests it again.</span>
+            </div>
           )}
           <p className="mt-2 text-xs text-text-2">
             The three legs are linked on-chain by the skew tx hash: react() reads it from the log and passes it in the{" "}

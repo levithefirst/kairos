@@ -34,7 +34,10 @@ export function useRunsFile() {
   return runs;
 }
 
-/** Drives one live loop: POST /api/skew, then poll /api/run every 300 ms, timing each leg in the browser. */
+/**
+ * Drives one live loop: POST /api/skew (or /api/retry, which re-emits the pair's Sync so react() requests a
+ * rebalance whose callback never arrived), then poll /api/run, timing each leg in the browser.
+ */
 export function useLiveLoop(onDone: (r: LiveRun) => void) {
   const [run, setRun] = useState<LiveRun | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,19 +46,20 @@ export function useLiveLoop(onDone: (r: LiveRun) => void) {
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
-  const start = useCallback(async () => {
+  const go = useCallback(async (endpoint: "/api/skew" | "/api/retry") => {
+    const retry = endpoint === "/api/retry";
     setBusy(true);
     setMessage(null);
     const clickedAt = performance.now();
     try {
-      const r = await fetch("/api/skew", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      const r = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
       const j = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
       if (!j.ok) {
         setBusy(false);
         setMessage({ text: j.error ?? "could not send", fallback: !!j.fallback || r.status >= 500, secondsLeft: j.secondsLeft });
         return;
       }
-      const live: LiveRun = { id: j.originTx, originTx: j.originTx, source: "live", clickedAt, ms: {}, status: null };
+      const live: LiveRun = { id: j.originTx, originTx: j.originTx, source: "live", clickedAt, ms: {}, status: null, retry };
       setRun(live);
       const deadline = clickedAt + 20_000;
       let lasnaFrom: number | undefined;
@@ -92,7 +96,13 @@ export function useLiveLoop(onDone: (r: LiveRun) => void) {
         }
         if (performance.now() > deadline) {
           setBusy(false);
-          setMessage({ text: "No callback within 20 s. The loop may still land: check the hashes.", fallback: true });
+          const reacted = live.status?.react?.code === 9;
+          setMessage({
+            text: reacted
+              ? "Kairos asked for the rebalance on Lasna, but the Reactive Network has not delivered the callback to Base Sepolia within 20 s (testnet relay delay). The request times out after 20 s, so the next pool update asks again; you can also press \u201cRetry the callback\u201d."
+              : "No callback within 20 s. The loop may still land: check the hashes.",
+            fallback: !reacted,
+          });
           return;
         }
         timer.current = window.setTimeout(tick, 150);
@@ -104,7 +114,9 @@ export function useLiveLoop(onDone: (r: LiveRun) => void) {
     }
   }, [onDone]);
 
-  return { run, busy, message, start };
+  const start = useCallback(() => go("/api/skew"), [go]);
+  const retry = useCallback(() => go("/api/retry"), [go]);
+  return { run, busy, message, start, retry };
 }
 
 export function useNow(ms = 1000) {

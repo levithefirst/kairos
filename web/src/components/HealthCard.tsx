@@ -28,7 +28,26 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
         <Row k="Reactive funds (Lasna)" v={<Level ok={rTotal >= 1}>{fmtEth(String(rTotal), 3)} lREACT</Level>} />
         <Row k="Reactive debt at system" v={<Level ok={Number(r.debt) === 0}>{fmtEth(r.debt, 6)} lREACT</Level>} />
         {s.health.relayer !== null && <Row k="Guest relayer gas" v={<Level ok={Number(s.health.relayer) >= 0.002}>{fmtEth(s.health.relayer, 4)} ETH</Level>} />}
-        <Row k="Reactive pending flag" v={s.reactive.pending ? "set (callback in flight)" : "clear"} />
+        <Row
+          k="Reactive pending flag"
+          v={
+            !s.reactive.pending ? (
+              "clear"
+            ) : s.recovery?.pendingExpired ? (
+              <Level ok={false}>set, timed out: callback not delivered; the next pool update re-requests</Level>
+            ) : (
+              "set (callback in flight)"
+            )
+          }
+        />
+        <Row
+          k="Callbacks requested / delivered"
+          v={
+            <Level ok={!s.recovery?.callbackOverdue}>
+              {s.reactive.requestCount} / {s.vault.rebalanceCount}
+            </Level>
+          }
+        />
         <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "—"} />
       </dl>
       <p className="mt-3 text-xs text-text-2">

@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { formatEther, type Address } from "viem";
-import { getClients, getDeployments, send } from "./_lib.js";
+import { getClients, getDeployments, recoveryStatus, send } from "./_lib.js";
 import { privateKeyToAccount } from "viem/accounts";
 
 let relayerAddr: Address | null | undefined;
@@ -35,7 +35,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     const [
       reserves, bal0, bal1, vPolicy, rebalanceCount, lastRebalanceAt, vPaused, weightBps,
       vEth, vRes, vDebt, nextSkewAt, spot, anchor, block,
-      rEth, rRes, rDebt, pending, requestCount, rPolicy, rPaused, relayerBal, shares,
+      rEth, rRes, rDebt, pending, requestCount, rPolicy, rPaused, relayerBal, shares, pendingSince, lasnaBlock,
     ] = await Promise.all([
       bc.readContract({ address: b.pair, abi: pairAbi, functionName: "getReserves" }),
       bc.readContract({ address: t0, abi: erc20Abi, functionName: "balanceOf", args: [v] }),
@@ -62,6 +62,8 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       // Check the account behind the key this deployment actually uses (not just the address on record).
       relayerAddress() ? bc.getBalance({ address: relayerAddress()! }) : Promise.resolve(null),
       bc.readContract({ address: v, abi: vaultAbi, functionName: "totalSupply" }).catch(() => null),
+      lc.readContract({ address: r, abi: reactiveAbi, functionName: "pendingSince" }).catch(() => 0n),
+      lc.getBlock().catch(() => null),
     ]);
     const guest = guestStatus(
       relayerBal as bigint | null,
@@ -76,9 +78,14 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       bandSeries(block.number, bal0 as bigint, bal1 as bigint).catch(() => null),
     ]);
 
-    const [r0, r1] = reserves as readonly [bigint, bigint, number];
+    const [r0, r1, lastSyncAt] = reserves as readonly [bigint, bigint, number];
     const vp = vPolicy as readonly [number, number, number, number, number];
     const rp = rPolicy as readonly [number, number, number, number, bigint];
+    const recovery = recoveryStatus({
+      weightBps: Number(weightBps), targetBps: vp[0], bandBps: vp[1], paused: !!vPaused || !!rPaused,
+      pending: !!pending, pendingSince: Number(pendingSince), pendingTimeoutSec: rp[3],
+      lasnaNow: lasnaBlock ? Number(lasnaBlock.timestamp) : null, baseNow: Number(block.timestamp), lastSyncAt: Number(lastSyncAt),
+    });
     send(
       res,
       200,
@@ -94,7 +101,8 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
           policy: { targetWeightBps: vp[0], bandBps: vp[1], maxSlippageBps: vp[2], maxTradeBps: vp[3], cooldownSec: vp[4] },
         },
         reactive: {
-          pending, requestCount: Number(requestCount), paused: rPaused,
+          pending, pendingSince: Number(pendingSince), lasnaNow: lasnaBlock ? Number(lasnaBlock.timestamp) : null,
+          requestCount: Number(requestCount), paused: rPaused,
           policy: { targetWeightBps: rp[0], bandBps: rp[1], cooldownSec: rp[2], pendingTimeoutSec: rp[3], minTradeValue: rp[4] },
         },
         health: {
@@ -106,6 +114,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
         skewer: { nextSkewAt: Number(nextSkewAt) },
         shares: shares === null ? null : { totalSupply: shares },
         guest,
+        recovery,
         loops,
         band,
       },
@@ -132,7 +141,7 @@ function guestStatus(relayer: bigint | null, vaultFunds: bigint, vaultDebt: bigi
   if (!process.env.RELAYER_PRIVATE_KEY) return { available: false, reason: "relayer-off", message: "The guest button is off on this deployment." };
   if (relayer !== null && relayer < 2_000_000_000_000_000n)
     return { available: false, reason: "relayer-low", message: "The guest button is resting: its testnet gas wallet is low and is being topped up." };
-  if (reactiveDebt > 0n || reactiveFunds < 300_000_000_000_000_000n)
+  if (reactiveDebt > 0n || reactiveFunds < 2_000_000_000_000_000_000n) // GUEST_LREACT_FLOOR in api/skew.ts
     return { available: false, reason: "reactive-low", message: "The reactive contract is being topped up with lREACT, so loops are paused for a moment." };
   if (vaultDebt > 0n || vaultFunds < 1_000_000_000_000_000n)
     return { available: false, reason: "vault-low", message: "The vault's callback fees are being topped up, so loops are paused for a moment." };
