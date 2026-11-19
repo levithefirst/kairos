@@ -33,6 +33,8 @@ jobs:
         run: npm ci && (cd web && npm ci)
       - name: scripts typecheck
         run: npm run typecheck
+      - name: unit tests (guest gate)
+        run: npm run test:unit
       - name: web typecheck + build
         working-directory: web
         run: npm run typecheck && npm run build
