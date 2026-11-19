@@ -36,7 +36,7 @@ export type StateResponse =
       skewer: { nextSkewAt: number };
       shares: { totalSupply: string } | null;
       guest: { available: boolean; reason: string; message: string };
-      recovery?: { outOfBand: boolean; pendingAge: number | null; pendingExpired: boolean; secondsSinceSync: number; callbackOverdue: boolean; canRetry: boolean };
+      recovery?: Recovery;
       loops: LoopStatus[];
       band: { fromBlock: number; toBlock: number; blockMs: number; points: BandPoint[] } | null;
     };
@@ -78,4 +78,16 @@ export type LiveRun = {
   status: LoopStatus | null;
   recorded?: RecordedRun;
   error?: string;
+};
+
+export type Recovery = {
+  outOfBand: boolean;
+  pendingAge: number | null;
+  pendingExpired: boolean;
+  secondsSinceSync: number;
+  undelivered?: boolean;
+  callbackOverdue: boolean;
+  canRetry: boolean;
+  relayStalled?: boolean;
+  requestedAt?: number | null;
 };

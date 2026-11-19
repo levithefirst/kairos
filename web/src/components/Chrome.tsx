@@ -1,10 +1,22 @@
+import { useEffect, useRef } from "react";
 import { explorer } from "../lib/links";
 import type { Deployments } from "../../shared/loops";
 import { REPO } from "../lib/links";
 
 export function Header({ dark, onTheme, onJudge }: { dark: boolean; onTheme: () => void; onJudge: () => void }) {
+  // Publish the real header height as --header-h so the judge drawer opens exactly below it.
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--header-h", `${el.getBoundingClientRect().height}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <header className="border-b border-border-subtle">
+    <header ref={ref} className="border-b border-border-subtle">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
         <a href="/" className="flex items-center gap-2 text-xl font-semibold tracking-tight no-underline" aria-label="Kairos home">
           <img src="/brand/kairos-logo-small.jpg" alt="" width="28" height="28" className="rounded" />

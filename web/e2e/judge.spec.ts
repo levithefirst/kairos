@@ -4,13 +4,19 @@ import { test, expect } from "@playwright/test";
  * The judge path. Against the deployed URL: KAIROS_URL=https://… npx playwright test
  * Locally: vite preview + scripts/dev-api.ts (+ scripts/sim-network.ts on anvil forks).
  */
-test("hero shows a completed loop (three hashes) within 2 s, no click", async ({ page }) => {
+test("hero shows the live loop with all three hashes, including the callback, no click", async ({ page }) => {
+  // Wait for the live state, not the recorded fallback: the skeleton says "loading the live loop…" until /api/state answers.
+  const state = page.waitForResponse((r) => r.url().includes("/api/state") && r.ok(), { timeout: 15_000 });
   await page.goto("/");
+  await state;
+  await expect(page.getByText("loading the live loop…")).toHaveCount(0, { timeout: 5_000 });
   const nodes = page.getByRole("list", { name: /The loop/ }).getByRole("listitem");
   await expect(nodes).toHaveCount(3);
   for (let i = 0; i < 3; i++) {
     await expect(nodes.nth(i).getByRole("link")).toHaveAttribute("href", /(basescan|reactscan)\.(org|net)\/tx\/0x[0-9a-f]{64}/, { timeout: 2_000 });
   }
+  // The callback leg must be a Base tx (the vault swap), not a placeholder.
+  await expect(nodes.nth(2).getByRole("link")).toHaveAttribute("href", /basescan\.org\/tx\/0x[0-9a-f]{64}/);
 });
 
 test("one click: a new live loop completes on screen in < 10 s", async ({ page }) => {
@@ -60,6 +66,7 @@ test("target weight, drift band and shares are shown", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("policy-line")).toContainText(/set by the vault owner/);
   await expect(page.getByText(/target \d+\.\d\d% ± \d+\.\d\d%/).first()).toBeVisible();
-  await expect(page.getByText("Shares outstanding (kVS)")).toBeVisible();
+  // Shares appear once /api/state has answered (it reads both chains; allow for slow public RPCs).
+  await expect(page.getByText("Shares outstanding (kVS)")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/Anyone can deposit and withdraw/)).toBeVisible();
 });

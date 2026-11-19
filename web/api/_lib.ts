@@ -54,21 +54,54 @@ export function clientIp(req: VercelRequest): string {
 }
 
 /**
- * Whether a requested callback is overdue, and whether a retry may be sent. The reactive contract already
- * ignores a pending request older than pendingTimeoutSec, so the next pair Sync re-requests the rebalance; if no
- * Sync comes (nobody trades), /api/retry emits one with pair.sync(). Used by api/state.ts and api/retry.ts.
+ * Address that has sent every Kairos callback on Base Sepolia so far (the Reactive Network's callback sender,
+ * observed from our callback txs, e.g. run #50). Used only as a health signal: if it has sent nothing for
+ * RELAY_IDLE_BLOCKS while one of our callbacks is overdue, Base Sepolia delivery is treated as stalled.
+ */
+export const REACTIVE_BASE_SENDER = "0xF7E866D726658F6C3F14B8EE537fe268a4D91DDb" as const;
+/** ≈ 5 minutes of Base Sepolia blocks (200 ms each). */
+export const RELAY_IDLE_BLOCKS = 1500n;
+
+/** True when the Reactive callback sender on Base Sepolia has sent no tx in the last RELAY_IDLE_BLOCKS. */
+export async function relayIdle(c: Clients, latest: bigint): Promise<boolean | null> {
+  try {
+    const [now, before] = await Promise.all([
+      c.base.getTransactionCount({ address: REACTIVE_BASE_SENDER, blockNumber: latest }),
+      c.base.getTransactionCount({ address: REACTIVE_BASE_SENDER, blockNumber: latest - RELAY_IDLE_BLOCKS }),
+    ]);
+    return now === before;
+  } catch {
+    return null; // unknown: never block on a failed read
+  }
+}
+
+/**
+ * Whether a requested callback is overdue, whether a retry can help, and whether the guest skew should rest.
+ * - undelivered: KairosReactive still has a pending request past its 20 s timeout and more requests than the
+ *   vault has rebalances, i.e. the callback never landed. Shown whether or not the vault is in band.
+ * - canRetry: only when re-requesting can help: the vault is out of band and the pair has been quiet for 25 s.
+ *   (KairosReactive ignores a pending request older than its timeout, so a new Sync re-requests.)
+ * - relayStalled: undelivered and the Reactive callback sender on Base has been idle for ~5 min. The guest
+ *   skew rests until deliveries resume (sender active again, or our callback lands and clears pending).
  */
 export function recoveryStatus(x: {
   weightBps: number; targetBps: number; bandBps: number; paused: boolean; pending: boolean; pendingSince: number;
   pendingTimeoutSec: number; lasnaNow: number | null; baseNow: number; lastSyncAt: number;
+  requestCount: number; rebalanceCount: number; relayIdle: boolean | null;
 }) {
   const outOfBand = Math.abs(x.weightBps - x.targetBps) > x.bandBps;
   const pendingAge = x.pending && x.lasnaNow !== null ? Math.max(0, x.lasnaNow - x.pendingSince) : null;
   const pendingExpired = x.pending && pendingAge !== null && pendingAge >= x.pendingTimeoutSec;
   const secondsSinceSync = Math.max(0, x.baseNow - x.lastSyncAt);
-  // Overdue: out of band, and either the request timed out unanswered or nothing is in flight at all.
-  const callbackOverdue = outOfBand && !x.paused && (pendingExpired || !x.pending) && secondsSinceSync >= RETRY_AFTER_SEC;
-  return { outOfBand, pendingAge, pendingExpired, secondsSinceSync, callbackOverdue, canRetry: callbackOverdue };
+  const undelivered = pendingExpired && x.requestCount > x.rebalanceCount;
+  const quiet = secondsSinceSync >= RETRY_AFTER_SEC;
+  const canRetry = outOfBand && !x.paused && quiet && (undelivered || !x.pending);
+  const callbackOverdue = undelivered || canRetry;
+  const relayStalled = undelivered && x.relayIdle === true;
+  return {
+    outOfBand, pendingAge, pendingExpired, secondsSinceSync, undelivered, callbackOverdue, canRetry, relayStalled,
+    requestedAt: undelivered ? x.pendingSince : null,
+  };
 }
 /** Seconds after the last pair Sync before a retry is allowed: the 20 s pending timeout plus Lasna clock slack. */
 export const RETRY_AFTER_SEC = 25;
