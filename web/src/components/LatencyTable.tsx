@@ -95,6 +95,13 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
           </table>
         </div>
       )}
+      {sum?.keeper?.p50 != null && p50 != null && (
+        <p className="mt-3 mb-0 text-sm" data-testid="keeper-line">
+          <strong>Keeper bot ≈ {((p50 - sum.keeper.p50) / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} s faster</strong>{" "}
+          <span className="num">(p50 {fmtMs(sum.keeper.p50)} ms vs {fmtMs(p50)} ms)</span>. It polls from a server with a hot key.
+          Kairos trades that second for no server, no hot key, and a policy that runs on-chain where anyone can audit it.
+        </p>
+      )}
       <p className="mt-3 text-xs text-text-2">
         Full = skew sent → vault swap log seen (client-observed: ±50 ms in recorded runs, ±150 ms in your browser, plus public-RPC lag).
         On-chain = Base blocks from the market move to the swap × 200 ms (exact). Keeper = a polling keeper bot on an identical vault, same market move.

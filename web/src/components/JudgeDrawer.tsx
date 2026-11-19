@@ -2,21 +2,45 @@ import { useEffect, useRef } from "react";
 import { code, doc, explorer } from "../lib/links";
 import type { Deployments, LoopStatus } from "../../shared/loops";
 
-export function JudgeDrawer({ open, onClose, d, loop }: { open: boolean; onClose: () => void; d: Deployments | null; loop?: LoopStatus }) {
+type Triplet = { run: number; originTx: string; reactTx: string | null; callbackTx: string | null };
+
+export function JudgeDrawer({
+  open,
+  onClose,
+  d,
+  loop,
+  recorded,
+}: {
+  open: boolean;
+  onClose: () => void;
+  d: Deployments | null;
+  loop?: LoopStatus;
+  /** Verified recorded triplet shown when no completed loop is in the recent on-chain window. */
+  recorded?: Triplet;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Non-modal and below the header, so the header (theme toggle, judge button) stays usable while it is open.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open && !el.open) el.showModal();
+    if (open && !el.open) el.show();
     if (!open && el.open) el.close();
-  }, [open]);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  const origin = loop?.origin?.tx ?? recorded?.originTx;
+  const react = loop?.react?.tx ?? recorded?.reactTx ?? undefined;
+  const callback = loop?.callback?.tx ?? recorded?.callbackTx ?? undefined;
+  const loopLabel = loop?.callback ? "Latest loop" : recorded ? `Recorded loop #${recorded.run} (verified)` : "Latest loop";
   const A = ({ href, children }: { href?: string; children: React.ReactNode }) =>
     href ? (
       <a className="underline underline-offset-2" href={href} target="_blank" rel="noreferrer">
         {children}
       </a>
     ) : (
-      <span className="text-text-2">{children} (after deploy)</span>
+      <span className="text-text-2">{children}</span>
     );
   const b = d?.baseSepolia;
   const items: { c: string; ev: React.ReactNode[] }[] = [
@@ -25,8 +49,8 @@ export function JudgeDrawer({ open, onClose, d, loop }: { open: boolean; onClose
       ev: [
         <>Live loop above: three linked hashes per run, one click.</>,
         <>
-          Latest loop: <A href={loop?.origin ? explorer.baseTx(loop.origin.tx) : undefined}>① origin</A> · <A href={loop?.react ? explorer.lasnaTx(loop.react.tx) : undefined}>② react (PolicyDecision + RebalanceRequested)</A> ·{" "}
-          <A href={loop?.callback ? explorer.baseTx(loop.callback.tx) : undefined}>③ callback (pair Swap + vault Rebalanced)</A>
+          {loopLabel}: <A href={origin ? explorer.baseTx(origin) : undefined}>① origin</A> · <A href={react ? explorer.lasnaTx(react) : undefined}>② react (PolicyDecision + RebalanceRequested)</A> ·{" "}
+          <A href={callback ? explorer.baseTx(callback) : undefined}>③ callback (pair Swap + vault Rebalanced)</A>
         </>,
         <>
           50 recorded live runs, every hash: <A href={doc("docs/data/bench-runs.csv")}>bench-runs.csv</A> · method: <A href={doc("docs/LATENCY.md")}>LATENCY.md</A>
@@ -82,8 +106,7 @@ export function JudgeDrawer({ open, onClose, d, loop }: { open: boolean; onClose
     <dialog
       ref={ref}
       onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      className="m-0 ml-auto h-dvh max-h-none w-full max-w-md border-l border-border-subtle bg-surface p-0 text-text backdrop:bg-black/50"
+      className="fixed top-[var(--header-h,57px)] right-0 left-auto z-40 m-0 h-[calc(100dvh-var(--header-h,57px))] max-h-none w-full max-w-md border-l border-t border-border-subtle bg-surface p-0 text-text shadow-xl"
       aria-labelledby="judge-h"
     >
       <div className="flex h-full flex-col overflow-y-auto p-5">
