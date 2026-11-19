@@ -12,7 +12,8 @@
     "balances": "tsx scripts/balances.ts",
     "keeper": "tsx scripts/keeper.ts",
     "bench": "tsx scripts/bench.ts",
-    "numbers": "tsx scripts/gen-numbers.ts"
+    "numbers": "tsx scripts/gen-numbers.ts",
+    "test:unit": "tsx --test scripts/gate.test.ts"
   },
   "engines": {
     "node": ">=22"
