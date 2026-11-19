@@ -143,11 +143,11 @@ Deeper: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 | Contract | Chain | Address | Sourcify |
 |---|---|---|---|
-| KairosVault | Base Sepolia | [`0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5`](https://sepolia.basescan.org/address/0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5) | [exact_match](https://repo.sourcify.dev/84532/0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5) |
+| KairosVault | Base Sepolia | [`0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5`](https://sepolia.basescan.org/address/0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5) | [exact_match](https://repo.sourcify.dev/84532/0x77cAc8D08f8a1e9B5748260be28374a60Cd5d1e5) |
 | KairosReactive | Lasna | [`0x2DDcad31660466c428d561e2f9bE3A162b3c0627`](https://lasna.reactscan.net/address/0x2DDcad31660466c428d561e2f9bE3A162b3c0627) | [exact_match](https://repo.sourcify.dev/5318007/0x2DDcad31660466c428d561e2f9bE3A162b3c0627) |
-| KairosSkewer (permissionless `skew()`) | Base Sepolia | [`0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b`](https://sepolia.basescan.org/address/0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b#writeContract) | [exact_match](https://repo.sourcify.dev/84532/0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b) |
-| KairosFaucet (public demo tokens) | Base Sepolia | [`0xfa97f156db95d565f3d6ceb29c2e35d2d3813ffd`](https://sepolia.basescan.org/address/0xfa97f156db95d565f3d6ceb29c2e35d2d3813ffd#writeContract) | [exact_match](https://repo.sourcify.dev/84532/0xfa97f156db95d565f3d6ceb29c2e35d2d3813ffd) |
-| KeeperVault (keeper baseline) | Base Sepolia | [`0x3b8ba2c9805caec71355f11338da5f425d09cd87`](https://sepolia.basescan.org/address/0x3b8ba2c9805caec71355f11338da5f425d09cd87) | [exact_match](https://repo.sourcify.dev/84532/0x3b8ba2c9805caec71355f11338da5f425d09cd87) |
+| KairosSkewer (permissionless `skew()`) | Base Sepolia | [`0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b`](https://sepolia.basescan.org/address/0xa6796f3a4c70a26d736c2895f56d0c6cfec8401b#writeContract) | [exact_match](https://repo.sourcify.dev/84532/0xA6796F3A4C70A26d736C2895f56d0c6CFeC8401b) |
+| KairosFaucet (public demo tokens) | Base Sepolia | [`0xfa97f156db95d565f3d6ceb29c2e35d2d3813ffd`](https://sepolia.basescan.org/address/0xfa97f156db95d565f3d6ceb29c2e35d2d3813ffd#writeContract) | [exact_match](https://repo.sourcify.dev/84532/0xFA97f156Db95D565F3d6cEB29c2e35d2d3813fFd) |
+| KeeperVault (keeper baseline) | Base Sepolia | [`0x3b8ba2c9805caec71355f11338da5f425d09cd87`](https://sepolia.basescan.org/address/0x3b8ba2c9805caec71355f11338da5f425d09cd87) | [exact_match](https://repo.sourcify.dev/84532/0x3b8BA2C9805CaeC71355F11338dA5F425D09Cd87) |
 | Uniswap V2 pair kETH/kUSD | Base Sepolia | [`0xAebc90AD9703155161D85011979a3Db9A8d34E02`](https://sepolia.basescan.org/address/0xAebc90AD9703155161D85011979a3Db9A8d34E02) | [exact_match](https://repo.sourcify.dev/84532/0xAebc90AD9703155161D85011979a3Db9A8d34E02) |
 
 Factory, tokens, deploy blocks, wiring checks and actual spend: [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
@@ -208,8 +208,15 @@ Site: `cd web && npm run dev` (with `npx tsx scripts/dev-api.ts` serving `/api`)
 - **Execution never trusts the reactive contract's view of the pool**: the vault re-reads live reserves, sizes the trade
   itself, caps it and enforces `minOut`. Policy failures emit `RebalanceSkipped` instead of reverting.
 - **Guest relayer scope.** A separate throwaway key, held only in Vercel env, with ~0.02 testnet ETH and no tokens. The
-  serverless function can only send the fixed `skew()` calldata to the fixed skewer address. Guards: same-origin check,
-  1 skew per 15 s per IP, on-chain cooldown read first (zero gas wasted), and a 0.002 ETH floor. Worst case: testnet gas.
+  serverless functions can only send fixed calldata to fixed addresses: `skew()` to the skewer, and `sync()` to the pair
+  for the "Retry the callback" path (only when the vault is out of band and the last request timed out). The guest
+  limits are **API limits, enforced by this site's serverless functions, not by any contract**: one guest skew per 20 s
+  for everyone (derived from the skewer's on-chain `nextSkewAt`, so it holds across instances), no guest skew while a
+  rebalance request is still in flight, no guest skew while our last callback is undelivered and Reactive's Base
+  Sepolia sender has been idle for 5+ minutes, a 2 lREACT floor on the reactive contract's balance, a 0.002 ETH relayer
+  floor, plus a best-effort same-origin check and 15 s per-IP bucket (per instance; scripts can forge Origin). The
+  KairosSkewer contract itself only enforces its own 10 s cooldown, so anyone with a wallet can call `skew()` on
+  Basescan every 10 s. Worst case: testnet gas and lREACT.
 - **No secrets in git.** `.env` and `.secrets/` are ignored from the first commit; a pre-commit hook and CI scan tracked
   files and the full history; CI also runs gitleaks.
 
