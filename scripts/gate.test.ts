@@ -1,35 +1,48 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guestGate } from "../web/shared/gate.js";
+import { guestGate, lastRequestFromLoops } from "../web/shared/gate.js";
 
-const base = { pending: false, pendingSince: 1000, lasnaNow: 1100, pendingTimeoutSec: 20, requestCount: 75, rebalanceCount: 75, senderActive: false };
+const T = 20;
+const base = { lastRequest: { requestedAt: 1000, delivered: true }, pending: false, pendingSince: 1000, lasnaNow: 1100, pendingTimeoutSec: T, senderActive: false as boolean | null };
+const open = (o: object) => guestGate({ ...base, ...o });
 
-test("idle and healthy: open", () => assert.equal(guestGate(base).reason, "ok"));
-test("request younger than the timeout: in flight", () => {
-  const g = guestGate({ ...base, pending: true, pendingSince: 1090, requestCount: 76 });
-  assert.equal(g.open, false);
-  assert.equal(g.reason, "in-flight");
+test("latest request delivered: open", () => assert.equal(open({}).reason, "ok"));
+test("no callback, younger than the timeout: in flight", () => {
+  const g = open({ lastRequest: { requestedAt: 1090, delivered: false } });
+  assert.deepEqual([g.open, g.reason], [false, "in-flight"]);
 });
-test("unknown Lasna time while pending: in flight, not undelivered", () => {
-  assert.equal(guestGate({ ...base, pending: true, lasnaNow: null, requestCount: 76 }).reason, "in-flight");
+test("no callback, unknown Lasna clock: in flight (safe side)", () => {
+  assert.equal(open({ lastRequest: { requestedAt: 1000, delivered: false }, lasnaNow: null }).reason, "in-flight");
 });
-test("undelivered + sender idle: stalled", () => {
-  const g = guestGate({ ...base, pending: true, requestCount: 76 });
-  assert.deepEqual([g.open, g.reason, g.undelivered], [false, "relay-stalled", true]);
+test("no callback past the timeout + sender idle: stalled, requestedAt set", () => {
+  const g = open({ lastRequest: { requestedAt: 1000, delivered: false } });
+  assert.deepEqual([g.open, g.reason, g.undelivered, g.requestedAt], [false, "relay-stalled", true, 1000]);
 });
-test("undelivered + sender check failed: fail closed", () => {
-  const g = guestGate({ ...base, pending: true, requestCount: 76, senderActive: null });
-  assert.deepEqual([g.open, g.reason], [false, "relay-unknown"]);
+test("pending flag CLEARED but the callback is still missing: still undelivered", () => {
+  const g = open({ lastRequest: { requestedAt: 1000, delivered: false }, pending: false });
+  assert.deepEqual([g.open, g.undelivered], [false, true]);
 });
-test("undelivered + sender active again: re-open (hint only after the timeout)", () => {
-  assert.equal(guestGate({ ...base, pending: true, requestCount: 76, senderActive: true }).open, true);
+test("pending flag still SET but the callback was delivered (e.g. skipped in-band): open", () => {
+  assert.equal(open({ pending: true, pendingSince: 1000 }).open, true);
+});
+test("no callback + sender check failed: fail closed", () => {
+  assert.equal(open({ lastRequest: { requestedAt: 1000, delivered: false }, senderActive: null }).reason, "relay-unknown");
+});
+test("no callback + sender active again: re-open (hint only after the timeout)", () => {
+  assert.equal(open({ lastRequest: { requestedAt: 1000, delivered: false }, senderActive: true }).open, true);
 });
 test("sender activity never opens an in-flight request", () => {
-  assert.equal(guestGate({ ...base, pending: true, pendingSince: 1095, requestCount: 76, senderActive: true }).reason, "in-flight");
+  assert.equal(open({ lastRequest: { requestedAt: 1095, delivered: false }, senderActive: true }).reason, "in-flight");
 });
-test("pending but counts equal (e.g. callback landed, flag not yet mirrored): not undelivered", () => {
-  assert.equal(guestGate({ ...base, pending: true }).open, true);
+test("sender check failure is irrelevant when nothing is missing", () => assert.equal(open({ senderActive: null }).open, true));
+test("latest request unreadable: falls back to the pending flag", () => {
+  assert.equal(open({ lastRequest: null, pending: true, pendingSince: 1000 }).reason, "relay-stalled");
+  assert.equal(open({ lastRequest: null, pending: false }).open, true);
 });
-test("RPC failure on the sender check is irrelevant when nothing is missing", () => {
-  assert.equal(guestGate({ ...base, senderActive: null }).open, true);
+test("requestedAt always set for a delivered request too (caption)", () => assert.equal(open({}).requestedAt, 1000));
+test("lastRequestFromLoops", () => {
+  assert.equal(lastRequestFromLoops(null), null);
+  assert.deepEqual(lastRequestFromLoops([]), { requestedAt: 0, delivered: true });
+  assert.deepEqual(lastRequestFromLoops([{ originTx: "0xa", react: { timestamp: 5, code: 9 }, callback: null }]), { requestedAt: 5, delivered: false, originTx: "0xa" });
+  assert.equal(lastRequestFromLoops([{ originTx: "0xa", react: { timestamp: 5, code: 9 }, callback: { tx: "0xb" } }])!.delivered, true);
 });
