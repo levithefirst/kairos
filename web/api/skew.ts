@@ -2,8 +2,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createWalletClient, encodeFunctionData, http, parseEther, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia, SYSTEM_CONTRACT } from "../shared/chains.js";
-import { payableServiceAbi, reactiveAbi, skewerAbi } from "../shared/abi.js";
-import { clientIp, env, getClients, getDeployments, sameOrigin, send } from "./_lib.js";
+import { payableServiceAbi, reactiveAbi, skewerAbi, vaultAbi } from "../shared/abi.js";
+import { clientIp, env, getClients, getDeployments, relayIdle, sameOrigin, send } from "./_lib.js";
 
 /**
  * POST /api/skew: guest relayer. Sends KairosSkewer.skew() from a throwaway relayer key (env
@@ -36,7 +36,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const now = Date.now();
   const last = lastByIp.get(ip) ?? 0;
   if (now - last < IP_WINDOW_MS) {
-    return send(res, 429, { ok: false, error: "one skew per 15 s per visitor", secondsLeft: Math.ceil((IP_WINDOW_MS - (now - last)) / 1000) });
+    return send(res, 429, { ok: false, error: "one guest skew per 15 s per visitor", secondsLeft: Math.ceil((IP_WINDOW_MS - (now - last)) / 1000) });
   }
   if (lastByIp.size > 5000) lastByIp.clear();
 
@@ -44,7 +44,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const account = privateKeyToAccount(pk);
   try {
     const r = d.lasna.reactive;
-    const [nextSkewAt, block, bal, nonce, rEth, rRes, pending, pendingSince, lasnaBlock] = await Promise.all([
+    const [nextSkewAt, block, bal, nonce, rEth, rRes, pending, pendingSince, lasnaBlock, requestCount, rebalanceCount] = await Promise.all([
       c.base.readContract({ address: d.baseSepolia.skewer, abi: skewerAbi, functionName: "nextSkewAt" }) as Promise<bigint>,
       c.base.getBlock(),
       c.base.getBalance({ address: account.address }),
@@ -54,6 +54,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "pending" }) as Promise<boolean>,
       c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "pendingSince" }) as Promise<bigint>,
       c.lasna.getBlock(),
+      c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "requestCount" }) as Promise<bigint>,
+      c.base.readContract({ address: d.baseSepolia.vault, abi: vaultAbi, functionName: "rebalanceCount" }) as Promise<bigint>,
     ]);
     // Global, chain-derived cap (holds across serverless instances and forged Origin headers): at most one guest
     // skew per GUEST_GAP_SEC, read from the skewer's own nextSkewAt (= last skew + its 10 s on-chain cooldown).
@@ -62,6 +64,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // One loop at a time: while a rebalance request is in flight (and not timed out), wait for it.
     const inFlight = pending && Number(lasnaBlock.timestamp) - Number(pendingSince) < 20;
     if (inFlight) return send(res, 429, { ok: false, error: "a loop is still running, try again in a few seconds", secondsLeft: 5 });
+    // Relay stalled: our last callback never landed and the Reactive callback sender on Base has been idle ~5 min.
+    // Rest the guest button rather than fire into a stalled network; it re-opens by itself when deliveries resume.
+    if (pending && requestCount > rebalanceCount && (await relayIdle(c, block.number)) === true) {
+      return send(res, 503, {
+        ok: false,
+        error: "Reactive Network callbacks to Base Sepolia look stalled right now, so the guest button is resting until they resume.",
+        fallback: true,
+      });
+    }
     // Budget floor: the guest path never spends the reactive contract below GUEST_LREACT_FLOOR.
     if (rEth + rRes < GUEST_LREACT_FLOOR) {
       return send(res, 503, { ok: false, error: "the demo's lREACT budget is resting, use the Basescan button", fallback: true });

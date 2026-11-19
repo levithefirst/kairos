@@ -106,7 +106,7 @@ export function JudgeDrawer({
     <dialog
       ref={ref}
       onClose={onClose}
-      className="fixed top-[var(--header-h,57px)] right-0 left-auto z-40 m-0 h-[calc(100dvh-var(--header-h,57px))] max-h-none w-full max-w-md border-l border-t border-border-subtle bg-surface p-0 text-text shadow-xl"
+      className="fixed top-[var(--header-h,59px)] right-0 left-auto z-40 m-0 h-[calc(100dvh-var(--header-h,59px))] max-h-none w-full max-w-md border-l border-t border-border-subtle bg-surface p-0 text-text shadow-xl"
       aria-labelledby="judge-h"
     >
       <div className="flex h-full flex-col overflow-y-auto p-5">

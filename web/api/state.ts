@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { formatEther, type Address } from "viem";
-import { getClients, getDeployments, recoveryStatus, send } from "./_lib.js";
+import { getClients, getDeployments, recoveryStatus, relayIdle, send } from "./_lib.js";
 import { privateKeyToAccount } from "viem/accounts";
 
 let relayerAddr: Address | null | undefined;
@@ -65,7 +65,7 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       lc.readContract({ address: r, abi: reactiveAbi, functionName: "pendingSince" }).catch(() => 0n),
       lc.getBlock().catch(() => null),
     ]);
-    const guest = guestStatus(
+    let guest = guestStatus(
       relayerBal as bigint | null,
       (vEth as bigint) + (vRes as bigint),
       vDebt as bigint,
@@ -81,11 +81,21 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     const [r0, r1, lastSyncAt] = reserves as readonly [bigint, bigint, number];
     const vp = vPolicy as readonly [number, number, number, number, number];
     const rp = rPolicy as readonly [number, number, number, number, bigint];
+    const idle = Boolean(pending) && Number(requestCount) > Number(rebalanceCount) ? await relayIdle(c, block.number) : false;
     const recovery = recoveryStatus({
+      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount), relayIdle: idle,
       weightBps: Number(weightBps), targetBps: vp[0], bandBps: vp[1], paused: !!vPaused || !!rPaused,
       pending: !!pending, pendingSince: Number(pendingSince), pendingTimeoutSec: rp[3],
       lasnaNow: lasnaBlock ? Number(lasnaBlock.timestamp) : null, baseNow: Number(block.timestamp), lastSyncAt: Number(lastSyncAt),
     });
+    if (guest.available && recovery.relayStalled) {
+      guest = {
+        available: false,
+        reason: "relay-stalled",
+        message:
+          "The guest button is resting: Kairos's last callback was never delivered and the Reactive Network has sent no callbacks to Base Sepolia for 5+ minutes. It re-opens by itself when deliveries resume.",
+      };
+    }
     send(
       res,
       200,
