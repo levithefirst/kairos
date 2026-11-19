@@ -114,6 +114,11 @@ export async function findReact(c: Clients, d: Deployments, originTx: Hex, lasna
   };
 }
 
+/** How far after the origin block to look for a late callback: 60,000 Base blocks × 200 ms ≈ 3.3 h. */
+const CALLBACK_SEARCH_BLOCKS = 60_000n;
+/** originTx → next Base block to scan (per server instance). */
+const searchedTo = new Map<string, bigint>();
+
 /** Base leg: Rebalanced or RebalanceSkipped carrying this origin tx. */
 export async function findCallback(c: Clients, d: Deployments, originTx: Hex, baseFrom: bigint, live = false) {
   const events = vaultAbi.filter(
@@ -124,10 +129,20 @@ export async function findCallback(c: Clients, d: Deployments, originTx: Hex, ba
     // A live loop's callback is seconds after the origin block: one query up to "latest".
     logs = (await c.baseLogs.getLogs({ address: d.baseSepolia.vault, events, args: { originTx } as never, fromBlock: baseFrom, toBlock: "latest" })) as any[];
   } else {
+    // Usually a callback lands within seconds, but a stalled relay can deliver it an hour or more late (19 Nov:
+    // 70 min). Search up to the head, at most CALLBACK_SEARCH_BLOCKS after the origin, and remember how far we
+    // got so repeated polls only scan new blocks.
     const latest = await c.baseLogs.getBlockNumber();
-    if (baseFrom > latest) return null;
-    const to = baseFrom + 600n < latest ? baseFrom + 600n : latest; // a callback lands within seconds
-    logs = (await getLogsChunked(fetch, baseFrom, to, c.baseLogsMaxRange)) as any[];
+    const key = originTx.toLowerCase();
+    const start = searchedTo.get(key) ?? baseFrom;
+    const cap = baseFrom + CALLBACK_SEARCH_BLOCKS;
+    const to = latest < cap ? latest : cap;
+    if (start > to) return null;
+    logs = (await getLogsChunked(fetch, start, to, c.baseLogsMaxRange)) as any[];
+    if (logs.length === 0) {
+      if (searchedTo.size > 500) searchedTo.clear();
+      searchedTo.set(key, to + 1n);
+    }
   }
   return toCallback(c, logs);
 

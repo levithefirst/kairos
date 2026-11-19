@@ -24,6 +24,9 @@ type Props = {
   deployed: boolean;
 };
 
+/** A callback later than this is a relay stall, not a loop latency. */
+const LATE_MS = 60_000;
+
 type NodeState = "idle" | "waiting" | "done" | "skipped";
 
 function Node(p: {
@@ -111,6 +114,12 @@ export function Hero(p: Props) {
         : p.outOfBand
           ? "last loop on-chain: callback not delivered yet"
           : `last requested callback${reqAt ? ` (${reqAt})` : ""} was not delivered by the Reactive Network`;
+  } else if (s?.baseBlocks !== undefined && s.baseBlocks * 200 > LATE_MS) {
+    // Delivered, but far outside a normal loop (a stalled Reactive relay): not a latency figure.
+    const mins = Math.round((s.baseBlocks * 200) / 60_000);
+    fullLabel = `last loop: the Reactive Network delivered the callback ${mins} min late${
+      s.callback?.kind === "skipped" ? `, and the vault skipped it (${s.callback.reason})` : ""
+    }`;
   } else if (s?.baseBlocks !== undefined) {
     full = s.baseBlocks * 200;
     fullLabel = `last loop on-chain: ${s.baseBlocks} Base blocks × 200 ms, origin → callback`;

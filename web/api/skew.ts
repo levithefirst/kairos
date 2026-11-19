@@ -2,8 +2,8 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createWalletClient, encodeFunctionData, http, parseEther, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia, SYSTEM_CONTRACT } from "../shared/chains.js";
-import { payableServiceAbi, reactiveAbi, skewerAbi, vaultAbi } from "../shared/abi.js";
-import { clientIp, env, getClients, getDeployments, needsSenderCheck, sameOrigin, senderActive, send } from "./_lib.js";
+import { payableServiceAbi, reactiveAbi, skewerAbi } from "../shared/abi.js";
+import { clientIp, env, getClients, getDeployments, latestRequest, sameOrigin, senderHint, send } from "./_lib.js";
 import { guestGate } from "../shared/gate.js";
 
 /**
@@ -45,7 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const account = privateKeyToAccount(pk);
   try {
     const r = d.lasna.reactive;
-    const [nextSkewAt, block, bal, nonce, rEth, rRes, pending, pendingSince, lasnaBlock, requestCount, rebalanceCount, rPolicy] = await Promise.all([
+    const [nextSkewAt, block, bal, nonce, rEth, rRes, pending, pendingSince, lasnaBlock, rPolicy, { last }] = await Promise.all([
       c.base.readContract({ address: d.baseSepolia.skewer, abi: skewerAbi, functionName: "nextSkewAt" }) as Promise<bigint>,
       c.base.getBlock(),
       c.base.getBalance({ address: account.address }),
@@ -55,9 +55,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "pending" }) as Promise<boolean>,
       c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "pendingSince" }) as Promise<bigint>,
       c.lasna.getBlock(),
-      c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "requestCount" }) as Promise<bigint>,
-      c.base.readContract({ address: d.baseSepolia.vault, abi: vaultAbi, functionName: "rebalanceCount" }) as Promise<bigint>,
       c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "policy" }) as Promise<readonly [number, number, number, number, bigint]>,
+      latestRequest(c, d, 1),
     ]);
     // Global, chain-derived cap (holds across serverless instances and forged Origin headers): at most one guest
     // skew per GUEST_GAP_SEC, read from the skewer's own nextSkewAt (= last skew + its 10 s on-chain cooldown).
@@ -66,9 +65,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // One loop at a time, and rest while our last callback is undelivered on a stalled relay: the same predicate
     // /api/state uses for the button (shared/gate.ts).
     const gate = guestGate({
-      pending, pendingSince: Number(pendingSince), lasnaNow: Number(lasnaBlock.timestamp), pendingTimeoutSec: rPolicy[3],
-      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount),
-      senderActive: needsSenderCheck(pending, Number(requestCount), Number(rebalanceCount)) ? await senderActive(c, block.number) : false,
+      lastRequest: last, pending, pendingSince: Number(pendingSince), lasnaNow: Number(lasnaBlock.timestamp), pendingTimeoutSec: rPolicy[3],
+      senderActive: await senderHint(c, block.number, { lastRequest: last, pending }),
     });
     if (!gate.open) {
       return send(res, gate.reason === "in-flight" ? 429 : 503, { ok: false, error: gate.message, reason: gate.reason, secondsLeft: gate.reason === "in-flight" ? 5 : undefined, fallback: gate.reason !== "in-flight" });
