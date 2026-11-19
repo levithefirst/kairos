@@ -1,33 +1,25 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createWalletClient, encodeFunctionData, http, parseEther, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { baseSepolia } from "../shared/chains.js";
-import { skewerAbi } from "../shared/abi.js";
-import { clientIp, env, getClients, getDeployments, send } from "./_lib.js";
+import { baseSepolia, SYSTEM_CONTRACT } from "../shared/chains.js";
+import { payableServiceAbi, reactiveAbi, skewerAbi } from "../shared/abi.js";
+import { clientIp, env, getClients, getDeployments, sameOrigin, send } from "./_lib.js";
 
 /**
  * POST /api/skew: guest relayer. Sends KairosSkewer.skew() from a throwaway relayer key (env
  * RELAYER_PRIVATE_KEY, set only in Vercel). The target address and calldata are fixed: no user input is
- * ever forwarded on-chain. Guards, cheapest first: same-origin, per-IP bucket, on-chain cooldown (zero gas
- * wasted), relayer gas floor.
+ * ever forwarded on-chain. Guards, cheapest first: same-origin and a per-IP bucket (best effort: per instance,
+ * and Origin can be forged by scripts), then the durable ones read from chain: one guest skew per 20 s globally,
+ * one loop in flight at a time, an lREACT budget floor, and the relayer gas floor.
  */
 const SKEW_CALLDATA = encodeFunctionData({ abi: skewerAbi, functionName: "skew" }); // fixed selector, no args
 const MIN_RELAYER_BALANCE = parseEther("0.002");
+/** Seconds added to the skewer's 10 s on-chain cooldown for the guest path: one guest skew per 20 s, globally. */
+const GUEST_EXTRA_SEC = Number(process.env.GUEST_EXTRA_SEC ?? 10);
+/** The guest button stops before the reactive contract drops below this (keeps ~45 loops for scripts and judges' own skews). */
+const GUEST_LREACT_FLOOR = parseEther(process.env.GUEST_LREACT_FLOOR ?? "2");
 const IP_WINDOW_MS = Number(process.env.SKEW_IP_WINDOW_MS ?? 15_000);
 const lastByIp = new Map<string, number>();
-
-function sameOrigin(req: VercelRequest): boolean {
-  const origin = req.headers.origin;
-  const host = req.headers["x-forwarded-host"] || req.headers.host;
-  if (!origin || !host) return false;
-  try {
-    const o = new URL(origin);
-    const allowed = (process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
-    return o.host === host || allowed.includes(o.origin);
-  } catch {
-    return false;
-  }
-}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return send(res, 405, { ok: false, error: "POST only" });
@@ -51,14 +43,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const c = getClients();
   const account = privateKeyToAccount(pk);
   try {
-    const [nextSkewAt, block, bal, nonce] = await Promise.all([
+    const r = d.lasna.reactive;
+    const [nextSkewAt, block, bal, nonce, rEth, rRes, pending, pendingSince, lasnaBlock] = await Promise.all([
       c.base.readContract({ address: d.baseSepolia.skewer, abi: skewerAbi, functionName: "nextSkewAt" }) as Promise<bigint>,
       c.base.getBlock(),
       c.base.getBalance({ address: account.address }),
       c.base.getTransactionCount({ address: account.address, blockTag: "pending" }),
+      c.lasna.getBalance({ address: r }),
+      c.lasna.readContract({ address: SYSTEM_CONTRACT, abi: payableServiceAbi, functionName: "reserves", args: [r] }) as Promise<bigint>,
+      c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "pending" }) as Promise<boolean>,
+      c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "pendingSince" }) as Promise<bigint>,
+      c.lasna.getBlock(),
     ]);
-    const left = Number(nextSkewAt) - Number(block.timestamp);
-    if (left > 0) return send(res, 429, { ok: false, error: "the pool was just skewed", secondsLeft: left, nextSkewAt: Number(nextSkewAt) });
+    // Global, chain-derived cap (holds across serverless instances and forged Origin headers): at most one guest
+    // skew per GUEST_GAP_SEC, read from the skewer's own nextSkewAt (= last skew + its 10 s on-chain cooldown).
+    const left = Number(nextSkewAt) + GUEST_EXTRA_SEC - Number(block.timestamp);
+    if (left > 0) return send(res, 429, { ok: false, error: "the pool was just skewed", secondsLeft: left, nextSkewAt: Number(nextSkewAt) + GUEST_EXTRA_SEC });
+    // One loop at a time: while a rebalance request is in flight (and not timed out), wait for it.
+    const inFlight = pending && Number(lasnaBlock.timestamp) - Number(pendingSince) < 20;
+    if (inFlight) return send(res, 429, { ok: false, error: "a loop is still running, try again in a few seconds", secondsLeft: 5 });
+    // Budget floor: the guest path never spends the reactive contract below GUEST_LREACT_FLOOR.
+    if (rEth + rRes < GUEST_LREACT_FLOOR) {
+      return send(res, 503, { ok: false, error: "the demo's lREACT budget is resting, use the Basescan button", fallback: true });
+    }
     if (bal < MIN_RELAYER_BALANCE) {
       return send(res, 503, { ok: false, error: "demo gas empty, use the Basescan button", fallback: true });
     }

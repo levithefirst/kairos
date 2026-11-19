@@ -48,7 +48,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
       </dl>
       <p className="mt-3 text-xs text-text-2">
         Anyone can deposit and withdraw: shares are minted pro rata to the vault's balances, and withdrawals are never paused.
-        Try it from a wallet: get demo tokens from the{" "}
+        There is no in-app deposit form: these steps need your own wallet (Base Sepolia) on Basescan&apos;s Write Contract tab. Get demo tokens from the{" "}
         {faucet ? (
           <a className="underline" href={explorer.baseWrite(faucet)} target="_blank" rel="noreferrer">faucet</a>
         ) : (

@@ -20,6 +20,7 @@ export default function App() {
   const runsFile = useRunsFile();
   const now = useNow(1000);
   const [judge, setJudge] = useState(false);
+  const closeJudge = useCallback(() => setJudge(false), []);
   const [session, setSession] = useState<LiveRun[]>([]);
   const [pulseKey, setPulseKey] = useState(0);
 
@@ -32,7 +33,8 @@ export default function App() {
   useEffect(() => {
     if (s) offset.current = s.now - Date.now() / 1000;
   }, [s]);
-  const cooldownLeft = s ? Math.max(0, Math.ceil(s.skewer.nextSkewAt - (now + offset.current))) : 0;
+  // The guest button waits 10 s longer than the skewer's on-chain cooldown (global 20 s cap in api/skew.ts).
+  const cooldownLeft = s ? Math.max(0, Math.ceil(s.skewer.nextSkewAt + 10 - (now + offset.current))) : 0;
 
   const onDone = useCallback(
     (r: LiveRun) => {
@@ -44,9 +46,12 @@ export default function App() {
   );
   const live = useLiveLoop(onDone);
 
-  // Hero: the live run if any, else the latest completed on-chain loop, else the latest recorded run.
+  // Hero: the live run if any; else the newest on-chain loop if it is unfinished (never hide a failed loop behind
+  // an old success); else the latest completed on-chain loop; else the latest recorded run (labelled as such).
   const heroRun: LiveRun | null = useMemo(() => {
     if (live.run) return live.run;
+    const newest = s?.loops[0];
+    if (newest?.origin && !newest.done) return { id: newest.originTx, originTx: newest.originTx, source: "chain", ms: {}, status: newest };
     const last = s?.loops.find((l) => l.done && l.callback);
     if (last) return { id: last.originTx, originTx: last.originTx, source: "chain", ms: {}, status: last };
     const rec = runsFile?.runs?.length ? runsFile.runs[runsFile.runs.length - 1] : undefined;
@@ -66,7 +71,7 @@ export default function App() {
       <a href="#loop-title" className="sr-only focus:not-sr-only">
         Skip to the loop
       </a>
-      <Header dark={dark} onTheme={toggle} onJudge={() => setJudge(true)} />
+      <Header dark={dark} onTheme={toggle} onJudge={() => setJudge((j) => !j)} />
       <main>
         <Hero
           run={heroRun}
@@ -75,6 +80,9 @@ export default function App() {
           cooldownLeft={cooldownLeft}
           guest={s?.guest}
           onSkew={live.start}
+          onRetry={live.retry}
+          recovery={s?.recovery}
+          outOfBand={s ? Math.abs(s.vault.weightBps - s.vault.policy.targetWeightBps) > s.vault.policy.bandBps : false}
           skewerAddr={d?.baseSepolia.skewer}
           ethIsToken0={ethIsToken0}
           deployed={!!d}
@@ -133,7 +141,7 @@ export default function App() {
         </div>
       </main>
       <Footer d={d} />
-      <JudgeDrawer open={judge} onClose={() => setJudge(false)} d={d} loop={s?.loops.find((l) => l.callback)} />
+      <JudgeDrawer open={judge} onClose={closeJudge} d={d} loop={s?.loops.find((l) => l.callback)} recorded={runsFile?.runs.find((r) => r.run === 7)} />
     </div>
   );
 }

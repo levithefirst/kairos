@@ -22,6 +22,8 @@ export type StateResponse =
       };
       reactive: {
         pending: boolean;
+        pendingSince?: number;
+        lasnaNow?: number | null;
         requestCount: number;
         paused: boolean;
         policy: { targetWeightBps: number; bandBps: number; cooldownSec: number; pendingTimeoutSec: number; minTradeValue: string };
@@ -34,6 +36,7 @@ export type StateResponse =
       skewer: { nextSkewAt: number };
       shares: { totalSupply: string } | null;
       guest: { available: boolean; reason: string; message: string };
+      recovery?: { outOfBand: boolean; pendingAge: number | null; pendingExpired: boolean; secondsSinceSync: number; callbackOverdue: boolean; canRetry: boolean };
       loops: LoopStatus[];
       band: { fromBlock: number; toBlock: number; blockMs: number; points: BandPoint[] } | null;
     };
@@ -70,6 +73,8 @@ export type LiveRun = {
   ms: { origin?: number; react?: number; callback?: number };
   /** True when the react and callback legs first appeared in the same 300 ms poll (leg split unknown). */
   sameTick?: boolean;
+  /** True when this loop was started by "Retry the callback" (pair.sync()) instead of a skew. */
+  retry?: boolean;
   status: LoopStatus | null;
   recorded?: RecordedRun;
   error?: string;
