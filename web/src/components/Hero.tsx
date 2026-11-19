@@ -100,7 +100,12 @@ export function Hero(p: Props) {
     full = rec.legs.full ?? undefined;
     fullLabel = `last recorded run (#${rec.run}, ${rec.at.slice(0, 10)}), not live: skew sent → vault swap seen`;
   } else if (s?.origin && !s.done) {
-    fullLabel = s.react?.code === 9 ? "last loop on-chain: callback not delivered yet" : "last loop on-chain: waiting for react()";
+    fullLabel =
+      s.react?.code !== 9
+        ? "last loop on-chain: waiting for react()"
+        : p.outOfBand
+          ? "last loop on-chain: callback not delivered yet"
+          : "last requested callback was not delivered by the Reactive Network; the vault is back in band since";
   } else if (s?.baseBlocks !== undefined) {
     full = s.baseBlocks * 200;
     fullLabel = `last loop on-chain: ${s.baseBlocks} Base blocks × 200 ms, origin → callback`;
