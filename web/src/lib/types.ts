@@ -83,6 +83,7 @@ export type LiveRun = {
 export type Recovery = {
   outOfBand: boolean;
   pendingAge: number | null;
+  requestAge?: number | null;
   pendingExpired: boolean;
   secondsSinceSync: number;
   undelivered?: boolean;
@@ -90,4 +91,5 @@ export type Recovery = {
   canRetry: boolean;
   relayStalled?: boolean;
   requestedAt?: number | null;
+  gate?: { open: boolean; reason: string };
 };

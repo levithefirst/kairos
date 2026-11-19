@@ -3,7 +3,8 @@ import { createPublicClient, http, type PublicClient } from "viem";
 import { baseSepolia, lasna } from "../shared/chains.js";
 import { deployments } from "../shared/deployments.gen.js";
 import type { Clients, Deployments } from "../shared/loops.js";
-import { guestGate } from "../shared/gate.js";
+import { guestGate, lastRequestFromLoops, mayBeUndelivered, type GateInput, type LastRequest } from "../shared/gate.js";
+import { recentLoops, type LoopStatus } from "../shared/loops.js";
 
 export const env = {
   baseRpc: process.env.BASE_SEPOLIA_RPC || "https://sepolia.base.org",
@@ -79,11 +80,6 @@ export async function senderActive(c: Clients, latest: bigint): Promise<boolean 
   }
 }
 
-/** Only ask the chain about the sender when our own callback could be missing (saves two RPC calls per poll). */
-export function needsSenderCheck(pending: boolean, requestCount: number, rebalanceCount: number) {
-  return pending && requestCount > rebalanceCount;
-}
-
 /**
  * Whether a requested callback is overdue, whether a retry can help, and whether the guest skew should rest.
  * - undelivered: KairosReactive still has a pending request past its 20 s timeout and more requests than the
@@ -93,24 +89,36 @@ export function needsSenderCheck(pending: boolean, requestCount: number, rebalan
  * - relayStalled: undelivered and the Reactive callback sender on Base has been idle for ~5 min. The guest
  *   skew rests until deliveries resume (sender active again, or our callback lands and clears pending).
  */
-export function recoveryStatus(x: {
-  weightBps: number; targetBps: number; bandBps: number; paused: boolean; pending: boolean; pendingSince: number;
-  pendingTimeoutSec: number; lasnaNow: number | null; baseNow: number; lastSyncAt: number;
-  requestCount: number; rebalanceCount: number; senderActive: boolean | null;
+export function recoveryStatus(x: GateInput & {
+  weightBps: number; targetBps: number; bandBps: number; paused: boolean; baseNow: number; lastSyncAt: number;
 }) {
   const gate = guestGate(x);
-  const { pendingAge, pendingExpired, undelivered } = gate;
+  const { requestAge, undelivered, requestedAt } = gate;
   const outOfBand = Math.abs(x.weightBps - x.targetBps) > x.bandBps;
   const secondsSinceSync = Math.max(0, x.baseNow - x.lastSyncAt);
   const quiet = secondsSinceSync >= RETRY_AFTER_SEC;
-  const canRetry = outOfBand && !x.paused && quiet && (undelivered || !x.pending);
+  const inFlight = gate.reason === "in-flight";
+  const canRetry = outOfBand && !x.paused && quiet && !inFlight;
   const callbackOverdue = undelivered || canRetry;
   const relayStalled = gate.reason === "relay-stalled" || gate.reason === "relay-unknown";
   return {
-    outOfBand, pendingAge, pendingExpired, secondsSinceSync, undelivered, callbackOverdue, canRetry, relayStalled,
-    requestedAt: undelivered ? x.pendingSince : null,
-    gate,
+    outOfBand, requestAge, pendingAge: requestAge, pendingExpired: undelivered, secondsSinceSync, undelivered,
+    callbackOverdue, canRetry, relayStalled, requestedAt, gate,
   };
 }
 /** Seconds after the last pair Sync before a retry is allowed: the 20 s pending timeout plus Lasna clock slack. */
 export const RETRY_AFTER_SEC = 25;
+
+/** Per-instance cache of finished loops (shared by state, skew and retry). */
+export const loopCache = new Map<string, LoopStatus>();
+
+/** Latest request and its delivery (null if unreadable), via the same loop reconstruction the page shows. */
+export async function latestRequest(c: Clients, d: Deployments, n = 1): Promise<{ loops: LoopStatus[] | null; last: LastRequest | null }> {
+  const loops = await recentLoops(c, d, n, loopCache).catch(() => null);
+  return { loops, last: lastRequestFromLoops(loops) };
+}
+
+/** Sender hint, only fetched when a callback could be missing. */
+export async function senderHint(c: Clients, latest: bigint, x: Pick<GateInput, "lastRequest" | "pending">) {
+  return mayBeUndelivered(x) ? senderActive(c, latest) : false;
+}
