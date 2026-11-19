@@ -16,7 +16,9 @@ import { pct } from "./lib/format";
 
 export default function App() {
   const { dark, toggle } = useTheme();
-  const { state, reload } = useAppState(5000);
+  const { state, error, reload } = useAppState(5000);
+  // Until /api/state answers (or fails), the hero shows a neutral skeleton instead of a recorded run.
+  const loading = !state && !error;
   const runsFile = useRunsFile();
   const now = useNow(1000);
   const [judge, setJudge] = useState(false);
@@ -50,6 +52,7 @@ export default function App() {
   // an old success); else the latest completed on-chain loop; else the latest recorded run (labelled as such).
   const heroRun: LiveRun | null = useMemo(() => {
     if (live.run) return live.run;
+    if (loading) return null;
     const newest = s?.loops[0];
     if (newest?.origin && !newest.done) return { id: newest.originTx, originTx: newest.originTx, source: "chain", ms: {}, status: newest };
     const last = s?.loops.find((l) => l.done && l.callback);
@@ -57,7 +60,7 @@ export default function App() {
     const rec = runsFile?.runs?.length ? runsFile.runs[runsFile.runs.length - 1] : undefined;
     if (rec) return { id: rec.originTx, originTx: rec.originTx, source: "recorded", ms: {}, status: null, recorded: rec };
     return null;
-  }, [live.run, s, runsFile]);
+  }, [live.run, s, runsFile, loading]);
 
   const target = s?.vault.policy.targetWeightBps ?? 5000;
   const band = s?.vault.policy.bandBps ?? 150;
@@ -82,6 +85,8 @@ export default function App() {
           onSkew={live.start}
           onRetry={live.retry}
           recovery={s?.recovery}
+          rebalanceCount={s?.vault.rebalanceCount}
+          loading={loading}
           outOfBand={s ? Math.abs(s.vault.weightBps - s.vault.policy.targetWeightBps) > s.vault.policy.bandBps : false}
           skewerAddr={d?.baseSepolia.skewer}
           ethIsToken0={ethIsToken0}

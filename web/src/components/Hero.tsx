@@ -1,4 +1,4 @@
-import type { LiveRun, StateResponse } from "../lib/types";
+import type { LiveRun, Recovery, StateResponse } from "../lib/types";
 import { explorer, code } from "../lib/links";
 import { fmtMs, short, pct } from "../lib/format";
 import { DECISION_LABEL } from "../../shared/abi";
@@ -13,8 +13,12 @@ type Props = {
   onSkew: () => void;
   /** Re-requests a rebalance whose callback never arrived (POST /api/retry → pair.sync()). */
   onRetry?: () => void;
-  recovery?: { callbackOverdue: boolean; canRetry: boolean; pendingAge: number | null; secondsSinceSync: number };
+  recovery?: Recovery;
   outOfBand?: boolean;
+  /** Vault rebalance count, to say plainly that an in-band reading after an undelivered callback is not a rebalance. */
+  rebalanceCount?: number;
+  /** True until /api/state answers (or fails): the hero shows a neutral skeleton, never a stale recorded run. */
+  loading?: boolean;
   skewerAddr?: string;
   ethIsToken0: boolean;
   deployed: boolean;
@@ -77,6 +81,7 @@ export function Hero(p: Props) {
   const live = p.run?.source === "live";
   const rec = p.run?.recorded;
 
+  const reqAt = p.recovery?.requestedAt ? clock(p.recovery.requestedAt) : null;
   // Leg times: live runs are timed by this browser; chain runs use Base blocks × 200 ms; recorded runs use runs.json.
   let legReact: number | undefined;
   let legCallback: number | undefined;
@@ -105,7 +110,7 @@ export function Hero(p: Props) {
         ? "last loop on-chain: waiting for react()"
         : p.outOfBand
           ? "last loop on-chain: callback not delivered yet"
-          : "last requested callback was not delivered by the Reactive Network; the vault is back in band since";
+          : `last requested callback${reqAt ? ` (${reqAt})` : ""} was not delivered by the Reactive Network`;
   } else if (s?.baseBlocks !== undefined) {
     full = s.baseBlocks * 200;
     fullLabel = `last loop on-chain: ${s.baseBlocks} Base blocks × 200 ms, origin → callback`;
@@ -115,13 +120,14 @@ export function Hero(p: Props) {
   const reactTx = s?.react?.tx ?? rec?.reactTx ?? undefined;
   const cbTx = s?.callback?.tx ?? rec?.callbackTx ?? undefined;
   // Live: legs not yet seen are "waiting". Prefilled loops: a present hash is "done".
-  const waiting = (have: boolean): NodeState => (have ? "done" : live ? "waiting" : "idle");
+  const waiting = (have: boolean): NodeState => (have ? "done" : live || p.loading ? "waiting" : "idle");
   const reactCode = s?.react?.code;
   const cb = s?.callback;
   const weightLabel = (bps?: number) => (bps === undefined ? "" : pct(p.ethIsToken0 ? bps : 10_000 - bps));
 
-  // A requested callback that has not landed while the vault is still out of band and the request timed out.
+  // A requested callback that never landed (pending past its timeout, more requests than rebalances), in or out of band.
   const overdue = !!p.recovery?.callbackOverdue;
+  const overdueOut = overdue && !!p.outOfBand;
   const undelivered = !cbTx && reactCode === 9 && (overdue || (!p.busy && !rec && !!s && !s.done && !live));
   const guestDown = p.guest && !p.guest.available;
   const canClick = p.deployed && !p.busy && p.cooldownLeft <= 0 && !guestDown;
@@ -147,6 +153,10 @@ export function Hero(p: Props) {
           <p className="text-xs text-text-2">
             Moves the kETH price 8% past its anchor with a real swap. No wallet, no signup: a throwaway relayer pays the testnet gas.
           </p>
+          <p className="text-xs text-text-2" data-testid="guest-limits">
+            Guest button limits are enforced by this site&apos;s API, not the contract: one skew per 20 s for everyone, one loop
+            at a time. The Skewer contract&apos;s own cooldown is 10 s, for any wallet.
+          </p>
           {guestDown && !p.message && (
             <p role="status" className="text-sm text-warning" data-testid="guest-status">
               {p.guest!.message}{" "}
@@ -159,7 +169,7 @@ export function Hero(p: Props) {
                   . The latest completed loop is shown below.
                 </>
               ) : (
-                <>The latest completed loop is shown below, and every recorded run is in the latency table.</>
+                <>Every recorded run, with all three hashes, is in the latency table below.</>
               )}
             </p>
           )}
@@ -192,7 +202,7 @@ export function Hero(p: Props) {
               href={reactTx ? explorer.lasnaTx(reactTx) : undefined}
               detail={
                 reactCode !== undefined
-                  ? `${DECISION_LABEL[reactCode] ?? reactCode} · ${weightLabel(s?.react?.weightBps)}`
+                  ? `${DECISION_LABEL[reactCode] ?? reactCode} · ${weightLabel(s?.react?.weightBps)}${undelivered ? " at request" : ""}`
                   : rec
                     ? rec.decision
                     : "react() reads Sync"
@@ -233,10 +243,18 @@ export function Hero(p: Props) {
           )}
           <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-1" aria-live="polite">
             <span className="num text-5xl font-medium leading-none sm:text-6xl" data-testid="full-ms">
-              {full !== undefined ? fmtMs(full) : live ? "…" : "—"}
-              <span className="ml-2 text-2xl text-text-2">ms</span>
+              {full !== undefined ? (
+                <>
+                  {fmtMs(full)}
+                  <span className="ml-2 text-2xl text-text-2">ms</span>
+                </>
+              ) : live || p.loading ? (
+                "…"
+              ) : (
+                <span className="text-3xl text-text-2 sm:text-4xl">n/a</span>
+              )}
             </span>
-            <span className="text-sm text-text-2">{fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}</span>
+            <span className="text-sm text-text-2">{p.loading ? "loading the live loop…" : fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}</span>
           </div>
           {p.message && (
             <p role="status" className="mt-3 text-sm text-warning">
@@ -254,18 +272,29 @@ export function Hero(p: Props) {
           )}
           {overdue && !p.busy && (
             <div role="status" className="mt-3 rounded-lg border border-warning p-3 text-sm" data-testid="callback-overdue">
-              <p className="m-0 font-medium text-warning">Vault out of band: the last rebalance callback was not delivered.</p>
+              <p className="m-0 font-medium text-warning">
+                {overdueOut
+                  ? "Vault out of band: the last rebalance callback was not delivered."
+                  : `The last rebalance callback${reqAt ? ` (requested ${reqAt})` : ""} was not delivered.`}
+              </p>
               <p className="mt-1 mb-0 text-text-2">
                 Kairos decided on Lasna and requested the callback, but the Reactive Network has not relayed it to Base Sepolia
-                (a testnet relay delay, not a vault revert: no debt, funds are fine). The request times out after 20 s, so
-                the next pool update asks again.
+                (a testnet relay problem, not a vault revert: no debt, funds are fine).{" "}
+                {overdueOut
+                  ? "The request times out after 20 s, so the next pool update asks again."
+                  : `The vault reads in band only because a later pool move pushed the price back, not because Kairos rebalanced${
+                      p.rebalanceCount !== undefined ? ` (rebalances still ${p.rebalanceCount})` : ""
+                    }.`}
+                {p.recovery?.relayStalled ? " Reactive has sent no callbacks to Base Sepolia for 5+ minutes, so the guest button rests until deliveries resume." : ""}
               </p>
               {p.recovery?.canRetry && p.onRetry && (
-                <button type="button" onClick={p.onRetry} className="mt-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium">
-                  Retry the callback
-                </button>
+                <>
+                  <button type="button" onClick={p.onRetry} className="mt-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium">
+                    Retry the callback
+                  </button>
+                  <span className="ml-2 text-xs text-text-2">Re-emits the pair&apos;s Sync (pair.sync(), no price move) so react() requests it again.</span>
+                </>
               )}
-              <span className="ml-2 text-xs text-text-2">Re-emits the pair&apos;s Sync (pair.sync(), no price move) so react() requests it again.</span>
             </div>
           )}
           <p className="mt-2 text-xs text-text-2">
@@ -279,4 +308,9 @@ export function Hero(p: Props) {
       </div>
     </section>
   );
+}
+
+/** Local wall-clock time of a unix timestamp, e.g. "20:26 WAT" (the viewer's own zone). */
+function clock(unix: number): string {
+  return new Date(unix * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short" });
 }
