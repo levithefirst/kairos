@@ -130,7 +130,7 @@ export function Hero(p: Props) {
   const overdueOut = overdue && !!p.outOfBand;
   const undelivered = !cbTx && reactCode === 9 && (overdue || (!p.busy && !rec && !!s && !s.done && !live));
   const guestDown = p.guest && !p.guest.available;
-  const canClick = p.deployed && !p.busy && p.cooldownLeft <= 0 && !guestDown;
+  const canClick = p.deployed && !p.loading && !p.busy && p.cooldownLeft <= 0 && !guestDown;
 
   return (
     <section aria-labelledby="loop-title" className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:pt-12">
