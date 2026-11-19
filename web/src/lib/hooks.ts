@@ -9,7 +9,8 @@ export function useAppState(intervalMs = 5000) {
     try {
       const r = await fetch("/api/state", { cache: "no-store" });
       const j = (await r.json()) as StateResponse;
-      setState(j);
+      // A transient failed poll (busy public RPC) keeps the last good state instead of blanking the page.
+      setState((prev) => (j.ok || !prev?.ok ? j : prev));
       setError(j.ok ? null : (j as any).error ?? null);
     } catch (e) {
       setError("live API unavailable");
