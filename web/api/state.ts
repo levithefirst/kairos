@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { formatEther, type Address } from "viem";
-import { getClients, getDeployments, needsSenderCheck, recoveryStatus, senderActive, send } from "./_lib.js";
+import { getClients, getDeployments, latestRequest, recoveryStatus, senderHint, send } from "./_lib.js";
 import { privateKeyToAccount } from "viem/accounts";
 
 let relayerAddr: Address | null | undefined;
@@ -13,10 +13,8 @@ function relayerAddress(): Address | null {
 }
 import { erc20Abi, pairAbi, payableServiceAbi, reactiveAbi, skewerAbi, vaultAbi } from "../shared/abi.js";
 import { CALLBACK_PROXY, SYSTEM_CONTRACT } from "../shared/chains.js";
-import { recentLoops, type LoopStatus } from "../shared/loops.js";
 import { replayBand, type RawLog } from "../shared/band.js";
 
-const loopCache = new Map<string, LoopStatus>();
 const BAND_WINDOW_BLOCKS = 1500n; // ≈ 5 minutes of Base Sepolia blocks
 
 /** GET /api/state: one aggregated read of both chains for the page. */
@@ -73,19 +71,17 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
       rDebt as bigint,
     );
 
-    const [loops, band] = await Promise.all([
-      recentLoops(c, d, 8, loopCache).catch(() => [] as LoopStatus[]),
+    const [{ loops: loopsOrNull, last }, band] = await Promise.all([
+      latestRequest(c, d, 8),
       bandSeries(block.number, bal0 as bigint, bal1 as bigint).catch(() => null),
     ]);
 
     const [r0, r1, lastSyncAt] = reserves as readonly [bigint, bigint, number];
     const vp = vPolicy as readonly [number, number, number, number, number];
     const rp = rPolicy as readonly [number, number, number, number, bigint];
-    const active = needsSenderCheck(Boolean(pending), Number(requestCount), Number(rebalanceCount))
-      ? await senderActive(c, block.number)
-      : false;
+    const loops = loopsOrNull ?? [];
     const recovery = recoveryStatus({
-      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount), senderActive: active,
+      lastRequest: last, senderActive: await senderHint(c, block.number, { lastRequest: last, pending: !!pending }),
       weightBps: Number(weightBps), targetBps: vp[0], bandBps: vp[1], paused: !!vPaused || !!rPaused,
       pending: !!pending, pendingSince: Number(pendingSince), pendingTimeoutSec: rp[3],
       lasnaNow: lasnaBlock ? Number(lasnaBlock.timestamp) : null, baseNow: Number(block.timestamp), lastSyncAt: Number(lastSyncAt),

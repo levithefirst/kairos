@@ -29,23 +29,24 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
         <Row k="Reactive debt at system" v={<Level ok={Number(r.debt) === 0}>{fmtEth(r.debt, 6)} lREACT</Level>} />
         {s.health.relayer !== null && <Row k="Guest relayer gas" v={<Level ok={Number(s.health.relayer) >= 0.002}>{fmtEth(s.health.relayer, 4)} ETH</Level>} />}
         <Row
-          k="Reactive pending flag"
+          k="Latest callback"
           v={
-            !s.reactive.pending ? (
-              "clear"
-            ) : s.recovery?.pendingExpired ? (
-              <Level ok={false}>set, timed out: callback not delivered; the next pool update re-requests</Level>
+            s.recovery?.undelivered ? (
+              <Level ok={false}>not arrived (requested {s.recovery.requestAge ?? "?"} s ago)</Level>
+            ) : s.recovery?.gate?.reason === "in-flight" ? (
+              "in flight"
             ) : (
-              "set (callback in flight)"
+              "arrived"
             )
           }
         />
+        <Row k="Reactive pending flag" v={s.reactive.pending ? "set" : "clear"} />
         <Row
-          k="Callbacks requested / delivered"
+          k="Requests / swaps"
           v={
-            <Level ok={!s.recovery?.callbackOverdue}>
+            <span title="A delivered callback that the vault skips (e.g. already in band) does not count as a swap">
               {s.reactive.requestCount} / {s.vault.rebalanceCount}
-            </Level>
+            </span>
           }
         />
         <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "—"} />

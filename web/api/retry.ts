@@ -3,7 +3,7 @@ import { createWalletClient, encodeFunctionData, http, parseEther, type Hex } fr
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "../shared/chains.js";
 import { pairAbi, reactiveAbi, vaultAbi } from "../shared/abi.js";
-import { clientIp, env, getClients, getDeployments, recoveryStatus, sameOrigin, send } from "./_lib.js";
+import { clientIp, env, getClients, getDeployments, latestRequest, recoveryStatus, sameOrigin, send } from "./_lib.js";
 
 /**
  * POST /api/retry: re-requests a rebalance whose callback never arrived. Sends pair.sync() from the guest relayer:
@@ -34,7 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const r = d.lasna.reactive;
   const account = privateKeyToAccount(pk);
   try {
-    const [reserves, weightBps, vPolicy, vPaused, pending, pendingSince, rPolicy, rPaused, block, lasnaBlock, bal, nonce, requestCount, rebalanceCount] = await Promise.all([
+    const [reserves, weightBps, vPolicy, vPaused, pending, pendingSince, rPolicy, rPaused, block, lasnaBlock, bal, nonce, { last }] = await Promise.all([
       c.base.readContract({ address: b.pair, abi: pairAbi, functionName: "getReserves" }),
       c.base.readContract({ address: b.vault, abi: vaultAbi, functionName: "currentWeightBps" }),
       c.base.readContract({ address: b.vault, abi: vaultAbi, functionName: "policy" }),
@@ -47,13 +47,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       c.lasna.getBlock(),
       c.base.getBalance({ address: account.address }),
       c.base.getTransactionCount({ address: account.address, blockTag: "pending" }),
-      c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "requestCount" }),
-      c.base.readContract({ address: b.vault, abi: vaultAbi, functionName: "rebalanceCount" }),
+      latestRequest(c, d, 1),
     ]);
     const vp = vPolicy as readonly [number, number, number, number, number];
     const rp = rPolicy as readonly [number, number, number, number, bigint];
     const rec = recoveryStatus({
-      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount), senderActive: null,
+      lastRequest: last, senderActive: null,
       weightBps: Number(weightBps), targetBps: vp[0], bandBps: vp[1], paused: !!vPaused || !!rPaused,
       pending: !!pending, pendingSince: Number(pendingSince), pendingTimeoutSec: rp[3],
       lasnaNow: Number(lasnaBlock.timestamp), baseNow: Number(block.timestamp), lastSyncAt: Number((reserves as readonly [bigint, bigint, number])[2]),
