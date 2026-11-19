@@ -140,6 +140,12 @@ export function Hero(p: Props) {
         Reactive contract on Lasna decide, then call back to the vault, which swaps on a real Uniswap V2 pair.
       </h1>
 
+      {p.recovery?.undelivered && !p.busy && (
+        <p role="status" className="mt-3 mb-0 text-sm font-medium text-warning" data-testid="status-line">
+          ▲ Last callback not delivered by Reactive ·{" "}
+          {p.outOfBand ? "vault out of band" : "vault in band via a later pool move, not a rebalance"}
+        </p>
+      )}
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-stretch">
         <div className="flex shrink-0 flex-col gap-2 lg:w-56">
           <button
@@ -148,7 +154,15 @@ export function Hero(p: Props) {
             disabled={!canClick}
             className="btn-accent h-14 rounded-lg px-6 text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {p.busy ? "Loop running…" : guestDown ? "Guest button resting" : p.cooldownLeft > 0 ? `Ready in ${p.cooldownLeft} s` : "Skew the pool"}
+            {p.loading
+              ? "Loading…"
+              : p.busy || p.guest?.reason === "in-flight"
+                ? "Loop running…"
+                : guestDown
+                  ? "Guest button resting"
+                  : p.cooldownLeft > 0
+                    ? `Ready in ${p.cooldownLeft} s`
+                    : "Skew the pool"}
           </button>
           <p className="text-xs text-text-2">
             Moves the kETH price 8% past its anchor with a real swap. No wallet, no signup: a throwaway relayer pays the testnet gas.

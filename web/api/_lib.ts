@@ -3,6 +3,7 @@ import { createPublicClient, http, type PublicClient } from "viem";
 import { baseSepolia, lasna } from "../shared/chains.js";
 import { deployments } from "../shared/deployments.gen.js";
 import type { Clients, Deployments } from "../shared/loops.js";
+import { guestGate } from "../shared/gate.js";
 
 export const env = {
   baseRpc: process.env.BASE_SEPOLIA_RPC || "https://sepolia.base.org",
@@ -62,17 +63,25 @@ export const REACTIVE_BASE_SENDER = "0xF7E866D726658F6C3F14B8EE537fe268a4D91DDb"
 /** ≈ 5 minutes of Base Sepolia blocks (200 ms each). */
 export const RELAY_IDLE_BLOCKS = 1500n;
 
-/** True when the Reactive callback sender on Base Sepolia has sent no tx in the last RELAY_IDLE_BLOCKS. */
-export async function relayIdle(c: Clients, latest: bigint): Promise<boolean | null> {
+/**
+ * Whether the Reactive callback sender on Base Sepolia sent any tx in the last RELAY_IDLE_BLOCKS: true / false,
+ * or null when the check failed (callers fail closed on null; the next poll re-checks).
+ */
+export async function senderActive(c: Clients, latest: bigint): Promise<boolean | null> {
   try {
     const [now, before] = await Promise.all([
       c.base.getTransactionCount({ address: REACTIVE_BASE_SENDER, blockNumber: latest }),
       c.base.getTransactionCount({ address: REACTIVE_BASE_SENDER, blockNumber: latest - RELAY_IDLE_BLOCKS }),
     ]);
-    return now === before;
+    return now !== before;
   } catch {
-    return null; // unknown: never block on a failed read
+    return null;
   }
+}
+
+/** Only ask the chain about the sender when our own callback could be missing (saves two RPC calls per poll). */
+export function needsSenderCheck(pending: boolean, requestCount: number, rebalanceCount: number) {
+  return pending && requestCount > rebalanceCount;
 }
 
 /**
@@ -87,20 +96,20 @@ export async function relayIdle(c: Clients, latest: bigint): Promise<boolean | n
 export function recoveryStatus(x: {
   weightBps: number; targetBps: number; bandBps: number; paused: boolean; pending: boolean; pendingSince: number;
   pendingTimeoutSec: number; lasnaNow: number | null; baseNow: number; lastSyncAt: number;
-  requestCount: number; rebalanceCount: number; relayIdle: boolean | null;
+  requestCount: number; rebalanceCount: number; senderActive: boolean | null;
 }) {
+  const gate = guestGate(x);
+  const { pendingAge, pendingExpired, undelivered } = gate;
   const outOfBand = Math.abs(x.weightBps - x.targetBps) > x.bandBps;
-  const pendingAge = x.pending && x.lasnaNow !== null ? Math.max(0, x.lasnaNow - x.pendingSince) : null;
-  const pendingExpired = x.pending && pendingAge !== null && pendingAge >= x.pendingTimeoutSec;
   const secondsSinceSync = Math.max(0, x.baseNow - x.lastSyncAt);
-  const undelivered = pendingExpired && x.requestCount > x.rebalanceCount;
   const quiet = secondsSinceSync >= RETRY_AFTER_SEC;
   const canRetry = outOfBand && !x.paused && quiet && (undelivered || !x.pending);
   const callbackOverdue = undelivered || canRetry;
-  const relayStalled = undelivered && x.relayIdle === true;
+  const relayStalled = gate.reason === "relay-stalled" || gate.reason === "relay-unknown";
   return {
     outOfBand, pendingAge, pendingExpired, secondsSinceSync, undelivered, callbackOverdue, canRetry, relayStalled,
     requestedAt: undelivered ? x.pendingSince : null,
+    gate,
   };
 }
 /** Seconds after the last pair Sync before a retry is allowed: the 20 s pending timeout plus Lasna clock slack. */

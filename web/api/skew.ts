@@ -3,7 +3,8 @@ import { createWalletClient, encodeFunctionData, http, parseEther, type Hex } fr
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia, SYSTEM_CONTRACT } from "../shared/chains.js";
 import { payableServiceAbi, reactiveAbi, skewerAbi, vaultAbi } from "../shared/abi.js";
-import { clientIp, env, getClients, getDeployments, relayIdle, sameOrigin, send } from "./_lib.js";
+import { clientIp, env, getClients, getDeployments, needsSenderCheck, sameOrigin, senderActive, send } from "./_lib.js";
+import { guestGate } from "../shared/gate.js";
 
 /**
  * POST /api/skew: guest relayer. Sends KairosSkewer.skew() from a throwaway relayer key (env
@@ -44,7 +45,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const account = privateKeyToAccount(pk);
   try {
     const r = d.lasna.reactive;
-    const [nextSkewAt, block, bal, nonce, rEth, rRes, pending, pendingSince, lasnaBlock, requestCount, rebalanceCount] = await Promise.all([
+    const [nextSkewAt, block, bal, nonce, rEth, rRes, pending, pendingSince, lasnaBlock, requestCount, rebalanceCount, rPolicy] = await Promise.all([
       c.base.readContract({ address: d.baseSepolia.skewer, abi: skewerAbi, functionName: "nextSkewAt" }) as Promise<bigint>,
       c.base.getBlock(),
       c.base.getBalance({ address: account.address }),
@@ -56,22 +57,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       c.lasna.getBlock(),
       c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "requestCount" }) as Promise<bigint>,
       c.base.readContract({ address: d.baseSepolia.vault, abi: vaultAbi, functionName: "rebalanceCount" }) as Promise<bigint>,
+      c.lasna.readContract({ address: r, abi: reactiveAbi, functionName: "policy" }) as Promise<readonly [number, number, number, number, bigint]>,
     ]);
     // Global, chain-derived cap (holds across serverless instances and forged Origin headers): at most one guest
     // skew per GUEST_GAP_SEC, read from the skewer's own nextSkewAt (= last skew + its 10 s on-chain cooldown).
     const left = Number(nextSkewAt) + GUEST_EXTRA_SEC - Number(block.timestamp);
     if (left > 0) return send(res, 429, { ok: false, error: "the pool was just skewed", secondsLeft: left, nextSkewAt: Number(nextSkewAt) + GUEST_EXTRA_SEC });
-    // One loop at a time: while a rebalance request is in flight (and not timed out), wait for it.
-    const inFlight = pending && Number(lasnaBlock.timestamp) - Number(pendingSince) < 20;
-    if (inFlight) return send(res, 429, { ok: false, error: "a loop is still running, try again in a few seconds", secondsLeft: 5 });
-    // Relay stalled: our last callback never landed and the Reactive callback sender on Base has been idle ~5 min.
-    // Rest the guest button rather than fire into a stalled network; it re-opens by itself when deliveries resume.
-    if (pending && requestCount > rebalanceCount && (await relayIdle(c, block.number)) === true) {
-      return send(res, 503, {
-        ok: false,
-        error: "Reactive Network callbacks to Base Sepolia look stalled right now, so the guest button is resting until they resume.",
-        fallback: true,
-      });
+    // One loop at a time, and rest while our last callback is undelivered on a stalled relay: the same predicate
+    // /api/state uses for the button (shared/gate.ts).
+    const gate = guestGate({
+      pending, pendingSince: Number(pendingSince), lasnaNow: Number(lasnaBlock.timestamp), pendingTimeoutSec: rPolicy[3],
+      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount),
+      senderActive: needsSenderCheck(pending, Number(requestCount), Number(rebalanceCount)) ? await senderActive(c, block.number) : false,
+    });
+    if (!gate.open) {
+      return send(res, gate.reason === "in-flight" ? 429 : 503, { ok: false, error: gate.message, reason: gate.reason, secondsLeft: gate.reason === "in-flight" ? 5 : undefined, fallback: gate.reason !== "in-flight" });
     }
     // Budget floor: the guest path never spends the reactive contract below GUEST_LREACT_FLOOR.
     if (rEth + rRes < GUEST_LREACT_FLOOR) {

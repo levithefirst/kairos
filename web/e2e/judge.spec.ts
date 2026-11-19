@@ -70,3 +70,23 @@ test("target weight, drift band and shares are shown", async ({ page }) => {
   await expect(page.getByText("Shares outstanding (kVS)")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/Anyone can deposit and withdraw/)).toBeVisible();
 });
+
+test("top status line and guest button agree with /api/state", async ({ page, request }) => {
+  const statePromise = page.waitForResponse((r) => r.url().includes("/api/state") && r.ok(), { timeout: 15_000 });
+  await page.goto("/");
+  const s = await (await statePromise).json();
+  await expect(page.getByText("loading the live loop…")).toHaveCount(0, { timeout: 5_000 });
+  const line = page.getByTestId("status-line");
+  if (s.recovery?.undelivered) {
+    await expect(line).toBeVisible();
+    // Above the fold on a phone.
+    const box = await line.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    await expect(line).toContainText(s.recovery.outOfBand ? "vault out of band" : "vault in band via a later pool move");
+  } else {
+    await expect(line).toHaveCount(0);
+  }
+  if (s.guest && !s.guest.available) {
+    await expect(page.getByRole("button", { name: /Guest button resting|Loop running/ })).toBeDisabled();
+  }
+});

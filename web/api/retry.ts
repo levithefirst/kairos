@@ -53,7 +53,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const vp = vPolicy as readonly [number, number, number, number, number];
     const rp = rPolicy as readonly [number, number, number, number, bigint];
     const rec = recoveryStatus({
-      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount), relayIdle: null,
+      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount), senderActive: null,
       weightBps: Number(weightBps), targetBps: vp[0], bandBps: vp[1], paused: !!vPaused || !!rPaused,
       pending: !!pending, pendingSince: Number(pendingSince), pendingTimeoutSec: rp[3],
       lasnaNow: Number(lasnaBlock.timestamp), baseNow: Number(block.timestamp), lastSyncAt: Number((reserves as readonly [bigint, bigint, number])[2]),

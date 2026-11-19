@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { formatEther, type Address } from "viem";
-import { getClients, getDeployments, recoveryStatus, relayIdle, send } from "./_lib.js";
+import { getClients, getDeployments, needsSenderCheck, recoveryStatus, senderActive, send } from "./_lib.js";
 import { privateKeyToAccount } from "viem/accounts";
 
 let relayerAddr: Address | null | undefined;
@@ -81,21 +81,17 @@ export default async function handler(_req: VercelRequest, res: VercelResponse) 
     const [r0, r1, lastSyncAt] = reserves as readonly [bigint, bigint, number];
     const vp = vPolicy as readonly [number, number, number, number, number];
     const rp = rPolicy as readonly [number, number, number, number, bigint];
-    const idle = Boolean(pending) && Number(requestCount) > Number(rebalanceCount) ? await relayIdle(c, block.number) : false;
+    const active = needsSenderCheck(Boolean(pending), Number(requestCount), Number(rebalanceCount))
+      ? await senderActive(c, block.number)
+      : false;
     const recovery = recoveryStatus({
-      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount), relayIdle: idle,
+      requestCount: Number(requestCount), rebalanceCount: Number(rebalanceCount), senderActive: active,
       weightBps: Number(weightBps), targetBps: vp[0], bandBps: vp[1], paused: !!vPaused || !!rPaused,
       pending: !!pending, pendingSince: Number(pendingSince), pendingTimeoutSec: rp[3],
       lasnaNow: lasnaBlock ? Number(lasnaBlock.timestamp) : null, baseNow: Number(block.timestamp), lastSyncAt: Number(lastSyncAt),
     });
-    if (guest.available && recovery.relayStalled) {
-      guest = {
-        available: false,
-        reason: "relay-stalled",
-        message:
-          "The guest button is resting: Kairos's last callback was never delivered and the Reactive Network has sent no callbacks to Base Sepolia for 5+ minutes. It re-opens by itself when deliveries resume.",
-      };
-    }
+    // Same predicate as POST /api/skew (shared/gate.ts), so the button always matches what the endpoint does.
+    if (guest.available && !recovery.gate.open) guest = { available: false, reason: recovery.gate.reason, message: recovery.gate.message };
     send(
       res,
       200,
