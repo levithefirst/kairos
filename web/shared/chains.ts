@@ -1,4 +1,4 @@
-import { defineChain } from "viem";
+import { defineChain, getAddress } from "viem";
 import { baseSepolia } from "viem/chains";
 
 export const BASE_SEPOLIA_ID = 84532;
@@ -22,7 +22,8 @@ export const explorer = {
   baseWrite: (a: string) => `https://sepolia.basescan.org/address/${a}#writeContract`,
   lasnaTx: (h: string) => `https://lasna.reactscan.net/tx/${h}`,
   lasnaAddr: (a: string) => `https://lasna.reactscan.net/address/${a}`,
-  sourcify: (chainId: number, a: string) => `https://repo.sourcify.dev/${chainId}/${a}`,
+  // repo.sourcify.dev only resolves EIP-55 checksummed addresses; a lowercase one shows "not found".
+  sourcify: (chainId: number, a: string) => `https://repo.sourcify.dev/${chainId}/${getAddress(a)}`,
 };
 
 /** Base Sepolia produces a block roughly every 200 ms. */
