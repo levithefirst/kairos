@@ -23,13 +23,13 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
   const rTotal = Number(r.balance) + Number(r.reserves);
   const lastLoop = s.loops.find((l) => l.origin);
   return (
-    <Card title="Reserve health" id="health" level={3}>
+    <Card title="Reserve health" id="health" level={3} collapsible>
       <dl className="m-0">
         <Row k="Vault callback funds (Base)" v={<Level ok={vTotal >= 0.003}>{fmtEth(String(vTotal), 5)} ETH</Level>} />
-        <Row k="Vault debt at proxy" v={<Level ok={Number(v.debt) === 0}>{fmtEth(v.debt, 6)} ETH</Level>} />
+        <Row extra={Number(v.debt) === 0} k="Vault debt at proxy" v={<Level ok={Number(v.debt) === 0}>{fmtEth(v.debt, 6)} ETH</Level>} />
         <Row k="Reactive funds (Lasna)" v={<Level ok={rTotal >= 1}>{fmtEth(String(rTotal), 3)} lREACT</Level>} />
-        <Row k="Reactive debt at system" v={<Level ok={Number(r.debt) === 0}>{fmtEth(r.debt, 6)} lREACT</Level>} />
-        {s.health.relayer !== null && <Row k="Guest relayer gas" v={<Level ok={Number(s.health.relayer) >= 0.002}>{fmtEth(s.health.relayer, 4)} ETH</Level>} />}
+        <Row extra={Number(r.debt) === 0} k="Reactive debt at system" v={<Level ok={Number(r.debt) === 0}>{fmtEth(r.debt, 6)} lREACT</Level>} />
+        {s.health.relayer !== null && <Row extra={Number(s.health.relayer) >= 0.002} k="Guest relayer gas" v={<Level ok={Number(s.health.relayer) >= 0.002}>{fmtEth(s.health.relayer, 4)} ETH</Level>} />}
         <Row
           k="Latest callback"
           v={
@@ -42,8 +42,9 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
             )
           }
         />
-        <Row k="Reactive pending flag" v={s.reactive.pending ? "set" : "clear"} />
+        <Row extra k="Reactive pending flag" v={s.reactive.pending ? "set" : "clear"} />
         <Row
+          extra
           k="Requests / swaps"
           v={
             <span title="A delivered callback that the vault skips (e.g. already in band) does not count as a swap">
@@ -51,9 +52,9 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
             </span>
           }
         />
-        <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "–"} />
+        <Row extra k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "–"} />
       </dl>
-      <p className="mt-4 mb-0 text-sm text-text-muted">
+      <p className="row-extra mt-4 mb-0 text-sm text-text-muted">
         Any debt blocks execution on Reactive. Both contracts expose a public{" "}
         <TextLink href={code("vaultCoverDebt")} target="_blank" rel="noreferrer">coverDebt()</TextLink> (
         <TextLink href={code("reactiveCoverDebt")} target="_blank" rel="noreferrer">reactive</TextLink>), and{" "}

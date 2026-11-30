@@ -281,3 +281,8 @@ html { scroll-padding-top: calc(var(--header-h, 64px) + 16px); }
   .site-header { transition: opacity 150ms linear, background-color 150ms linear, border-color 150ms linear; }
   .site-header[data-hidden="true"] { transform: none; opacity: 0; pointer-events: none; }
 }
+
+/* Collapsible cards on phones: extra rows hidden until "Show all" */
+@media (max-width: 767px) {
+  [data-expanded="false"] .row-extra { display: none; }
+}

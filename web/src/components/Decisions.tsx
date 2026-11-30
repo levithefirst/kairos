@@ -19,7 +19,7 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
   return (
     <section id="decisions" aria-labelledby="decisions-h" className="pt-section-sm md:pt-section-md lg:pt-section-lg">
       <Container>
-        <Grid className="gap-y-8">
+        <Grid className="gap-y-6 md:gap-y-8">
           <div className="col-span-12 lg:col-span-4">
             <Label>PolicyDecision codes · Lasna</Label>
             <h2 id="decisions-h" className="mt-4 mb-0 font-display text-h2">
@@ -43,13 +43,12 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
           </div>
           <dl className="col-span-12 m-0 border-t border-line lg:col-span-8">
             {CODES.map((x) => (
-              <div key={x.c} className="grid grid-cols-12 gap-x-gutter gap-y-2 border-b border-line py-5">
-                <dt className="col-span-12 flex items-baseline gap-3 md:col-span-4">
+              <div key={x.c} className="grid grid-cols-12 gap-x-gutter gap-y-1 border-b border-line py-3.5 md:gap-y-2 md:py-5">
+                <dt className="col-span-8 flex items-baseline gap-3 md:col-span-4">
                   <span className={`num text-lg ${x.c === 9 ? "text-accent" : "text-text"}`}>{x.c}</span>
                   <span className="label text-text-muted">{x.label}</span>
                 </dt>
-                <dd className="col-span-12 m-0 text-text-muted md:col-span-6">{x.why}</dd>
-                <dd className="col-span-12 m-0 flex gap-4 text-sm md:col-span-2 md:flex-col md:items-end md:gap-1">
+                <dd className="col-span-4 m-0 flex items-baseline justify-end gap-4 text-sm md:order-last md:col-span-2 md:flex-col md:items-end md:gap-1">
                   {seen.get(x.c) && (
                     <TextLink href={explorer.lasnaTx(seen.get(x.c)!)} target="_blank" rel="noreferrer">
                       example tx
@@ -59,6 +58,7 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
                     code
                   </TextLink>
                 </dd>
+                <dd className="col-span-12 m-0 text-[15px] text-text-muted md:col-span-6 md:text-body">{x.why}</dd>
               </div>
             ))}
           </dl>
