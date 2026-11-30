@@ -60,7 +60,7 @@ function MoneyDiagram() {
   );
   return (
     <svg
-      viewBox="0 0 340 452"
+      viewBox="0 0 340 366"
       className="mx-auto block h-auto w-full max-w-[360px]"
       role="img"
       aria-label="Your wallet deposits kETH and kUSD into KairosVault on Base Sepolia and gets kVS shares; withdrawals return tokens. The vault swaps on the Uniswap V2 pair. The pair's Sync events are read by KairosReactive on Lasna, which sends a callback to the vault."
@@ -71,24 +71,24 @@ function MoneyDiagram() {
         </marker>
       </defs>
       <Box x={0} y={0} w={230} t="Your wallet" sub="ANY ADDRESS" />
-      <Box x={0} y={130} w={230} t="KairosVault" sub="BASE · HOLDS TOKENS" />
-      <Box x={0} y={262} w={230} t="Uniswap V2 pair" sub="BASE · 0.3% FEE" />
-      <Box x={110} y={396} w={230} t="KairosReactive" sub="LASNA · HOLDS lREACT" />
+      <Box x={0} y={104} w={230} t="KairosVault" sub="BASE · HOLDS TOKENS" />
+      <Box x={0} y={208} w={230} t="Uniswap V2 pair" sub="BASE · 0.3% FEE" />
+      <Box x={110} y={312} w={230} t="KairosReactive" sub="LASNA · HOLDS lREACT" />
 
       {/* wallet <-> vault */}
-      <path d="M40 54 V130" stroke="var(--text-muted)" markerEnd={`url(#${a})`} />
-      <text x="48" y="96" {...mono}>deposit</text>
-      <path d="M150 130 V54" stroke="var(--text-muted)" markerEnd={`url(#${a})`} />
-      <text x="158" y="96" {...mono}>withdraw</text>
+      <path d="M40 54 V104" stroke="var(--text-muted)" markerEnd={`url(#${a})`} />
+      <text x="48" y="84" {...mono}>deposit</text>
+      <path d="M150 104 V54" stroke="var(--text-muted)" markerEnd={`url(#${a})`} />
+      <text x="158" y="84" {...mono}>withdraw</text>
       {/* vault <-> pair */}
-      <path d="M40 184 V262" stroke="var(--text-muted)" markerStart={`url(#${a})`} markerEnd={`url(#${a})`} />
-      <text x="48" y="228" {...mono}>rebalance swap</text>
+      <path d="M40 158 V208" stroke="var(--text-muted)" markerStart={`url(#${a})`} markerEnd={`url(#${a})`} />
+      <text x="48" y="188" {...mono}>rebalance swap</text>
       {/* pair -> reactive (read only) */}
-      <path d="M180 316 V396" stroke="var(--text-faint)" strokeDasharray="3 3" markerEnd={`url(#${a})`} />
-      <text x="172" y="360" textAnchor="end" {...mono}>Sync, read only</text>
+      <path d="M180 262 V312" stroke="var(--text-faint)" strokeDasharray="3 3" markerEnd={`url(#${a})`} />
+      <text x="172" y="292" textAnchor="end" {...mono}>Sync, read only</text>
       {/* reactive -> vault: callback */}
-      <path d="M320 396 V157 H230" fill="none" stroke="var(--accent)" markerEnd={`url(#${a})`} />
-      <text x="312" y="250" textAnchor="end" {...mono} fill="var(--accent)">callback</text>
+      <path d="M320 312 V131 H230" fill="none" stroke="var(--accent)" markerEnd={`url(#${a})`} />
+      <text x="312" y="196" textAnchor="end" {...mono} fill="var(--accent)">callback</text>
     </svg>
   );
 }

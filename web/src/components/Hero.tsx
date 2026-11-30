@@ -202,7 +202,7 @@ export function Hero(p: Props) {
 
           {/* 2. The dial: columns 8 to 12. On phones it sits right under the intro so the figure is above the fold. */}
           <div className="col-span-12 md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:self-center" aria-live="polite">
-            <Dial value={(full ?? 0) / DIAL_MS} size="min(100%, 380px)" className="max-md:w-[min(72vw,260px)]!">
+            <Dial value={(full ?? 0) / DIAL_MS} size="min(100%, 380px)" className="max-md:w-[min(58vw,210px)]!">
               {p.loading ? (
                 <>
                   <DialMark spinning label="Loading" />
