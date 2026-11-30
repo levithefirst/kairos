@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header, Footer } from "./components/Chrome";
 import { Hero } from "./components/Hero";
 import { ProofStrip } from "./components/ProofStrip";
+import { Honesty } from "./components/Honesty";
+import { Faq } from "./components/Faq";
+import { Closing } from "./components/Closing";
 import { Container, Grid } from "./ui/layout";
 import { Label } from "./ui/Label";
 import { DialMark } from "./ui/Dial";
@@ -187,6 +190,9 @@ export default function App() {
 
         <HowItWorks />
         <Decisions reactive={d?.lasna.reactive} loops={s?.loops ?? []} />
+        <Honesty />
+        <Faq />
+        <Closing />
       </main>
       <Footer d={d} baseBlock={s?.baseBlock} />
       <JudgeDrawer open={judge} onClose={closeJudge} d={d} loop={s?.loops.find((l) => l.callback)} recorded={runsFile?.runs.find((r) => r.run === 7)} />

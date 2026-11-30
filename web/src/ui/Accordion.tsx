@@ -1,14 +1,14 @@
 import { useId, useState, type ReactNode } from "react";
 
-export type AccordionItem = { q: string; a: ReactNode };
+export type AccordionItem = { q: ReactNode; a: ReactNode };
 
 /**
  * Plain accordion: native buttons (keyboard works), aria-expanded / aria-controls, hairline rows.
  * The thin plus turns into a minus by rotating its vertical bar. Several rows can be open at once.
  */
-export function Accordion({ items, headingLevel = 3 }: { items: AccordionItem[]; headingLevel?: 2 | 3 | 4 }) {
+export function Accordion({ items, headingLevel = 3, defaultOpen = [] }: { items: AccordionItem[]; headingLevel?: 2 | 3 | 4; defaultOpen?: number[] }) {
   const base = useId();
-  const [open, setOpen] = useState<Set<number>>(new Set());
+  const [open, setOpen] = useState<Set<number>>(() => new Set(defaultOpen));
   const H = `h${headingLevel}` as "h2" | "h3" | "h4";
   const toggle = (i: number) =>
     setOpen((s) => {

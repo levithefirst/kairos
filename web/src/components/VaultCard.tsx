@@ -17,13 +17,14 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
   const sold = lc ? (lc.sold0 === ethIsToken0 ? "kETH" : "kUSD") : "";
   const got = lc ? (sold === "kETH" ? "kUSD" : "kETH") : "";
   return (
-    <Card title="Vault" id="vault" level={3}>
+    <Card title="Vault" id="vault" level={3} collapsible>
       <dl className="m-0">
         <Row k="Holdings" v={`${fmtToken(ethBal, 4)} kETH · ${fmtToken(usdBal, 0)} kUSD`} />
-        <Row k="Pool price" v={`${price.toLocaleString("en-US", { maximumFractionDigits: 2 })} kUSD/kETH`} />
+        <Row extra k="Pool price" v={`${price.toLocaleString("en-US", { maximumFractionDigits: 2 })} kUSD/kETH`} />
         <Row k="kETH weight now" v={pct(toEth(s.vault.weightBps))} />
-        <Row k="Target ± band" v={`${pct(toEth(s.vault.policy.targetWeightBps))} ± ${pct(s.vault.policy.bandBps)}`} />
+        <Row extra k="Target ± band" v={`${pct(toEth(s.vault.policy.targetWeightBps))} ± ${pct(s.vault.policy.bandBps)}`} />
         <Row
+          extra
           k="Last rebalance"
           v={
             lc ? (
@@ -41,9 +42,10 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
         />
         <Row k="Rebalances executed" v={s.vault.rebalanceCount.toLocaleString("en-US")} />
         {s.shares && <Row k="Shares outstanding (kVS)" v={fmtToken(s.shares.totalSupply, 2)} />}
-        <Row k="Last swap" v={s.vault.lastRebalanceAt ? ago(now - s.vault.lastRebalanceAt) : "never"} />
+        <Row extra k="Last swap" v={s.vault.lastRebalanceAt ? ago(now - s.vault.lastRebalanceAt) : "never"} />
         <Row
           k="Policy (vault side)"
+          extra
           stack
           v={
             <>

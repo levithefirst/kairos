@@ -123,6 +123,7 @@ export function Header({ onJudge, judgeOpen }: { onJudge: () => void; judgeOpen:
 
 export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: number }) {
   const b = d?.baseSepolia;
+  const [contractsOpen, setContractsOpen] = useState(false);
   const rows: [string, string | undefined, "base" | "lasna"][] = [
     ["KairosVault", b?.vault, "base"],
     ["KairosReactive", d?.lasna.reactive, "lasna"],
@@ -156,7 +157,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
   ];
 
   return (
-    <footer className="mt-section-md overflow-hidden border-t border-line lg:mt-section-lg">
+    <footer className="overflow-hidden">
       <h2 className="sr-only">Kairos Vault</h2>
       <Container className="pt-section-sm md:pt-section-md">
         <div className="grid grid-cols-12 gap-x-gutter gap-y-12">
@@ -171,7 +172,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
           </div>
 
           {cols.map((c) => (
-            <nav key={c.h} aria-label={c.h} className="col-span-6 lg:col-span-2">
+            <nav key={c.h} aria-label={c.h} className={`col-span-6 lg:col-span-2 ${c.h === "This page" ? "max-md:hidden" : "max-md:col-span-12"}`}>
               <h3 className="label m-0 font-normal text-text-faint">{c.h}</h3>
               <ul className="m-0 mt-4 list-none p-0">
                 {c.links.map((l) => (
@@ -187,7 +188,21 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
 
           {b && (
             <div className="col-span-12 lg:col-span-4" id="contracts">
-              <h3 className="label m-0 font-normal text-text-faint">Contracts · verified on Sourcify</h3>
+              <h3 className="label m-0 hidden font-normal text-text-faint md:block">Contracts · verified on Sourcify</h3>
+              <button
+                type="button"
+                aria-expanded={contractsOpen}
+                aria-controls="footer-contracts"
+                onClick={() => setContractsOpen((o) => !o)}
+                className="acc-trigger inline-flex min-h-11 items-center gap-2 text-text md:hidden"
+              >
+                <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square">
+                  <path d="M3.75 11.25H18.75" />
+                  <path className="acc-bar" d="M11.25 3.75V18.75" />
+                </svg>
+                Contracts ({rows.filter((r) => r[1]).length})
+              </button>
+              <div id="footer-contracts" className={contractsOpen ? "" : "max-md:hidden"}>
               <dl className="m-0 mt-4 border-t border-line">
                 {rows.map(([name, addr, chain]) =>
                   addr ? (
@@ -224,6 +239,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
                 KairosReactive and the Uniswap V2 factory share an address because the same account deployed both at the same
                 nonce on two chains.
               </p>
+              </div>
             </div>
           )}
         </div>
