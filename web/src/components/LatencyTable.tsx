@@ -40,7 +40,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
   const p95 = sum?.full?.p95 ?? percentile(fulls, 95);
   const hash = (h: string | null, href: (x: string) => string) =>
     h ? (
-      <a className="underline decoration-border underline-offset-2" href={href(h)} target="_blank" rel="noreferrer">
+      <a className="underline decoration-line underline-offset-2" href={href(h)} target="_blank" rel="noreferrer">
         {short(h, 6, 4)}
       </a>
     ) : (
@@ -52,17 +52,17 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
       id="latency"
       right={
         <span className="num text-sm">
-          p50 <strong>{fmtMs(p50)}</strong> · p95 <strong>{fmtMs(p95)}</strong> ms <span className="text-text-2">({sum?.total ?? fulls.length} live runs)</span>
+          p50 <strong>{fmtMs(p50)}</strong> · p95 <strong>{fmtMs(p95)}</strong> ms <span className="text-text-muted">({sum?.total ?? fulls.length} live runs)</span>
         </span>
       }
     >
       {rows.length === 0 ? (
-        <p className="text-sm text-text-2">No recorded runs yet. They appear here after the first measured batch.</p>
+        <p className="text-sm text-text-muted">No recorded runs yet. They appear here after the first measured batch.</p>
       ) : (
         <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
-              <tr className="text-left text-xs text-text-2">
+              <tr className="text-left text-xs text-text-muted">
                 <th className="py-1.5 pr-2 font-medium">Run</th>
                 <th className="py-1.5 pr-2 font-medium">① Origin</th>
                 <th className="py-1.5 pr-2 font-medium">② React</th>
@@ -76,9 +76,9 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
             </thead>
             <tbody className="num">
               {rows.map((r) => (
-                <tr key={r.key} className="border-t border-border-subtle">
+                <tr key={r.key} className="border-t border-line">
                   <td className="py-1.5 pr-2 font-sans">
-                    {r.ok ? "" : <span className="text-warning" aria-label="not a completed rebalance">▲ </span>}
+                    {r.ok ? "" : <span className="text-negative" aria-label="not a completed rebalance">▲ </span>}
                     {r.label}
                   </td>
                   <td className="py-1.5 pr-2">{hash(r.origin, explorer.baseTx)}</td>
@@ -87,8 +87,8 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
                   <td className="py-1.5 pr-2 text-right">{fmtMs(r.a)}</td>
                   <td className="py-1.5 pr-2 text-right">{fmtMs(r.b)}</td>
                   <td className="py-1.5 pr-2 text-right font-medium">{fmtMs(r.full)}</td>
-                  <td className="py-1.5 pr-2 text-right text-text-2">{fmtMs(r.chainMs)}</td>
-                  <td className="py-1.5 text-right text-text-2">{fmtMs(r.keeperMs)}</td>
+                  <td className="py-1.5 pr-2 text-right text-text-muted">{fmtMs(r.chainMs)}</td>
+                  <td className="py-1.5 text-right text-text-muted">{fmtMs(r.keeperMs)}</td>
                 </tr>
               ))}
             </tbody>
@@ -102,7 +102,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
           Kairos trades that second for no server, no hot key, and a policy that runs on-chain where anyone can audit it.
         </p>
       )}
-      <p className="mt-3 text-xs text-text-2">
+      <p className="mt-3 text-xs text-text-muted">
         Full = skew sent → vault swap log seen (client-observed: ±50 ms in recorded runs, ±150 ms in your browser, plus public-RPC lag).
         On-chain = Base blocks from the market move to the swap × 200 ms (exact). Keeper = a polling keeper bot on an identical vault, same market move.
         Method and the keeper comparison:{" "}

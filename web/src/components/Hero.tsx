@@ -42,31 +42,31 @@ function Node(p: {
 }) {
   const ring =
     p.state === "done"
-      ? "border-accent-text"
+      ? "border-accent"
       : p.state === "skipped"
-        ? "border-warning"
+        ? "border-negative"
         : p.state === "waiting"
-          ? "border-border waiting"
-          : "border-border-subtle";
+          ? "border-line waiting"
+          : "border-line";
   return (
     <li className={`relative flex-1 min-w-0 rounded-lg border bg-surface p-3 ${ring}`} aria-busy={p.state === "waiting"}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs text-text-2">
-          <span className="num mr-1 text-accent-text">{p.n}</span>
+        <span className="text-xs text-text-muted">
+          <span className="num mr-1 text-accent">{p.n}</span>
           {p.title}
         </span>
-        <span className="text-[11px] text-text-2 truncate">{p.chain}</span>
+        <span className="text-[11px] text-text-muted truncate">{p.chain}</span>
       </div>
       <div className="mt-2 min-h-[1.25rem] num text-sm">
         {p.tx ? (
-          <a className="underline decoration-border underline-offset-2 hover:decoration-text" href={p.href} target="_blank" rel="noreferrer">
+          <a className="underline decoration-line underline-offset-2 hover:decoration-text" href={p.href} target="_blank" rel="noreferrer">
             {short(p.tx, 8, 6)}
           </a>
         ) : (
-          <span className="text-text-2">{p.state === "waiting" ? "waiting…" : "—"}</span>
+          <span className="text-text-muted">{p.state === "waiting" ? "waiting…" : "—"}</span>
         )}
       </div>
-      <div className="mt-1 flex items-baseline justify-between gap-2 text-xs text-text-2">
+      <div className="mt-1 flex items-baseline justify-between gap-2 text-xs text-text-muted">
         <span className="truncate">{p.detail ?? " "}</span>
         {p.ms !== undefined && (
           <span className="num shrink-0 text-text">
@@ -143,14 +143,14 @@ export function Hero(p: Props) {
 
   return (
     <section aria-labelledby="loop-title" className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:pt-12">
-      <p className="font-serif text-3xl leading-tight sm:text-5xl">The right second, every time.</p>
-      <h1 id="loop-title" className="mt-3 max-w-2xl text-base text-text-2 sm:text-lg">
+      <p className="font-display text-3xl leading-tight sm:text-5xl">The right second, every time.</p>
+      <h1 id="loop-title" className="mt-3 max-w-2xl text-base text-text-muted sm:text-lg">
         Kairos rebalances your vault in the second it drifts, with no keeper. Push the pool out of line and watch a
         Reactive contract on Lasna decide, then call back to the vault, which swaps on a real Uniswap V2 pair.
       </h1>
 
       {p.recovery?.undelivered && !p.busy && (
-        <p role="status" className="mt-3 mb-0 text-sm font-medium text-warning" data-testid="status-line">
+        <p role="status" className="mt-3 mb-0 text-sm font-medium text-negative" data-testid="status-line">
           ▲ Last callback not delivered by Reactive ·{" "}
           {p.outOfBand ? "vault out of band" : "vault in band via a later pool move, not a rebalance"}
         </p>
@@ -161,7 +161,7 @@ export function Hero(p: Props) {
             type="button"
             onClick={p.onSkew}
             disabled={!canClick}
-            className="btn-accent h-14 rounded-lg px-6 text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-accent h-14 rounded-lg px-6 text-lg font-medium disabled:cursor-not-allowed disabled:opacity-60"
           >
             {p.loading
               ? "Loading…"
@@ -173,15 +173,15 @@ export function Hero(p: Props) {
                     ? `Ready in ${p.cooldownLeft} s`
                     : "Skew the pool"}
           </button>
-          <p className="text-xs text-text-2">
+          <p className="text-xs text-text-muted">
             Moves the kETH price 8% past its anchor with a real swap. No wallet, no signup: a throwaway relayer pays the testnet gas.
           </p>
-          <p className="text-xs text-text-2" data-testid="guest-limits">
+          <p className="text-xs text-text-muted" data-testid="guest-limits">
             Guest button limits are enforced by this site&apos;s API, not the contract: one skew per 20 s for everyone, one loop
             at a time. The Skewer contract&apos;s own cooldown is 10 s, for any wallet.
           </p>
           {guestDown && !p.message && (
-            <p role="status" className="text-sm text-warning" data-testid="guest-status">
+            <p role="status" className="text-sm text-negative" data-testid="guest-status">
               {p.guest!.message}{" "}
               {p.guest!.reason.startsWith("relayer") && p.skewerAddr ? (
                 <>
@@ -197,7 +197,7 @@ export function Hero(p: Props) {
             </p>
           )}
           {p.skewerAddr && (
-            <a className="text-xs underline underline-offset-2 text-text-2 hover:text-text" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
+            <a className="text-xs underline underline-offset-2 text-text-muted hover:text-text" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
               Or trigger it yourself on Basescan → skew()
             </a>
           )}
@@ -260,7 +260,7 @@ export function Hero(p: Props) {
           </ol>
 
           {rec && !live && (
-            <p className="mt-3 mb-0 text-xs font-medium uppercase tracking-wide text-text-2" data-testid="recorded-badge">
+            <p className="mt-3 mb-0 text-xs font-medium uppercase tracking-wide text-text-muted" data-testid="recorded-badge">
               Last recorded run · press “Skew the pool” for a live one
             </p>
           )}
@@ -269,18 +269,18 @@ export function Hero(p: Props) {
               {full !== undefined ? (
                 <>
                   {fmtMs(full)}
-                  <span className="ml-2 text-2xl text-text-2">ms</span>
+                  <span className="ml-2 text-2xl text-text-muted">ms</span>
                 </>
               ) : live || p.loading ? (
                 "…"
               ) : (
-                <span className="text-3xl text-text-2 sm:text-4xl">n/a</span>
+                <span className="text-3xl text-text-muted sm:text-4xl">n/a</span>
               )}
             </span>
-            <span className="text-sm text-text-2">{p.loading ? "loading the live loop…" : fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}</span>
+            <span className="text-sm text-text-muted">{p.loading ? "loading the live loop…" : fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}</span>
           </div>
           {p.message && (
-            <p role="status" className="mt-3 text-sm text-warning">
+            <p role="status" className="mt-3 text-sm text-negative">
               {p.message.text}
               {p.message.secondsLeft ? ` (${p.message.secondsLeft} s)` : ""}
               {p.message.fallback && p.skewerAddr && (
@@ -294,13 +294,13 @@ export function Hero(p: Props) {
             </p>
           )}
           {overdue && !p.busy && (
-            <div role="status" className="mt-3 rounded-lg border border-warning p-3 text-sm" data-testid="callback-overdue">
-              <p className="m-0 font-medium text-warning">
+            <div role="status" className="mt-3 rounded-lg border border-negative p-3 text-sm" data-testid="callback-overdue">
+              <p className="m-0 font-medium text-negative">
                 {overdueOut
                   ? "Vault out of band: the last rebalance callback was not delivered."
                   : `The last rebalance callback${reqAt ? ` (requested ${reqAt})` : ""} was not delivered.`}
               </p>
-              <p className="mt-1 mb-0 text-text-2">
+              <p className="mt-1 mb-0 text-text-muted">
                 Kairos decided on Lasna and requested the callback, but the Reactive Network has not relayed it to Base Sepolia
                 (a testnet relay problem, not a vault revert: no debt, funds are fine).{" "}
                 {overdueOut
@@ -312,15 +312,15 @@ export function Hero(p: Props) {
               </p>
               {p.recovery?.canRetry && p.onRetry && (
                 <>
-                  <button type="button" onClick={p.onRetry} className="mt-2 rounded-md border border-border px-3 py-1.5 text-sm font-medium">
+                  <button type="button" onClick={p.onRetry} className="mt-2 rounded-md border border-line px-3 py-1.5 text-sm font-medium">
                     Retry the callback
                   </button>
-                  <span className="ml-2 text-xs text-text-2">Re-emits the pair&apos;s Sync (pair.sync(), no price move) so react() requests it again.</span>
+                  <span className="ml-2 text-xs text-text-muted">Re-emits the pair&apos;s Sync (pair.sync(), no price move) so react() requests it again.</span>
                 </>
               )}
             </div>
           )}
-          <p className="mt-2 text-xs text-text-2">
+          <p className="mt-2 text-xs text-text-muted">
             The three legs are linked on-chain by the skew tx hash: react() reads it from the log and passes it in the{" "}
             <a className="underline underline-offset-2" href={code("payloadAddress0")} target="_blank" rel="noreferrer">
               callback payload

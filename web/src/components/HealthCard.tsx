@@ -7,7 +7,7 @@ type S = Extract<StateResponse, { ok: true }>;
 
 function Level({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
-    <span className={ok ? "" : "text-warning"}>
+    <span className={ok ? "" : "text-negative"}>
       {!ok && <span aria-label="low">▲ </span>}
       {children}
     </span>
@@ -51,7 +51,7 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
         />
         <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "—"} />
       </dl>
-      <p className="mt-3 text-xs text-text-2">
+      <p className="mt-3 text-xs text-text-muted">
         Any debt blocks execution on Reactive. Both contracts expose a public{" "}
         <a className="underline" href={code("vaultCoverDebt")} target="_blank" rel="noreferrer">coverDebt()</a> (
         <a className="underline" href={code("reactiveCoverDebt")} target="_blank" rel="noreferrer">reactive</a>), and{" "}

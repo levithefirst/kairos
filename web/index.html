@@ -1,21 +1,17 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
     <title>Kairos · a vault that rebalances itself in the second it drifts</title>
     <meta name="description" content="Kairos is a two-token vault on Base Sepolia that snaps back to its target weight the second the market pushes it out of band. A Reactive contract on Lasna holds the policy and calls back. No keeper." />
     <meta property="og:title" content="Kairos · the right second, every time" />
     <meta property="og:description" content="A vault that rebalances itself in the second it drifts, with no keeper. Reactive Network on Base Sepolia." />
     <meta property="og:image" content="https://kairosvault.vercel.app/brand/kairos-og.jpg" />
+    <link rel="preload" href="/fonts/gambarino-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/jpeg" href="/brand/kairos-logo-small.jpg" />
-    <script>
-      try {
-        var t = localStorage.getItem("kairos-theme");
-        if (t === "light") document.documentElement.classList.remove("dark");
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -16,7 +16,7 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
   for (const l of loops) if (l.react && !seen.has(l.react.code)) seen.set(l.react.code, l.react.tx);
   return (
     <Card title="What the reactive contract decides" id="decisions">
-      <p className="mb-3 text-sm text-text-2">
+      <p className="mb-3 text-sm text-text-muted">
         Every Sync from the pair produces exactly one <code className="num">PolicyDecision(originTx, code, weightBps)</code> event on Lasna, so the policy is auditable
         on Reactscan{reactive && (
           <>
@@ -28,7 +28,7 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
       </p>
       <dl className="m-0 grid gap-2 sm:grid-cols-2">
         {CODES.map((x) => (
-          <div key={x.c} className="rounded-lg border border-border-subtle p-3">
+          <div key={x.c} className="rounded-lg border border-line p-3">
             <dt className="flex items-baseline justify-between gap-2">
               <span>
                 <span className="num mr-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs">{x.c}</span>
@@ -40,12 +40,12 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
                     example tx
                   </a>
                 )}
-                <a className="underline text-text-2" href={code(x.k)} target="_blank" rel="noreferrer">
+                <a className="underline text-text-muted" href={code(x.k)} target="_blank" rel="noreferrer">
                   code
                 </a>
               </span>
             </dt>
-            <dd className="m-0 mt-1 text-sm text-text-2">{x.why}</dd>
+            <dd className="m-0 mt-1 text-sm text-text-muted">{x.why}</dd>
           </div>
         ))}
       </dl>

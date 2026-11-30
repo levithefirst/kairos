@@ -9,13 +9,12 @@ import { LatencyTable } from "./components/LatencyTable";
 import { HowItWorks } from "./components/HowItWorks";
 import { Decisions } from "./components/Decisions";
 import { JudgeDrawer } from "./components/JudgeDrawer";
-import { useAppState, useLiveLoop, useNow, useRunsFile, useTheme } from "./lib/hooks";
+import { useAppState, useLiveLoop, useNow, useRunsFile } from "./lib/hooks";
 import type { LiveRun } from "./lib/types";
 import { deployments } from "../shared/deployments.gen";
 import { pct } from "./lib/format";
 
 export default function App() {
-  const { dark, toggle } = useTheme();
   const { state, error, reload } = useAppState(5000);
   // Until /api/state answers (or fails), the hero shows a neutral skeleton instead of a recorded run.
   const loading = !state && !error;
@@ -74,7 +73,7 @@ export default function App() {
       <a href="#loop-title" className="sr-only focus:not-sr-only">
         Skip to the loop
       </a>
-      <Header dark={dark} onTheme={toggle} onJudge={() => setJudge((j) => !j)} />
+      <Header onJudge={() => setJudge((j) => !j)} />
       <main>
         <Hero
           run={heroRun}
@@ -96,7 +95,7 @@ export default function App() {
         <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
           {!d && (
             <Card title="Status">
-              <p className="text-sm text-text-2">
+              <p className="text-sm text-text-muted">
                 Contracts are built and tested; the testnet deployment is waiting for faucet funds. This page fills in automatically once they are live.
               </p>
             </Card>
@@ -105,11 +104,11 @@ export default function App() {
             <Card title="Band · kETH weight, last 5 min" id="band" right={<StateChip state={chip} />}>
               <p className="mb-2 text-sm">
                 <span className="num text-2xl font-medium">{pct(toEth(wNow))}</span>
-                <span className="ml-2 text-text-2">
+                <span className="ml-2 text-text-muted">
                   kETH now · target {pct(toEth(target))} ± {pct(band)}
                 </span>
               </p>
-              <p className="mb-2 text-xs text-text-2" data-testid="policy-line">
+              <p className="mb-2 text-xs text-text-muted" data-testid="policy-line">
                 Target weight and drift band are set by the vault owner (bounded 10–90% and ±0.5–10 pp) and mirrored to
                 the reactive contract on Lasna from the vault's own <code className="num">PolicyUpdated</code> event.
                 {s.reactive.policy.targetWeightBps !== s.vault.policy.targetWeightBps || s.reactive.policy.bandBps !== s.vault.policy.bandBps
@@ -130,7 +129,7 @@ export default function App() {
                   pulseKey={pulseKey}
                 />
               ) : (
-                <p className="text-sm text-text-2">Band history unavailable right now (log RPC busy).</p>
+                <p className="text-sm text-text-muted">Band history unavailable right now (log RPC busy).</p>
               )}
             </Card>
           )}
