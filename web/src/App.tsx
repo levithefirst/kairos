@@ -131,12 +131,15 @@ export default function App() {
                   <div className="rounded-card border border-line bg-surface p-5 md:p-6">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
                       <h3 className="label m-0 font-normal text-text-faint">Band · kETH weight, last 5 min</h3>
-                      <p className="m-0">
-                        <span className="num text-3xl font-medium text-accent">{pct(toEth(wNow))}</span>
-                        <span className="ml-3 text-sm text-text-muted">
-                          kETH now · <span className="whitespace-nowrap">target {pct(toEth(target))} ± {pct(band)}</span>
-                        </span>
-                      </p>
+                      <div className="sm:text-right">
+                        <p className="m-0">
+                          <span className="num text-3xl font-medium text-accent">{pct(toEth(wNow))}</span>
+                          <span className="ml-3 text-sm text-text-muted">kETH now</span>
+                        </p>
+                        <p className="num m-0 mt-1 text-sm text-text-muted">
+                          target {pct(toEth(target))} ± {pct(band)}
+                        </p>
+                      </div>
                     </div>
                     <div className="mt-5">
                       {s.band ? (
@@ -182,10 +185,8 @@ export default function App() {
 
         <LatencyTable session={session} file={runsFile} />
 
-        <div className="mx-auto mt-section-sm grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
-          <HowItWorks />
-          <Decisions reactive={d?.lasna.reactive} loops={s?.loops ?? []} />
-        </div>
+        <HowItWorks />
+        <Decisions reactive={d?.lasna.reactive} loops={s?.loops ?? []} />
       </main>
       <Footer d={d} baseBlock={s?.baseBlock} />
       <JudgeDrawer open={judge} onClose={closeJudge} d={d} loop={s?.loops.find((l) => l.callback)} recorded={runsFile?.runs.find((r) => r.run === 7)} />

@@ -102,7 +102,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
     );
 
   return (
-    <section id="latency" aria-labelledby="latency-h" className="pt-section-md lg:pt-section-lg">
+    <section id="latency" aria-labelledby="latency-h" className="pt-section-sm md:pt-section-md lg:pt-section-lg">
       <Container>
         <Grid className="gap-y-10">
           <div className="col-span-12 lg:col-span-4">

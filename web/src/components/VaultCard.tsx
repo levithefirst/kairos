@@ -44,7 +44,14 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
         <Row k="Last swap" v={s.vault.lastRebalanceAt ? ago(now - s.vault.lastRebalanceAt) : "never"} />
         <Row
           k="Policy (vault side)"
-          v={`slippage ≤ ${pct(s.vault.policy.maxSlippageBps)} · trade ≤ ${pct(s.vault.policy.maxTradeBps)} · cooldown ${s.vault.policy.cooldownSec} s`}
+          stack
+          v={
+            <>
+              <span className="whitespace-nowrap">slippage ≤ {pct(s.vault.policy.maxSlippageBps)} ·</span>{" "}
+              <span className="whitespace-nowrap">trade ≤ {pct(s.vault.policy.maxTradeBps)} ·</span>{" "}
+              <span className="whitespace-nowrap">cooldown {s.vault.policy.cooldownSec} s</span>
+            </>
+          }
         />
       </dl>
       <p className="mt-4 mb-0 text-sm text-text-muted">
