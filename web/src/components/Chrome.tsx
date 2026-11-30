@@ -3,7 +3,7 @@ import { explorer, REPO, doc } from "../lib/links";
 import type { Deployments } from "../../shared/loops";
 import { DialMark } from "../ui/Dial";
 import { ButtonLink, TextLink } from "../ui/Button";
-import { Icon } from "../ui/Icon";
+import { CopyButton } from "../ui/CopyButton";
 import { Container } from "../ui/layout";
 import { short } from "../lib/format";
 
@@ -121,26 +121,6 @@ export function Header({ onJudge, judgeOpen }: { onJudge: () => void; judgeOpen:
   );
 }
 
-/** Copy an address to the clipboard; the icon turns into a check for 1.5 s. */
-function CopyButton({ value, name }: { value: string; name: string }) {
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (!done) return;
-    const t = setTimeout(() => setDone(false), 1500);
-    return () => clearTimeout(t);
-  }, [done]);
-  return (
-    <button
-      type="button"
-      onClick={() => navigator.clipboard?.writeText(value).then(() => setDone(true), () => {})}
-      className="inline-flex size-11 shrink-0 items-center justify-center text-text-muted transition-colors hover:text-text"
-      aria-label={done ? `${name} address copied` : `Copy ${name} address`}
-    >
-      <Icon name={done ? "check" : "copy"} className={done ? "text-positive" : undefined} />
-    </button>
-  );
-}
-
 export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: number }) {
   const b = d?.baseSepolia;
   const rows: [string, string | undefined, "base" | "lasna"][] = [
@@ -156,7 +136,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
     {
       h: "This page",
       links: [
-        { label: "The live loop", href: "#loop-title" },
+        { label: "The live loop", href: "#loop" },
         { label: "Band", href: "#band" },
         { label: "Latency", href: "#latency" },
         { label: "How it works", href: "#how" },
@@ -240,6 +220,10 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
                   ) : null,
                 )}
               </dl>
+              <p className="mt-4 mb-0 text-sm text-text-faint">
+                KairosReactive and the Uniswap V2 factory share an address because the same account deployed both at the same
+                nonce on two chains.
+              </p>
             </div>
           )}
         </div>

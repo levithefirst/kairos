@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header, Footer } from "./components/Chrome";
 import { Hero } from "./components/Hero";
+import { ProofStrip } from "./components/ProofStrip";
 import { BandView, StateChip, bandState } from "./components/BandView";
 import { Card } from "./components/Card";
 import { VaultDetails } from "./components/VaultCard";
@@ -70,7 +71,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <a href="#loop-title" className="skip-link">
+      <a href="#loop" className="skip-link">
         Skip to the loop
       </a>
       <Header onJudge={() => setJudge((j) => !j)} judgeOpen={judge} />
@@ -91,8 +92,9 @@ export default function App() {
           ethIsToken0={ethIsToken0}
           deployed={!!d}
         />
+        <ProofStrip s={s} d={d} runs={runsFile} ethIsToken0={ethIsToken0} />
 
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
+        <div className="mx-auto mt-section-sm grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
           {!d && (
             <Card title="Status">
               <p className="text-sm text-text-muted">
