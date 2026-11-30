@@ -3,7 +3,7 @@ import { Label } from "../ui/Label";
 import { Accordion, type AccordionItem } from "../ui/Accordion";
 
 /**
- * Five questions, answered only from the README, the contracts and this site's own copy:
+ * Six questions (the sixth is the former "What Kairos is not" note, same words), answered only from the README, the contracts and this site's own copy:
  * guest relayer (README Security notes), undelivered callbacks (hero copy, api/retry.ts), why Lasna (README
  * "What Kairos is not"), timing methods (latency notes), testnet only (README Security notes / Limitations).
  */
@@ -23,6 +23,10 @@ export const FAQ: { q: string; a: string }[] = [
   {
     q: "Why do the timings on this page differ?",
     a: "Your own loops are timed by your browser, through public RPCs. The recorded batch was timed by a script polling every 50 ms. On-chain time is Base blocks from the market move to the swap, times 200 ms.",
+  },
+  {
+    q: "Is Kairos a stop-loss or a bridge?",
+    a: "Neither. Not a stop-loss or take-profit: there is no one-shot exit and no user price trigger. Not a bridge or mirror swap: origin and destination are both Base Sepolia, and Lasna is only the brain. It is two-sided and continuous, and it returns to the same target weight every time.",
   },
   {
     q: "Can I use it with real money?",
