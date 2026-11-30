@@ -18,3 +18,7 @@ test-results/
 *.log
 .DS_Store
 deployments/local-*
+
+# Agent skills (reinstall from skills-lock.json with `npx skills add`)
+.agents/
+.claude/skills/
