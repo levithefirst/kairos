@@ -274,7 +274,7 @@ html { scroll-padding-top: calc(var(--header-h, 64px) + 16px); }
 }
 .skip-link:focus { transform: none; }
 /* The cropped display wordmark: show roughly the top two thirds of the letters. */
-.footer-mark { margin-top: 48px; height: calc(var(--text-display-xl) * 0.62); overflow: hidden; color: var(--text); user-select: none; }
+.footer-mark { margin-top: 32px; height: calc(var(--text-display-xl) * 0.62); overflow: hidden; color: var(--text); user-select: none; }
 .footer-mark span { line-height: 0.95; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

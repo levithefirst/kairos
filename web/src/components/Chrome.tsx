@@ -159,12 +159,12 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
   return (
     <footer className="overflow-hidden">
       <h2 className="sr-only">Kairos Vault</h2>
-      <Container className="pt-section-sm md:pt-section-md">
-        <div className="grid grid-cols-12 gap-x-gutter gap-y-12">
+      <Container className="pt-12 md:pt-section-md">
+        <div className="grid grid-cols-12 gap-x-gutter gap-y-8 md:gap-y-12">
           <div className="col-span-12 lg:col-span-4">
             <p className="m-0 max-w-[28ch] font-display text-h3 leading-snug">Chronos is clock time. Kairos is the right second.</p>
             {baseBlock !== undefined && (
-              <p className="num mt-6 mb-0 flex items-center gap-2 text-sm text-text-muted" data-testid="footer-live">
+              <p className="num mt-4 mb-0 flex items-center gap-2 text-sm text-text-muted md:mt-6" data-testid="footer-live">
                 <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
                 <span title="Read from Base Sepolia every 5 s">Live · Base Sepolia block {baseBlock.toLocaleString("en-US")}</span>
               </p>
@@ -244,7 +244,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
           )}
         </div>
 
-        <p className="mt-16 mb-0 max-w-measure text-sm text-text-faint">
+        <p className="mt-10 mb-0 max-w-measure text-sm text-text-faint md:mt-16">
           Testnet demo on Base Sepolia and Reactive Lasna. Demo tokens have no value. Not financial advice. Built for the Reactive
           Omni Buildathon, track Every Second Counts. MIT licence.
         </p>
