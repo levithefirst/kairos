@@ -39,7 +39,7 @@
   --line: #2a2d27; /* hairlines, borders */
   --text: #ece9e1; /* 16.1:1 on bg */
   --text-muted: #9a978d; /* 6.7:1 on bg, 6.2:1 on surface */
-  --text-faint: #7d7a72; /* small captions and labels. 4.54:1 on bg only: fails AA on surface (4.25) and surface-2 (3.89) */
+  --text-faint: #89867c; /* small captions and labels. AA on all surfaces: 5.35 bg, 5.00 surface, 4.57 surface-2 */
   --accent: #f2b33d; /* sodium amber: main action, active state, live data. Never a wash. */
   --accent-ink: #1a1405; /* text on accent, 9.9:1 */
   --positive: #5fd3a6; /* success, confirmed, in band */
@@ -161,4 +161,92 @@ body {
 .waiting { animation: kairos-blink 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .pulse, .waiting { animation: none; }
+}
+
+/* ---------- Components (values from the tokens above) ---------- */
+@layer components {
+  /* Buttons: 44 px minimum tap target, 2 px radius, rolling label on hover. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+  }
+  .btn-lg { min-height: 56px; padding: 0 28px; font-size: 1.125rem; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-secondary { background: transparent; color: var(--text); border-color: var(--line); }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-2); border-color: var(--text-faint); }
+  /* Resting / disabled: never dimmed amber. */
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    background: var(--surface-2);
+    border-color: var(--line);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .btn-roll { position: relative; display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25em; }
+  .btn-face { display: block; transition: transform var(--dur-ui) var(--ease); }
+  .btn-face-2 { position: absolute; inset: 0; transform: translateY(105%); }
+  .btn:hover:not(:disabled) .btn-face:first-child { transform: translateY(-105%); }
+  .btn:hover:not(:disabled) .btn-face-2 { transform: translateY(0); }
+  .btn-icon { transition: transform var(--dur-hover) var(--ease); }
+  .btn:hover:not(:disabled) .btn-icon { transform: translateX(2px); }
+
+  /* Text links */
+  .link { display: inline; color: inherit; transition: color var(--dur-hover) var(--ease), text-decoration-color var(--dur-hover) var(--ease); }
+  .link-inline { text-decoration: underline; text-decoration-color: var(--text-faint); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .link-inline:hover { text-decoration-color: var(--text); }
+  .link-quiet { position: relative; text-decoration: none; color: var(--text-muted); }
+  .link-quiet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-ui) var(--ease);
+  }
+  .link-quiet:hover { color: var(--text); }
+  .link-quiet:hover::after, .link-quiet:focus-visible::after { transform: scaleX(1); }
+  .link-icon { display: inline-block; margin-left: 4px; vertical-align: -2px; }
+
+  /* Cards */
+  .card-interactive { transition: border-color var(--dur-hover) var(--ease); }
+  .card-interactive:hover { border-color: var(--accent); }
+  .card-interactive .card-icon { transition: transform var(--dur-hover) var(--ease); }
+  .card-interactive:hover .card-icon { transform: translateX(2px); }
+
+  /* Accordion */
+  .acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-ui) var(--ease); }
+  .acc-panel[data-open="true"] { grid-template-rows: 1fr; }
+  .acc-bar { transform-box: fill-box; transform-origin: center; transition: transform var(--dur-ui) var(--ease); }
+  .acc-trigger[aria-expanded="true"] .acc-bar { transform: rotate(90deg); }
+  .acc-trigger:hover svg { color: var(--text); }
+
+  /* Dial */
+  .dial-hand { transform-origin: 100px 100px; transition: transform 1.2s var(--ease); }
+  @keyframes dial-spin { to { transform: rotate(360deg); } }
+  .dial-spin { animation: dial-spin 1.6s linear infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-face, .btn-icon, .link-quiet::after, .acc-panel, .acc-bar, .card-interactive .card-icon { transition: opacity 150ms linear; }
+  .btn:hover .btn-face:first-child, .btn:hover .btn-icon { transform: none !important; }
+  .btn:hover .btn-face-2 { transform: translateY(105%) !important; }
+  .dial-hand { transition: none; }
+  .dial-spin { animation: none; }
 }
