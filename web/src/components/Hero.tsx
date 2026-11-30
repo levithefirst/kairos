@@ -7,6 +7,7 @@ import { Label } from "../ui/Label";
 import { Button, TextLink } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Dial, DialMark } from "../ui/Dial";
+import { Disclosure } from "../ui/Disclosure";
 
 /** One full turn of the hero dial, in ms. The loop's p95 in the browser is under 4 s, so 5 s keeps the hand readable. */
 const DIAL_MS = 5000;
@@ -236,10 +237,12 @@ export function Hero(p: Props) {
             <p className="m-0 max-w-measure text-sm text-text-muted">
               No wallet, no signup: a throwaway relayer pays the testnet gas.
             </p>
-            <p className="m-0 max-w-measure text-sm text-text-faint" data-testid="guest-limits">
-              Guest button limits are enforced by this site&apos;s API, not the contract: one skew per 20 s for everyone, one loop at a
-              time. The Skewer contract&apos;s own cooldown is 10 s, for any wallet.
-            </p>
+            <Disclosure label="How the guest button works" className="-mt-2">
+              <p className="m-0 max-w-measure pt-1 pb-2 text-sm text-text-muted" data-testid="guest-limits">
+                Guest button limits are enforced by this site&apos;s API, not the contract: one skew per 20 s for everyone, one loop at
+                a time. The Skewer contract&apos;s own cooldown is 10 s, for any wallet.
+              </p>
+            </Disclosure>
             {guestNote && (
               <div role="status" className="max-w-measure border-l border-line pl-4" data-testid="guest-status">
                 <Label tone="muted">Guest button</Label>

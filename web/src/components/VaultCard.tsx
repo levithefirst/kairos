@@ -1,4 +1,5 @@
 import { Card, Row } from "./Card";
+import { TextLink } from "../ui/Button";
 import type { StateResponse, LoopStatus } from "../lib/types";
 import { fmtToken, pct, ago } from "../lib/format";
 import { explorer } from "../lib/links";
@@ -16,7 +17,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
   const sold = lc ? (lc.sold0 === ethIsToken0 ? "kETH" : "kUSD") : "";
   const got = lc ? (sold === "kETH" ? "kUSD" : "kETH") : "";
   return (
-    <Card title="Vault" id="vault">
+    <Card title="Vault" id="vault" level={3}>
       <dl className="m-0">
         <Row k="Holdings" v={`${fmtToken(ethBal, 4)} kETH · ${fmtToken(usdBal, 0)} kUSD`} />
         <Row k="Pool price" v={`${price.toLocaleString("en-US", { maximumFractionDigits: 2 })} kUSD/kETH`} />
@@ -34,7 +35,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
                 </span>
               </>
             ) : (
-              "—"
+              "–"
             )
           }
         />
@@ -46,16 +47,16 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
           v={`slippage ≤ ${pct(s.vault.policy.maxSlippageBps)} · trade ≤ ${pct(s.vault.policy.maxTradeBps)} · cooldown ${s.vault.policy.cooldownSec} s`}
         />
       </dl>
-      <p className="mt-3 text-xs text-text-muted">
+      <p className="mt-4 mb-0 text-sm text-text-muted">
         Anyone can deposit and withdraw: shares are minted pro rata to the vault's balances, and withdrawals are never paused.
         There is no in-app deposit form: these steps need your own wallet (Base Sepolia) on Basescan&apos;s Write Contract tab. Get demo tokens from the{" "}
         {faucet ? (
-          <a className="underline" href={explorer.baseWrite(faucet)} target="_blank" rel="noreferrer">faucet</a>
+          <TextLink href={explorer.baseWrite(faucet)} target="_blank" rel="noreferrer">faucet</TextLink>
         ) : (
           "faucet"
         )}
         , approve, then <code className="num">deposit</code> on the{" "}
-        <a className="underline" href={explorer.baseWrite(vault)} target="_blank" rel="noreferrer">vault</a>. Demo tokens have no value.
+        <TextLink href={explorer.baseWrite(vault)} target="_blank" rel="noreferrer">vault</TextLink>. Demo tokens have no value.
       </p>
     </Card>
   );
