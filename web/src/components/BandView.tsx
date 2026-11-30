@@ -28,12 +28,12 @@ export function bandState(wEth: number, targetEth: number, band: number, rebalan
 
 export function StateChip({ state }: { state: BandState }) {
   const map = {
-    in: { label: "IN BAND", icon: "●", cls: "text-in-band border-in-band" },
-    out: { label: "OUT OF BAND", icon: "▲", cls: "text-out-of-band border-out-of-band" },
-    rebalancing: { label: "REBALANCING", icon: "↻", cls: "text-rebalancing border-rebalancing" },
+    in: { label: "IN BAND", icon: "●", cls: "text-positive border-positive" },
+    out: { label: "OUT OF BAND", icon: "▲", cls: "text-negative border-negative" },
+    rebalancing: { label: "REBALANCING", icon: "↻", cls: "text-accent border-accent" },
   }[state];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${map.cls}`} role="status">
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${map.cls}`} role="status">
       <span aria-hidden="true">{map.icon}</span>
       {map.label}
     </span>
@@ -99,21 +99,21 @@ export function BandView(p: Props) {
       >
         <defs>
           <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--out-of-band)" strokeWidth="2" opacity="0.55" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--negative)" strokeWidth="2" opacity="0.55" />
           </pattern>
         </defs>
         {/* band */}
-        <rect x={PAD.l} width={W - PAD.l - PAD.r} y={y(target + p.bandBps)} height={y(target - p.bandBps) - y(target + p.bandBps)} fill="var(--band-fill)" />
+        <rect x={PAD.l} width={W - PAD.l - PAD.r} y={y(target + p.bandBps)} height={y(target - p.bandBps) - y(target + p.bandBps)} fill="var(--surface-2)" />
         {/* grid + y labels */}
         {yTicks.map((t) => (
           <g key={t}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--border-subtle)" strokeWidth="1" strokeDasharray={t === target ? "4 4" : undefined} />
-            <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--text-2)" className="num">
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="1" strokeDasharray={t === target ? "4 4" : undefined} />
+            <text x={PAD.l - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)" className="num">
               {(t / 100).toFixed(1)}%
             </text>
           </g>
         ))}
-        <text x={PAD.l + 4} y={y(target) - 4} fontSize="10" fill="var(--text-2)">
+        <text x={PAD.l + 4} y={y(target) - 4} fontSize="10" fill="var(--text-muted)">
           target {pct(target)}
         </text>
         {/* breach segments */}
@@ -126,7 +126,7 @@ export function BandView(p: Props) {
         <path d={path} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinejoin="round" />
         {/* rebalance markers */}
         {rebalances.map((r, i) => (
-          <circle key={i} cx={x(r.block)} cy={y(r.w)} r="4.5" fill="var(--rebalancing)" stroke="var(--surface)" strokeWidth="2">
+          <circle key={i} cx={x(r.block)} cy={y(r.w)} r="4.5" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2">
             <title>rebalanced to {pct(r.w)}</title>
           </circle>
         ))}
@@ -134,36 +134,36 @@ export function BandView(p: Props) {
         <circle cx={x(p.toBlock)} cy={y(nowW)} r="5" fill="var(--text)" stroke="var(--surface)" strokeWidth="2" />
         {p.pulseKey > 0 && <circle key={p.pulseKey} cx={x(p.toBlock)} cy={y(nowW)} r="5" className="pulse" />}
         {/* x labels */}
-        <text x={PAD.l} y={H - 8} fontSize="10" fill="var(--text-2)">
+        <text x={PAD.l} y={H - 8} fontSize="10" fill="var(--text-muted)">
           −{Math.round(((p.toBlock - p.fromBlock) * p.blockMs) / 60000)} min
         </text>
-        <text x={W - PAD.r} y={H - 8} textAnchor="end" fontSize="10" fill="var(--text-2)">
+        <text x={W - PAD.r} y={H - 8} textAnchor="end" fontSize="10" fill="var(--text-muted)">
           now
         </text>
         {hover && (
           <g pointerEvents="none">
-            <line x1={hover.x} x2={hover.x} y1={PAD.t} y2={H - PAD.b} stroke="var(--border)" strokeWidth="1" />
-            <rect x={Math.min(hover.x + 6, W - 128)} y={PAD.t + 2} width="120" height="34" rx="4" fill="var(--surface-2)" stroke="var(--border-subtle)" />
+            <line x1={hover.x} x2={hover.x} y1={PAD.t} y2={H - PAD.b} stroke="var(--line)" strokeWidth="1" />
+            <rect x={Math.min(hover.x + 6, W - 128)} y={PAD.t + 2} width="120" height="34" rx="4" fill="var(--surface-2)" stroke="var(--line)" />
             <text x={Math.min(hover.x + 14, W - 120)} y={PAD.t + 16} fontSize="11" fill="var(--text)" className="num">
               kETH {pct(hover.w)}
             </text>
-            <text x={Math.min(hover.x + 14, W - 120)} y={PAD.t + 30} fontSize="10" fill="var(--text-2)">
+            <text x={Math.min(hover.x + 14, W - 120)} y={PAD.t + 30} fontSize="10" fill="var(--text-muted)">
               {hover.secAgo} s ago
             </text>
           </g>
         )}
       </svg>
-      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-2">
+      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
         <span>
-          <span className="mr-1 inline-block h-2.5 w-4 align-middle" style={{ background: "var(--band-fill)", outline: "1px solid var(--border-subtle)" }} />
+          <span className="mr-1 inline-block h-2.5 w-4 align-middle" style={{ background: "var(--surface-2)", outline: "1px solid var(--line)" }} />
           target band ± {pct(p.bandBps)}
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-4 align-middle" style={{ background: "repeating-linear-gradient(45deg, var(--out-of-band) 0 2px, transparent 2px 5px)" }} />
+          <span className="mr-1 inline-block h-2.5 w-4 align-middle" style={{ background: "repeating-linear-gradient(45deg, var(--negative) 0 2px, transparent 2px 5px)" }} />
           out of band
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: "var(--rebalancing)" }} />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full align-middle" style={{ background: "var(--accent)" }} />
           vault rebalanced
         </span>
       </figcaption>

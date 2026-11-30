@@ -1,59 +1,163 @@
 @import "tailwindcss";
-@import "@fontsource/geist-sans/400.css";
-@import "@fontsource/geist-sans/500.css";
-@import "@fontsource/geist-sans/600.css";
-@import "@fontsource/geist-mono/400.css";
-@import "@fontsource/geist-mono/500.css";
-@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Kairos design tokens. Every color, font, size, radius, easing and duration lives here.
+ * Dark only for now. A light theme later redefines the color block under a selector, nothing else.
+ */
 
-/* Brand tokens (color-theme.md). Citron is the only accent. */
-:root{color-scheme:light;--bg:#fafaf7;--surface:#ffffff;--surface-2:#f2f3ef;--border:#85877f;--border-subtle:#dddfd9;--text:#151711;--text-2:#5a5c54;--accent:#c4dc48;--accent-hover:#b5cb33;--on-accent:#151711;--accent-text:#586500;--focus:#151711;--success:#007e46;--warning:#9f6700;--danger:#c22826;--in-band:#0073a1;--out-of-band:#c22859;--rebalancing:#586500;--band-fill:rgb(196 220 72/.22)}
-:root.dark{color-scheme:dark;--bg:#0e0f0c;--surface:#171814;--surface-2:#20211d;--border:#686a62;--border-subtle:#2d2e29;--text:#f3f4f0;--text-2:#aaaca5;--accent:#c4dc48;--accent-hover:#d5ec67;--on-accent:#0e0f0c;--accent-text:#c4dc48;--focus:#c4dc48;--success:#63d18f;--warning:#f5b75b;--danger:#f97770;--in-band:#67c4f2;--out-of-band:#fd7b97;--rebalancing:#c4dc48;--band-fill:rgb(196 220 72/.10)}
+@font-face {
+  font-family: "Gambarino";
+  src: url("/fonts/gambarino-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Color */
+  --bg: #0c0d0b; /* vault black, slightly warm */
+  --surface: #141612; /* panels */
+  --surface-2: #1c1f1a; /* hover, raised */
+  --line: #2a2d27; /* hairlines, borders */
+  --text: #ece9e1; /* 16.1:1 on bg */
+  --text-muted: #9a978d; /* 6.7:1 on bg, 6.2:1 on surface */
+  --text-faint: #7d7a72; /* small captions and labels. 4.54:1 on bg only: fails AA on surface (4.25) and surface-2 (3.89) */
+  --accent: #f2b33d; /* sodium amber: main action, active state, live data. Never a wash. */
+  --accent-ink: #1a1405; /* text on accent, 9.9:1 */
+  --positive: #5fd3a6; /* success, confirmed, in band */
+  --negative: #f06a5b; /* errors, out of band, undelivered */
+  --paper: #e7e5df; /* the one light section */
+  --paper-ink: #12130f;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur-hover: 160ms;
+  --dur-ui: 320ms;
+  --dur-reveal: 800ms;
+}
 
 @theme inline {
+  --color-*: initial;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --color-border: var(--border);
-  --color-border-subtle: var(--border-subtle);
+  --color-line: var(--line);
   --color-text: var(--text);
-  --color-text-2: var(--text-2);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-on-accent: var(--on-accent);
-  --color-accent-text: var(--accent-text);
-  --color-focus: var(--focus);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-danger: var(--danger);
-  --color-in-band: var(--in-band);
-  --color-out-of-band: var(--out-of-band);
-  --color-rebalancing: var(--rebalancing);
-  --font-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --color-accent-ink: var(--accent-ink);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: "Gambarino", ui-serif, Georgia, serif;
+  --font-sans: "Switzer", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale (fluid) */
+  --text-display-xl: clamp(3.5rem, 8vw, 8.5rem);
+  --text-display-xl--line-height: 0.95;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-h1: clamp(2.75rem, 5.5vw, 5.5rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(2rem, 3.6vw, 3.5rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.2;
+  --text-body-l: 1.25rem;
+  --text-body-l--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+
+  /* Layout */
+  --container-content: 1320px;
+  --container-measure: 62ch;
+  --spacing-gutter: 24px;
+  --spacing-margin-sm: 24px;
+  --spacing-margin-md: 48px;
+  --spacing-margin-lg: 64px;
+  --spacing-section-sm: 64px;
+  --spacing-section-md: 96px;
+  --spacing-section-lg: 128px;
+  --spacing-section-xl: 192px;
+
+  /* Shape: no pills except tiny status tags, no shadows */
+  --radius-control: 2px;
+  --radius-card: 6px;
+
+  --ease-kairos: var(--ease);
 }
 
-html { background: var(--bg); }
+html {
+  background: var(--bg);
+  /* Every figure on the site lines up: tabular numbers everywhere. */
+  font-variant-numeric: tabular-nums;
+}
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
 }
-.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-.btn-accent { background: var(--accent); color: var(--on-accent); }
-.btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
-:root:not(.dark) .btn-accent { border: 1px solid var(--text); }
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+.btn-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transition: background-color var(--dur-hover) var(--ease);
+}
 
-/* The one celebration: a 600 ms citron pulse on the weight marker. */
-@keyframes kairos-pulse { 0% { r: 5; opacity: 1 } 60% { r: 14; opacity: .35 } 100% { r: 5; opacity: 0 } }
-.pulse { animation: kairos-pulse 600ms ease-out 1; fill: var(--accent); }
-@keyframes kairos-blink { 50% { opacity: .35 } }
+/* The one celebration: a 600 ms amber pulse on the weight marker after a rebalance. */
+@keyframes kairos-pulse {
+  0% { r: 5; opacity: 1; }
+  60% { r: 14; opacity: 0.35; }
+  100% { r: 5; opacity: 0; }
+}
+.pulse { animation: kairos-pulse 600ms var(--ease) 1; fill: var(--accent); }
+@keyframes kairos-blink { 50% { opacity: 0.35; } }
 .waiting { animation: kairos-blink 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .pulse, .waiting { animation: none; }

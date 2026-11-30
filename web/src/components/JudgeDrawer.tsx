@@ -40,7 +40,7 @@ export function JudgeDrawer({
         {children}
       </a>
     ) : (
-      <span className="text-text-2">{children}</span>
+      <span className="text-text-muted">{children}</span>
     );
   const b = d?.baseSepolia;
   const items: { c: string; ev: React.ReactNode[] }[] = [
@@ -106,20 +106,20 @@ export function JudgeDrawer({
     <dialog
       ref={ref}
       onClose={onClose}
-      className="fixed top-[var(--header-h,59px)] right-0 left-auto z-40 m-0 h-[calc(100dvh-var(--header-h,59px))] max-h-none w-full max-w-md border-l border-t border-border-subtle bg-surface p-0 text-text shadow-xl"
+      className="fixed top-[var(--header-h,59px)] right-0 left-auto z-40 m-0 h-[calc(100dvh-var(--header-h,59px))] max-h-none w-full max-w-md border-l border-t border-line bg-surface p-0 text-text"
       aria-labelledby="judge-h"
     >
       <div className="flex h-full flex-col overflow-y-auto p-5">
         <div className="flex items-center justify-between">
-          <h2 id="judge-h" className="m-0 text-lg font-semibold">Judge guide</h2>
-          <button type="button" onClick={onClose} className="rounded border border-border px-2 py-1 text-sm" aria-label="Close judge guide">
+          <h2 id="judge-h" className="m-0 text-lg font-medium">Judge guide</h2>
+          <button type="button" onClick={onClose} className="rounded border border-line px-2 py-1 text-sm" aria-label="Close judge guide">
             Close
           </button>
         </div>
-        <p className="mt-2 text-sm text-text-2">Each criterion, mapped to the exact evidence. Same content as docs/JUDGE-GUIDE.md.</p>
+        <p className="mt-2 text-sm text-text-muted">Each criterion, mapped to the exact evidence. Same content as docs/JUDGE-GUIDE.md.</p>
         {items.map((it) => (
           <section key={it.c} className="mt-5">
-            <h3 className="m-0 text-sm font-semibold">{it.c}</h3>
+            <h3 className="m-0 text-sm font-medium">{it.c}</h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm">
               {it.ev.map((e, i) => (
                 <li key={i}>{e}</li>

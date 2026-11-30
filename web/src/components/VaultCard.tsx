@@ -29,7 +29,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
               <>
                 {fmtToken(lc.amountIn!, sold === "kETH" ? 4 : 2)} {sold} → {fmtToken(lc.amountOut!, got === "kETH" ? 4 : 2)} {got}
                 <br />
-                <span className="text-text-2">
+                <span className="text-text-muted">
                   {pct(toEth(lc.weightBeforeBps!))} → {pct(toEth(lc.weightAfterBps!))}
                 </span>
               </>
@@ -46,7 +46,7 @@ export function VaultDetails({ s, ethIsToken0, now, vault, faucet }: { s: S; eth
           v={`slippage ≤ ${pct(s.vault.policy.maxSlippageBps)} · trade ≤ ${pct(s.vault.policy.maxTradeBps)} · cooldown ${s.vault.policy.cooldownSec} s`}
         />
       </dl>
-      <p className="mt-3 text-xs text-text-2">
+      <p className="mt-3 text-xs text-text-muted">
         Anyone can deposit and withdraw: shares are minted pro rata to the vault's balances, and withdrawals are never paused.
         There is no in-app deposit form: these steps need your own wallet (Base Sepolia) on Basescan&apos;s Write Contract tab. Get demo tokens from the{" "}
         {faucet ? (
