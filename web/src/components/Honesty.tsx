@@ -115,7 +115,7 @@ export function Honesty() {
               .
             </p>
           </div>
-          <div className="col-span-12 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+          <div className="col-span-12 lg:sticky lg:top-[calc(var(--header-h,72px)+24px)] lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
             <div className="rounded-card border border-line bg-surface p-5 md:p-8">
               <MoneyDiagram />
             </div>

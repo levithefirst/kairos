@@ -297,11 +297,6 @@ export function HowItWorks() {
             </ol>
           </div>
         </Grid>
-        <p className="mt-10 mb-0 max-w-3xl text-text-muted lg:mt-12">
-          <strong className="font-medium text-text">What Kairos is not.</strong> Not a stop-loss or take-profit: there is no one-shot exit and no
-          user price trigger. Not a bridge or mirror swap: origin and destination are both Base Sepolia, and Lasna is only the brain. It is
-          two-sided and continuous, and it returns to the same target weight every time.
-        </p>
       </Container>
     </section>
   );

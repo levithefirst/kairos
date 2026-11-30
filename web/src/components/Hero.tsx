@@ -42,6 +42,8 @@ function Node(p: {
   n: string;
   title: string;
   chain: string;
+  /** Short chain name for the one-line phone layout. */
+  chainShort: string;
   state: NodeState;
   tx?: string;
   href?: string;
@@ -52,34 +54,56 @@ function Node(p: {
   // One ledger column per leg. Amber only while a leg is in progress (live); done is positive, skipped negative.
   const bar =
     p.state === "waiting" ? "border-accent" : p.state === "done" ? "border-text-muted" : p.state === "skipped" ? "border-negative" : "border-line";
+  const mark =
+    p.state === "waiting" ? (
+      <DialMark size={16} spinning />
+    ) : p.state === "done" ? (
+      <Icon name="check" className="text-positive" />
+    ) : p.state === "skipped" ? (
+      <Icon name="alert" className="text-negative" />
+    ) : null;
+  const tx = (a: number, b: number) =>
+    p.tx ? (
+      <a className="link link-inline" href={p.href} target="_blank" rel="noreferrer">
+        {short(p.tx, a, b)}
+      </a>
+    ) : (
+      <span className="text-text-faint">{p.state === "waiting" ? "waiting…" : "–"}</span>
+    );
+  const ms =
+    p.ms !== undefined ? (
+      <span className="num shrink-0 text-text">
+        {p.msLabel ?? "+"}
+        {fmtMs(p.ms)} ms
+      </span>
+    ) : null;
   return (
-    <li className={`min-w-0 border-t-2 pt-4 ${bar}`} aria-busy={p.state === "waiting"}>
-      <div className="flex items-center justify-between gap-3">
-        <span className="label text-text-faint">
-          <span className="text-text">{p.n}</span> · {p.chain}
+    <li className={`min-w-0 border-t py-3 md:border-t-2 md:pt-4 md:pb-0 ${bar}`} aria-busy={p.state === "waiting"}>
+      {/* Phones: one line per leg */}
+      <div className="flex items-center gap-3 md:hidden">
+        <span className="label w-[5.75rem] shrink-0 whitespace-nowrap text-text-faint">
+          <span className="text-text">{p.n}</span> · {p.chainShort}
         </span>
-        {p.state === "waiting" && <DialMark size={16} spinning className="waiting-mark" />}
-        {p.state === "done" && <Icon name="check" className="text-positive" />}
-        {p.state === "skipped" && <Icon name="alert" className="text-negative" />}
+        <span className="num min-w-0 flex-1 truncate text-[15px]">{tx(6, 4)}</span>
+        <span className="text-sm">{ms}</span>
+        <span className="flex w-5 shrink-0 justify-end">{mark}</span>
       </div>
-      <h3 className="mt-2 mb-0 text-body font-medium">{p.title}</h3>
-      <div className="num mt-3 min-h-6 text-[15px]">
-        {p.tx ? (
-          <a className="link link-inline" href={p.href} target="_blank" rel="noreferrer">
-            {short(p.tx, 8, 6)}
-          </a>
-        ) : (
-          <span className="text-text-faint">{p.state === "waiting" ? "waiting…" : "–"}</span>
-        )}
-      </div>
-      <div className="mt-1 flex items-baseline justify-between gap-3 text-sm text-text-muted">
-        <span className="min-w-0 truncate">{p.detail ?? " "}</span>
-        {p.ms !== undefined && (
-          <span className="num shrink-0 text-text">
-            {p.msLabel ?? "+"}
-            {fmtMs(p.ms)} ms
+      {p.state === "skipped" && p.detail && <p className="m-0 mt-1 text-sm text-negative md:hidden">{p.detail}</p>}
+
+      {/* Tablet and up: the full ledger column */}
+      <div className="hidden md:block">
+        <div className="flex items-center justify-between gap-3">
+          <span className="label text-text-faint">
+            <span className="text-text">{p.n}</span> · {p.chain}
           </span>
-        )}
+          {mark}
+        </div>
+        <h3 className="mt-2 mb-0 text-body font-medium">{p.title}</h3>
+        <div className="num mt-3 min-h-6 text-[15px]">{tx(8, 6)}</div>
+        <div className="mt-1 flex items-baseline justify-between gap-3 text-sm text-text-muted">
+          <span className="min-w-0 truncate">{p.detail ?? " "}</span>
+          {ms}
+        </div>
       </div>
     </li>
   );
@@ -320,11 +344,12 @@ export function Hero(p: Props) {
               .
             </p>
           </div>
-          <ol className="m-0 mt-6 grid list-none grid-cols-1 gap-x-gutter gap-y-8 p-0 md:grid-cols-3" aria-label="The loop: origin, react, callback">
+          <ol className="m-0 mt-4 grid list-none grid-cols-1 gap-x-gutter p-0 md:mt-6 md:grid-cols-3 md:gap-y-8" aria-label="The loop: origin, react, callback">
             <Node
               n="01"
               title="Market move"
               chain="Base Sepolia"
+              chainShort="Base"
               state={waiting(live ? !!s?.origin : !!originTx)}
               tx={originTx}
               href={originTx ? explorer.baseTx(originTx) : undefined}
@@ -336,6 +361,7 @@ export function Hero(p: Props) {
               n="02"
               title="Policy decision"
               chain="Reactive Lasna"
+              chainShort="Lasna"
               state={reactCode !== undefined && reactCode !== 9 ? "skipped" : waiting(!!reactTx)}
               tx={reactTx}
               href={reactTx ? explorer.lasnaTx(reactTx) : undefined}
@@ -352,6 +378,7 @@ export function Hero(p: Props) {
               n="03"
               title="Vault swap"
               chain="Base Sepolia"
+              chainShort="Base"
               state={
                 cb?.kind === "skipped" || undelivered
                   ? "skipped"

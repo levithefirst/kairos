@@ -30,6 +30,7 @@ export default function App() {
   const closeJudge = useCallback(() => setJudge(false), []);
   const [session, setSession] = useState<LiveRun[]>([]);
   const [pulseKey, setPulseKey] = useState(0);
+  const [policyOpen, setPolicyOpen] = useState(false);
 
   const s = state && state.ok ? state : null;
   const d = deployments;
@@ -113,7 +114,25 @@ export default function App() {
                     <div className="mt-6">
                       <StateChip state={chip} />
                     </div>
-                    <p className="mt-6 mb-0 max-w-measure text-text-muted" data-testid="policy-line">
+                    {/* Phones: the policy paragraph opens on demand. One element, so the test id stays unique. */}
+                    <button
+                      type="button"
+                      aria-expanded={policyOpen}
+                      aria-controls="policy-line"
+                      onClick={() => setPolicyOpen((o) => !o)}
+                      className="acc-trigger mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-text-muted hover:text-text md:hidden"
+                    >
+                      <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square">
+                        <path d="M3.75 11.25H18.75" />
+                        <path className="acc-bar" d="M11.25 3.75V18.75" />
+                      </svg>
+                      Who sets the target
+                    </button>
+                    <p
+                      id="policy-line"
+                      className={`mt-2 mb-0 max-w-measure text-text-muted md:mt-6 md:block ${policyOpen ? "" : "max-md:hidden"}`}
+                      data-testid="policy-line"
+                    >
                       Target weight and drift band are set by the vault owner (bounded 10–90% and ±0.5–10 pp) and mirrored to the reactive
                       contract on Lasna from the vault&apos;s own <code className="num text-text">PolicyUpdated</code> event.
                       {s.reactive.policy.targetWeightBps !== s.vault.policy.targetWeightBps || s.reactive.policy.bandBps !== s.vault.policy.bandBps

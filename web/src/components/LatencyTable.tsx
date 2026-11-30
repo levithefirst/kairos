@@ -52,6 +52,20 @@ function RunStrip({ fulls, p50, W = 640, H = 132, className = "" }: { fulls: { r
   );
 }
 
+function MethodNote() {
+  return (
+    <>
+      Full = skew sent → vault swap log seen (client-observed: ±50 ms in recorded runs, ±150 ms in your browser, plus public-RPC lag).
+      On-chain = Base blocks from the market move to the swap × 200 ms (exact). Keeper = a polling keeper bot on an identical vault, same
+      market move. Method and the keeper comparison:{" "}
+      <TextLink href={doc("docs/LATENCY.md")} target="_blank" rel="noreferrer">
+        LATENCY.md
+      </TextLink>
+      .
+    </>
+  );
+}
+
 export function LatencyTable({ session, file }: { session: LiveRun[]; file: RunsFile | null }) {
   const rows: Row[] = [
     ...session.map((r, i) => ({
@@ -126,13 +140,23 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
                   {chainP50 != null && <Stat size="lg-fluid" label="On-chain, p50" value={fmtMs(chainP50)} unit="ms" />}
                 </div>
                 {strip.length > 0 && p50 != null && (
-                  <figure className="m-0 mt-10">
-                    <RunStrip fulls={strip} p50={p50} className="hidden md:block" />
-                    <RunStrip fulls={strip} p50={p50} W={340} H={150} className="block md:hidden" />
-                    <figcaption className="mt-3 text-sm text-text-muted">
-                      Each bar is one recorded run, in order. The amber line is the median, {fmtMs(p50)} ms.
-                    </figcaption>
-                  </figure>
+                  <>
+                    <figure className="m-0 mt-10 hidden md:block">
+                      <RunStrip fulls={strip} p50={p50} />
+                      <figcaption className="mt-3 text-sm text-text-muted">
+                        Each bar is one recorded run, in order. The amber line is the median, {fmtMs(p50)} ms.
+                      </figcaption>
+                    </figure>
+                    {/* Phones: the strip sits behind a small disclosure */}
+                    <Disclosure className="mt-6 md:hidden" label={`Show the ${strip.length} runs as bars`}>
+                      <figure className="m-0 pt-2 pb-1">
+                        <RunStrip fulls={strip} p50={p50} W={340} H={150} />
+                        <figcaption className="mt-3 text-sm text-text-muted">
+                          Each bar is one recorded run, in order. The amber line is the median, {fmtMs(p50)} ms.
+                        </figcaption>
+                      </figure>
+                    </Disclosure>
+                  </>
                 )}
               </>
             )}
@@ -197,15 +221,14 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
           </Disclosure>
         )}
 
-        <p className="mt-6 mb-0 max-w-measure text-sm text-text-faint">
-          Full = skew sent → vault swap log seen (client-observed: ±50 ms in recorded runs, ±150 ms in your browser, plus public-RPC lag).
-          On-chain = Base blocks from the market move to the swap × 200 ms (exact). Keeper = a polling keeper bot on an identical vault, same
-          market move. Method and the keeper comparison:{" "}
-          <TextLink href={doc("docs/LATENCY.md")} target="_blank" rel="noreferrer">
-            LATENCY.md
-          </TextLink>
-          .
+        <p className="mt-6 mb-0 hidden max-w-measure text-sm text-text-faint md:block">
+          <MethodNote />
         </p>
+        <Disclosure className="mt-2 md:hidden" label="How these are measured">
+          <p className="m-0 pb-2 text-sm text-text-muted">
+            <MethodNote />
+          </p>
+        </Disclosure>
       </Container>
     </section>
   );

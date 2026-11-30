@@ -8,8 +8,8 @@ export function Closing() {
     <section aria-labelledby="closing-h" className="mt-section-sm bg-paper py-section-sm text-paper-ink md:mt-section-md md:py-section-lg lg:mt-section-lg">
       <Container>
         <p className="label m-0 text-paper-ink">One press · three linked transactions · two chains</p>
-        <h2 id="closing-h" className="mt-5 mb-0 max-w-[14ch] font-display text-display-xl">
-          Push the pool. Watch it come back.
+        <h2 id="closing-h" className="mt-5 mb-0 font-display text-display-xl">
+          <span className="block">Push the pool.</span> <span className="block">Watch it come back.</span>
         </h2>
         <div className="mt-10">
           <ButtonLink href="#skew" onClick={jumpToSkew} size="lg" icon="arrow-right" className="border-paper-ink">
