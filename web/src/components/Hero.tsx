@@ -2,6 +2,14 @@ import type { LiveRun, Recovery, StateResponse } from "../lib/types";
 import { explorer, code } from "../lib/links";
 import { fmtMs, short, pct } from "../lib/format";
 import { DECISION_LABEL } from "../../shared/abi";
+import { Container, Grid } from "../ui/layout";
+import { Label } from "../ui/Label";
+import { Button, TextLink } from "../ui/Button";
+import { Icon } from "../ui/Icon";
+import { Dial, DialMark } from "../ui/Dial";
+
+/** One full turn of the hero dial, in ms. The loop's p95 in the browser is under 4 s, so 5 s keeps the hand readable. */
+const DIAL_MS = 5000;
 
 type Props = {
   run: LiveRun | null;
@@ -40,34 +48,31 @@ function Node(p: {
   ms?: number;
   msLabel?: string;
 }) {
-  const ring =
-    p.state === "done"
-      ? "border-accent"
-      : p.state === "skipped"
-        ? "border-negative"
-        : p.state === "waiting"
-          ? "border-line waiting"
-          : "border-line";
+  // One ledger column per leg. Amber only while a leg is in progress (live); done is positive, skipped negative.
+  const bar =
+    p.state === "waiting" ? "border-accent" : p.state === "done" ? "border-text-muted" : p.state === "skipped" ? "border-negative" : "border-line";
   return (
-    <li className={`relative flex-1 min-w-0 rounded-lg border bg-surface p-3 ${ring}`} aria-busy={p.state === "waiting"}>
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="text-xs text-text-muted">
-          <span className="num mr-1 text-accent">{p.n}</span>
-          {p.title}
+    <li className={`min-w-0 border-t-2 pt-4 ${bar}`} aria-busy={p.state === "waiting"}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="label text-text-faint">
+          <span className="text-text">{p.n}</span> · {p.chain}
         </span>
-        <span className="text-[11px] text-text-muted truncate">{p.chain}</span>
+        {p.state === "waiting" && <DialMark size={16} spinning className="waiting-mark" />}
+        {p.state === "done" && <Icon name="check" className="text-positive" />}
+        {p.state === "skipped" && <Icon name="alert" className="text-negative" />}
       </div>
-      <div className="mt-2 min-h-[1.25rem] num text-sm">
+      <h3 className="mt-2 mb-0 text-body font-medium">{p.title}</h3>
+      <div className="num mt-3 min-h-6 text-[15px]">
         {p.tx ? (
-          <a className="underline decoration-line underline-offset-2 hover:decoration-text" href={p.href} target="_blank" rel="noreferrer">
+          <a className="link link-inline" href={p.href} target="_blank" rel="noreferrer">
             {short(p.tx, 8, 6)}
           </a>
         ) : (
-          <span className="text-text-muted">{p.state === "waiting" ? "waiting…" : "—"}</span>
+          <span className="text-text-faint">{p.state === "waiting" ? "waiting…" : "–"}</span>
         )}
       </div>
-      <div className="mt-1 flex items-baseline justify-between gap-2 text-xs text-text-muted">
-        <span className="truncate">{p.detail ?? " "}</span>
+      <div className="mt-1 flex items-baseline justify-between gap-3 text-sm text-text-muted">
+        <span className="min-w-0 truncate">{p.detail ?? " "}</span>
         {p.ms !== undefined && (
           <span className="num shrink-0 text-text">
             {p.msLabel ?? "+"}
@@ -141,74 +146,181 @@ export function Hero(p: Props) {
   const guestDown = p.guest && !p.guest.available;
   const canClick = p.deployed && !p.loading && !p.busy && p.cooldownLeft <= 0 && !guestDown;
 
-  return (
-    <section aria-labelledby="loop-title" className="mx-auto max-w-5xl px-4 pt-8 pb-6 sm:pt-12">
-      <p className="font-display text-3xl leading-tight sm:text-5xl">The right second, every time.</p>
-      <h1 id="loop-title" className="mt-3 max-w-2xl text-base text-text-muted sm:text-lg">
-        Kairos rebalances your vault in the second it drifts, with no keeper. Push the pool out of line and watch a
-        Reactive contract on Lasna decide, then call back to the vault, which swaps on a real Uniswap V2 pair.
-      </h1>
+  const guestNote = guestDown && !p.message;
+  // API messages: a failed send or a 5xx is a real failure (red); a rate limit or cooldown note is not.
+  const messageIsFailure = !!p.message?.fallback;
 
-      {p.recovery?.undelivered && !p.busy && (
-        <p role="status" className="mt-3 mb-0 text-sm font-medium text-negative" data-testid="status-line">
-          ▲ Last callback not delivered by Reactive ·{" "}
-          {p.outOfBand ? "vault out of band" : "vault in band via a later pool move, not a rebalance"}
-        </p>
-      )}
-      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-stretch">
-        <div id="skew-panel" tabIndex={-1} className="flex shrink-0 flex-col gap-2 lg:w-56">
-          <button
-            id="skew"
-            type="button"
-            onClick={p.onSkew}
-            disabled={!canClick}
-            className="btn-accent h-14 rounded-lg px-6 text-lg font-medium disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {p.loading
-              ? "Loading…"
-              : p.busy || p.guest?.reason === "in-flight"
-                ? "Loop running…"
-                : guestDown
-                  ? "Guest button resting"
-                  : p.cooldownLeft > 0
-                    ? `Ready in ${p.cooldownLeft} s`
-                    : "Skew the pool"}
-          </button>
-          <p className="text-xs text-text-muted">
-            Moves the kETH price 8% past its anchor with a real swap. No wallet, no signup: a throwaway relayer pays the testnet gas.
-          </p>
-          <p className="text-xs text-text-muted" data-testid="guest-limits">
-            Guest button limits are enforced by this site&apos;s API, not the contract: one skew per 20 s for everyone, one loop
-            at a time. The Skewer contract&apos;s own cooldown is 10 s, for any wallet.
-          </p>
-          {guestDown && !p.message && (
-            <p role="status" className="text-sm text-negative" data-testid="guest-status">
-              {p.guest!.message}{" "}
-              {p.guest!.reason.startsWith("relayer") && p.skewerAddr ? (
+  return (
+    <section aria-labelledby="hero-title">
+      <Container className="pt-12 pb-section-sm md:pt-section-sm lg:pt-24">
+        <Grid className="gap-y-10 md:gap-y-12">
+          {/* 1. Intro: columns 1 to 7 */}
+          <div className="col-span-12 md:col-span-7 md:row-start-1">
+            <Label>Kairos Vault / Base Sepolia · Lasna</Label>
+            <h1 id="hero-title" className="mt-5 mb-0 max-w-[14ch] font-display text-h1">
+              The right second, every time.
+            </h1>
+            <p className="mt-6 mb-0 max-w-measure text-body-l text-text-muted">
+              One press pushes the kETH price 8% past its anchor with a real swap. A contract on Reactive Lasna decides, and the
+              vault swaps back on a real Uniswap V2 pair. No keeper.
+            </p>
+            {p.recovery?.undelivered && !p.busy && (
+              <p role="status" className="mt-6 mb-0 flex items-start gap-2 text-negative" data-testid="status-line">
+                <Icon name="alert" className="mt-0.5" />
+                <span>
+                  Last callback not delivered by Reactive ·{" "}
+                  {p.outOfBand ? "vault out of band" : "vault in band via a later pool move, not a rebalance"}
+                </span>
+              </p>
+            )}
+          </div>
+
+          {/* 2. The dial: columns 8 to 12. On phones it sits right under the intro so the figure is above the fold. */}
+          <div className="col-span-12 md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:self-center" aria-live="polite">
+            <Dial value={(full ?? 0) / DIAL_MS} size="min(100%, 380px)" className="max-md:w-[min(72vw,260px)]!">
+              {p.loading ? (
                 <>
-                  Meanwhile, anyone with a wallet can still run a real loop:{" "}
-                  <a className="underline" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
-                    call skew() on Basescan
-                  </a>
-                  . The latest completed loop is shown below.
+                  <DialMark spinning label="Loading" />
+                  <span className="mt-3 text-sm text-text-muted">loading the live loop…</span>
                 </>
               ) : (
-                <>Every recorded run, with all three hashes, is in the latency table below.</>
+                <>
+                  <Label>{live ? "This loop" : rec ? "Last recorded run" : "Last loop on-chain"}</Label>
+                  <span className="num mt-2 font-medium leading-none" data-testid="full-ms">
+                    {full !== undefined ? (
+                      <>
+                        <span className="text-[clamp(2.5rem,6vw,3.5rem)]">{fmtMs(full)}</span>
+                        <span className="ml-1.5 text-lg text-text-muted">ms</span>
+                      </>
+                    ) : live ? (
+                      <span className="text-4xl">…</span>
+                    ) : (
+                      <span className="text-3xl text-text-muted">n/a</span>
+                    )}
+                  </span>
+                  <span className="label mt-2 text-text-faint">{live ? "live, timed here" : "not live"}</span>
+                </>
               )}
+            </Dial>
+            <p className="mt-4 mb-0 max-w-[44ch] text-sm text-text-muted">
+              {p.loading ? " " : fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}
             </p>
-          )}
-          {p.skewerAddr && (
-            <a className="text-xs underline underline-offset-2 text-text-muted hover:text-text" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
-              Or trigger it yourself on Basescan → skew()
-            </a>
-          )}
-        </div>
+            <p className="label mt-2 mb-0 text-text-faint">One turn of the dial = {DIAL_MS / 1000} s</p>
+            {rec && !live && canClick && (
+              <p className="label mt-3 mb-0 text-text-muted" data-testid="recorded-badge">
+                For a live one, press “Skew the pool”
+              </p>
+            )}
+          </div>
 
-        <div className="min-w-0 flex-1">
-          <ol className="flex flex-col gap-2 sm:flex-row" aria-label="The loop: origin, react, callback">
+          {/* 3. Actions: columns 1 to 7 */}
+          <div id="skew-panel" tabIndex={-1} className="col-span-12 flex flex-col items-start gap-4 outline-none md:col-span-7 md:row-start-2">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Button id="skew" size="lg" onClick={p.onSkew} disabled={!canClick}>
+                {p.loading
+                  ? "Loading…"
+                  : p.busy || p.guest?.reason === "in-flight"
+                    ? "Loop running…"
+                    : guestDown
+                      ? "Guest button resting"
+                      : p.cooldownLeft > 0
+                        ? `Ready in ${p.cooldownLeft} s`
+                        : "Skew the pool"}
+              </Button>
+              {p.skewerAddr && (
+                <TextLink variant="quiet" external href={explorer.baseWrite(p.skewerAddr)} className="inline-flex min-h-11 items-center">
+                  Or trigger it yourself on Basescan
+                </TextLink>
+              )}
+            </div>
+            <p className="m-0 max-w-measure text-sm text-text-muted">
+              No wallet, no signup: a throwaway relayer pays the testnet gas.
+            </p>
+            <p className="m-0 max-w-measure text-sm text-text-faint" data-testid="guest-limits">
+              Guest button limits are enforced by this site&apos;s API, not the contract: one skew per 20 s for everyone, one loop at a
+              time. The Skewer contract&apos;s own cooldown is 10 s, for any wallet.
+            </p>
+            {guestNote && (
+              <div role="status" className="max-w-measure border-l border-line pl-4" data-testid="guest-status">
+                <Label tone="muted">Guest button</Label>
+                <p className="mt-1 mb-0 text-sm text-text-muted">
+                  {p.guest!.message}{" "}
+                  {p.guest!.reason.startsWith("relayer") && p.skewerAddr ? (
+                    <>
+                      Meanwhile, anyone with a wallet can still run a real loop:{" "}
+                      <TextLink href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
+                        call skew() on Basescan
+                      </TextLink>
+                      . The latest completed loop is shown here.
+                    </>
+                  ) : (
+                    <>Every recorded run, with all three hashes, is in the latency table below.</>
+                  )}
+                </p>
+              </div>
+            )}
+            {p.message && (
+              <p role="status" className={`m-0 max-w-measure text-sm ${messageIsFailure ? "text-negative" : "text-text-muted"}`}>
+                {p.message.text}
+                {p.message.secondsLeft ? ` (${p.message.secondsLeft} s)` : ""}
+                {p.message.fallback && p.skewerAddr && (
+                  <>
+                    {" "}
+                    <TextLink href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
+                      Use skew() on Basescan
+                    </TextLink>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+        </Grid>
+
+        {overdue && !p.busy && (
+          <div role="status" className="mt-10 max-w-3xl border-l-2 border-negative bg-surface p-5" data-testid="callback-overdue">
+            <p className="m-0 flex items-start gap-2 font-medium text-negative">
+              <Icon name="alert" className="mt-0.5" />
+              {overdueOut
+                ? "Vault out of band: the last rebalance callback was not delivered."
+                : `The last rebalance callback${reqAt ? ` (requested ${reqAt})` : ""} was not delivered.`}
+            </p>
+            <p className="mt-2 mb-0 text-sm text-text-muted">
+              Kairos decided on Lasna and requested the callback, but the Reactive Network has not relayed it to Base Sepolia
+              (a testnet relay problem, not a vault revert: no debt, funds are fine).{" "}
+              {overdueOut
+                ? "The request times out after 20 s, so the next pool update asks again."
+                : `The vault reads in band only because a later pool move pushed the price back, not because Kairos rebalanced${
+                    p.rebalanceCount !== undefined ? ` (rebalances still ${p.rebalanceCount})` : ""
+                  }.`}
+              {p.recovery?.relayStalled ? " Reactive has sent no callbacks to Base Sepolia for 5+ minutes, so the guest button rests until deliveries resume." : ""}
+            </p>
+            {p.recovery?.canRetry && p.onRetry && (
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <Button variant="secondary" icon="swap" onClick={p.onRetry}>
+                  Retry the callback
+                </Button>
+                <span className="text-sm text-text-faint">Re-emits the pair&apos;s Sync (pair.sync(), no price move) so react() requests it again.</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* The loop: three linked transactions, one ledger row */}
+        <div id="loop" tabIndex={-1} className="mt-section-sm outline-none">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 className="m-0 font-display text-h3">The loop</h2>
+            <p className="m-0 text-sm text-text-faint">
+              Linked on-chain by the skew tx hash: react() reads it from the log and passes it in the{" "}
+              <TextLink href={code("payloadAddress0")} target="_blank" rel="noreferrer">
+                callback payload
+              </TextLink>
+              .
+            </p>
+          </div>
+          <ol className="m-0 mt-6 grid list-none grid-cols-1 gap-x-gutter gap-y-8 p-0 md:grid-cols-3" aria-label="The loop: origin, react, callback">
             <Node
-              n="①"
-              title="Origin · market move"
+              n="01"
+              title="Market move"
               chain="Base Sepolia"
               state={waiting(live ? !!s?.origin : !!originTx)}
               tx={originTx}
@@ -218,8 +330,8 @@ export function Hero(p: Props) {
               msLabel=""
             />
             <Node
-              n="②"
-              title="React · policy decision"
+              n="02"
+              title="Policy decision"
               chain="Reactive Lasna"
               state={reactCode !== undefined && reactCode !== 9 ? "skipped" : waiting(!!reactTx)}
               tx={reactTx}
@@ -234,8 +346,8 @@ export function Hero(p: Props) {
               ms={legReact}
             />
             <Node
-              n="③"
-              title="Callback · vault swap"
+              n="03"
+              title="Vault swap"
               chain="Base Sepolia"
               state={
                 cb?.kind === "skipped" || undelivered
@@ -259,77 +371,8 @@ export function Hero(p: Props) {
               msLabel={live && p.run?.sameTick ? "①→③ +" : undefined}
             />
           </ol>
-
-          {rec && !live && (
-            <p className="mt-3 mb-0 text-xs font-medium uppercase tracking-wide text-text-muted" data-testid="recorded-badge">
-              Last recorded run · press “Skew the pool” for a live one
-            </p>
-          )}
-          <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-1" aria-live="polite">
-            <span className="num text-5xl font-medium leading-none sm:text-6xl" data-testid="full-ms">
-              {full !== undefined ? (
-                <>
-                  {fmtMs(full)}
-                  <span className="ml-2 text-2xl text-text-muted">ms</span>
-                </>
-              ) : live || p.loading ? (
-                "…"
-              ) : (
-                <span className="text-3xl text-text-muted sm:text-4xl">n/a</span>
-              )}
-            </span>
-            <span className="text-sm text-text-muted">{p.loading ? "loading the live loop…" : fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}</span>
-          </div>
-          {p.message && (
-            <p role="status" className="mt-3 text-sm text-negative">
-              {p.message.text}
-              {p.message.secondsLeft ? ` (${p.message.secondsLeft} s)` : ""}
-              {p.message.fallback && p.skewerAddr && (
-                <>
-                  {" "}
-                  <a className="underline" href={explorer.baseWrite(p.skewerAddr)} target="_blank" rel="noreferrer">
-                    Use skew() on Basescan
-                  </a>
-                </>
-              )}
-            </p>
-          )}
-          {overdue && !p.busy && (
-            <div role="status" className="mt-3 rounded-lg border border-negative p-3 text-sm" data-testid="callback-overdue">
-              <p className="m-0 font-medium text-negative">
-                {overdueOut
-                  ? "Vault out of band: the last rebalance callback was not delivered."
-                  : `The last rebalance callback${reqAt ? ` (requested ${reqAt})` : ""} was not delivered.`}
-              </p>
-              <p className="mt-1 mb-0 text-text-muted">
-                Kairos decided on Lasna and requested the callback, but the Reactive Network has not relayed it to Base Sepolia
-                (a testnet relay problem, not a vault revert: no debt, funds are fine).{" "}
-                {overdueOut
-                  ? "The request times out after 20 s, so the next pool update asks again."
-                  : `The vault reads in band only because a later pool move pushed the price back, not because Kairos rebalanced${
-                      p.rebalanceCount !== undefined ? ` (rebalances still ${p.rebalanceCount})` : ""
-                    }.`}
-                {p.recovery?.relayStalled ? " Reactive has sent no callbacks to Base Sepolia for 5+ minutes, so the guest button rests until deliveries resume." : ""}
-              </p>
-              {p.recovery?.canRetry && p.onRetry && (
-                <>
-                  <button type="button" onClick={p.onRetry} className="mt-2 rounded-md border border-line px-3 py-1.5 text-sm font-medium">
-                    Retry the callback
-                  </button>
-                  <span className="ml-2 text-xs text-text-muted">Re-emits the pair&apos;s Sync (pair.sync(), no price move) so react() requests it again.</span>
-                </>
-              )}
-            </div>
-          )}
-          <p className="mt-2 text-xs text-text-muted">
-            The three legs are linked on-chain by the skew tx hash: react() reads it from the log and passes it in the{" "}
-            <a className="underline underline-offset-2" href={code("payloadAddress0")} target="_blank" rel="noreferrer">
-              callback payload
-            </a>
-            .
-          </p>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

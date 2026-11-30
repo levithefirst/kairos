@@ -136,6 +136,7 @@ body {
 .label {
   font-family: var(--font-mono);
   font-size: var(--text-label);
+  line-height: 1.5;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
