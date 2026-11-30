@@ -1,9 +1,56 @@
-import { Card } from "./Card";
 import type { LiveRun, RunsFile } from "../lib/types";
 import { explorer, doc } from "../lib/links";
 import { fmtMs, short, percentile } from "../lib/format";
+import { Container, Grid } from "../ui/layout";
+import { Label } from "../ui/Label";
+import { Stat } from "../ui/Stat";
+import { TextLink } from "../ui/Button";
+import { Disclosure } from "../ui/Disclosure";
 
 type Row = { key: string; label: string; origin: string; react: string | null; callback: string | null; a?: number | null; b?: number | null; full?: number | null; chainMs?: number | null; keeperMs?: number | null; ok: boolean };
+
+/** The recorded batch as thin bars, one per run in run order, with the median as an amber line. */
+function RunStrip({ fulls, p50, W = 640, H = 132, className = "" }: { fulls: { run: number; ms: number; ok: boolean }[]; p50: number; W?: number; H?: number; className?: string }) {
+  const PAD = { l: 44, r: 8, t: 14, b: 20 };
+  const max = Math.max(...fulls.map((f) => f.ms), p50) * 1.08;
+  const step = (W - PAD.l - PAD.r) / fulls.length;
+  const bw = Math.max(1.5, step * 0.55);
+  const y = (ms: number) => PAD.t + (1 - ms / max) * (H - PAD.t - PAD.b);
+  const lo = Math.min(...fulls.map((f) => f.ms));
+  const hi = Math.max(...fulls.map((f) => f.ms));
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className={`h-auto w-full ${className}`}
+      role="img"
+      aria-label={`${fulls.length} recorded runs, full loop from ${fmtMs(lo)} to ${fmtMs(hi)} ms, median ${fmtMs(p50)} ms.`}
+    >
+      <line x1={PAD.l} x2={W - PAD.r} y1={y(0)} y2={y(0)} stroke="var(--line)" />
+      {Array.from({ length: Math.floor(max / 1000) + 1 }, (_, i) => i * 1000).map((t) => (
+        <g key={t}>
+          {t > 0 && <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeDasharray="2 4" />}
+          <text x={PAD.l - 8} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--text-muted)" fontFamily="var(--font-mono)">
+            {fmtMs(t)}
+          </text>
+        </g>
+      ))}
+      {fulls.map((f, i) => (
+        <rect key={f.run} x={PAD.l + i * step + (step - bw) / 2} width={bw} y={y(f.ms)} height={y(0) - y(f.ms)} fill={f.ok ? "var(--text-muted)" : "var(--negative)"}>
+          <title>
+            run #{f.run}: {fmtMs(f.ms)} ms
+          </title>
+        </rect>
+      ))}
+      <line x1={PAD.l} x2={W - PAD.r} y1={y(p50)} y2={y(p50)} stroke="var(--accent)" strokeWidth="1.5" />
+      <text x={PAD.l} y={H - 4} fontSize="10" fill="var(--text-muted)" fontFamily="var(--font-mono)">
+        run #{fulls[0].run}
+      </text>
+      <text x={W - PAD.r} y={H - 4} textAnchor="end" fontSize="10" fill="var(--text-muted)" fontFamily="var(--font-mono)">
+        run #{fulls[fulls.length - 1].run}
+      </text>
+    </svg>
+  );
+}
 
 export function LatencyTable({ session, file }: { session: LiveRun[]; file: RunsFile | null }) {
   const rows: Row[] = [
@@ -35,82 +82,131 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
   ];
   // Header quotes the canonical batch numbers (docs/data/numbers.json via runs.json), never a mix with this session.
   const sum = file?.summary;
-  const fulls = (file?.runs ?? []).map((r) => r.legs.full).filter((x): x is number => typeof x === "number");
+  const recorded = file?.runs ?? [];
+  const fulls = recorded.map((r) => r.legs.full).filter((x): x is number => typeof x === "number");
   const p50 = sum?.full?.p50 ?? percentile(fulls, 50);
   const p95 = sum?.full?.p95 ?? percentile(fulls, 95);
+  const chainP50 = sum?.baseDeltaMs?.p50 ?? null;
+  const strip = recorded.filter((r) => typeof r.legs.full === "number").map((r) => ({ run: r.run, ms: r.legs.full as number, ok: r.ok }));
+  const first = recorded[0]?.at;
+  const last = recorded[recorded.length - 1]?.at;
+  const when = first && last ? `${first.slice(0, 10)}, ${first.slice(11, 16)} to ${last.slice(11, 16)} UTC` : null;
+  const total = sum?.total ?? fulls.length;
   const hash = (h: string | null, href: (x: string) => string) =>
     h ? (
-      <a className="underline decoration-line underline-offset-2" href={href(h)} target="_blank" rel="noreferrer">
+      <a className="link link-inline" href={href(h)} target="_blank" rel="noreferrer">
         {short(h, 6, 4)}
       </a>
     ) : (
-      "—"
+      "–"
     );
+
   return (
-    <Card
-      title="Latency"
-      id="latency"
-      right={
-        <span className="num text-sm">
-          p50 <strong>{fmtMs(p50)}</strong> · p95 <strong>{fmtMs(p95)}</strong> ms <span className="text-text-muted">({sum?.total ?? fulls.length} live runs)</span>
-        </span>
-      }
-    >
-      {rows.length === 0 ? (
-        <p className="text-sm text-text-muted">No recorded runs yet. They appear here after the first measured batch.</p>
-      ) : (
-        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <table className="w-full min-w-[720px] border-collapse text-sm">
-            <thead>
-              <tr className="text-left text-xs text-text-muted">
-                <th className="py-1.5 pr-2 font-medium">Run</th>
-                <th className="py-1.5 pr-2 font-medium">① Origin</th>
-                <th className="py-1.5 pr-2 font-medium">② React</th>
-                <th className="py-1.5 pr-2 font-medium">③ Callback</th>
-                <th className="py-1.5 pr-2 text-right font-medium">①→② ms</th>
-                <th className="py-1.5 pr-2 text-right font-medium">②→③ ms</th>
-                <th className="py-1.5 pr-2 text-right font-medium">Full ms</th>
-                <th className="py-1.5 pr-2 text-right font-medium">On-chain ms</th>
-                <th className="py-1.5 text-right font-medium">Keeper ms</th>
-              </tr>
-            </thead>
-            <tbody className="num">
-              {rows.map((r) => (
-                <tr key={r.key} className="border-t border-line">
-                  <td className="py-1.5 pr-2 font-sans">
-                    {r.ok ? "" : <span className="text-negative" aria-label="not a completed rebalance">▲ </span>}
-                    {r.label}
-                  </td>
-                  <td className="py-1.5 pr-2">{hash(r.origin, explorer.baseTx)}</td>
-                  <td className="py-1.5 pr-2">{hash(r.react, explorer.lasnaTx)}</td>
-                  <td className="py-1.5 pr-2">{hash(r.callback, explorer.baseTx)}</td>
-                  <td className="py-1.5 pr-2 text-right">{fmtMs(r.a)}</td>
-                  <td className="py-1.5 pr-2 text-right">{fmtMs(r.b)}</td>
-                  <td className="py-1.5 pr-2 text-right font-medium">{fmtMs(r.full)}</td>
-                  <td className="py-1.5 pr-2 text-right text-text-muted">{fmtMs(r.chainMs)}</td>
-                  <td className="py-1.5 text-right text-text-muted">{fmtMs(r.keeperMs)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {sum?.keeper?.p50 != null && p50 != null && (
-        <p className="mt-3 mb-0 text-sm" data-testid="keeper-line">
-          <strong>Keeper bot ≈ {((p50 - sum.keeper.p50) / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} s faster</strong>{" "}
-          <span className="num">(p50 {fmtMs(sum.keeper.p50)} ms vs {fmtMs(p50)} ms)</span>. It polls from a server with a hot key.
-          Kairos trades that second for no server, no hot key, and a policy that runs on-chain where anyone can audit it.
+    <section id="latency" aria-labelledby="latency-h" className="pt-section-md lg:pt-section-lg">
+      <Container>
+        <Grid className="gap-y-10">
+          <div className="col-span-12 lg:col-span-4">
+            <Label>Recorded batch, not live{when ? ` · ${when}` : ""}</Label>
+            <h2 id="latency-h" className="mt-4 mb-0 font-display text-h2">
+              Latency
+            </h2>
+            <p className="mt-6 mb-0 max-w-measure text-text-muted">
+              Full loop = skew sent to vault swap seen, measured by a script on {total} live testnet runs. Your own loops are timed by your
+              browser and added to the table below.
+            </p>
+          </div>
+          <div className="col-span-12 lg:col-span-8">
+            {rows.length === 0 ? (
+              <p className="m-0 text-text-muted">No recorded runs yet. They appear here after the first measured batch.</p>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-x-gutter gap-y-8 md:grid-cols-3">
+                  <Stat size="xl" label="Full loop, p50" value={fmtMs(p50)} unit="ms" className="col-span-2 md:col-span-1" />
+                  <Stat size="lg-fluid" label="Full loop, p95" value={fmtMs(p95)} unit="ms" />
+                  {chainP50 != null && <Stat size="lg-fluid" label="On-chain, p50" value={fmtMs(chainP50)} unit="ms" />}
+                </div>
+                {strip.length > 0 && p50 != null && (
+                  <figure className="m-0 mt-10">
+                    <RunStrip fulls={strip} p50={p50} className="hidden md:block" />
+                    <RunStrip fulls={strip} p50={p50} W={340} H={150} className="block md:hidden" />
+                    <figcaption className="mt-3 text-sm text-text-muted">
+                      Each bar is one recorded run, in order. The amber line is the median, {fmtMs(p50)} ms.
+                    </figcaption>
+                  </figure>
+                )}
+              </>
+            )}
+            {sum?.keeper?.p50 != null && p50 != null && (
+              <p className="mt-8 mb-0 max-w-measure" data-testid="keeper-line">
+                <strong className="font-medium">Keeper bot ≈ {((p50 - sum.keeper.p50) / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} s faster</strong>{" "}
+                <span className="num">(p50 {fmtMs(sum.keeper.p50)} ms vs {fmtMs(p50)} ms)</span>. It polls from a server with a hot key.
+                Kairos trades that second for no server, no hot key, and a policy that runs on-chain where anyone can audit it.
+              </p>
+            )}
+          </div>
+        </Grid>
+
+        {rows.length > 0 && (
+          <Disclosure
+            className="mt-10 border-t border-line pt-2"
+            label={
+              <span className="text-base">
+                All {recorded.length} runs{session.length ? ` and ${session.length} of yours` : ""}
+              </span>
+            }
+          >
+            <p className="label mt-2 mb-2 text-text-faint md:hidden" aria-hidden="true">
+              Scroll sideways for all columns
+            </p>
+            <div className="overflow-x-auto border-r border-line md:border-r-0" tabIndex={0} role="region" aria-label="All runs, table">
+              <table className="w-full min-w-[720px] border-collapse text-sm whitespace-nowrap">
+                <thead>
+                  <tr className="text-left">
+                    {["Run", "① Origin", "② React", "③ Callback"].map((h) => (
+                      <th key={h} className="label py-2 pr-3 font-normal text-text-faint">
+                        {h}
+                      </th>
+                    ))}
+                    {["①→② ms", "②→③ ms", "Full ms", "On-chain ms", "Keeper ms"].map((h) => (
+                      <th key={h} className="label py-2 pr-3 text-right font-normal text-text-faint last:pr-0">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="num">
+                  {rows.map((r) => (
+                    <tr key={r.key} className="border-t border-line">
+                      <td className="py-2 pr-3 font-sans">
+                        {r.ok ? "" : <span className="text-negative" aria-label="not a completed rebalance">▲ </span>}
+                        {r.label}
+                      </td>
+                      <td className="py-2 pr-3">{hash(r.origin, explorer.baseTx)}</td>
+                      <td className="py-2 pr-3">{hash(r.react, explorer.lasnaTx)}</td>
+                      <td className="py-2 pr-3">{hash(r.callback, explorer.baseTx)}</td>
+                      <td className="py-2 pr-3 text-right">{fmtMs(r.a)}</td>
+                      <td className="py-2 pr-3 text-right">{fmtMs(r.b)}</td>
+                      <td className="py-2 pr-3 text-right font-medium">{fmtMs(r.full)}</td>
+                      <td className="py-2 pr-3 text-right text-text-muted">{fmtMs(r.chainMs)}</td>
+                      <td className="py-2 text-right text-text-muted">{fmtMs(r.keeperMs)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Disclosure>
+        )}
+
+        <p className="mt-6 mb-0 max-w-measure text-sm text-text-faint">
+          Full = skew sent → vault swap log seen (client-observed: ±50 ms in recorded runs, ±150 ms in your browser, plus public-RPC lag).
+          On-chain = Base blocks from the market move to the swap × 200 ms (exact). Keeper = a polling keeper bot on an identical vault, same
+          market move. Method and the keeper comparison:{" "}
+          <TextLink href={doc("docs/LATENCY.md")} target="_blank" rel="noreferrer">
+            LATENCY.md
+          </TextLink>
+          .
         </p>
-      )}
-      <p className="mt-3 text-xs text-text-muted">
-        Full = skew sent → vault swap log seen (client-observed: ±50 ms in recorded runs, ±150 ms in your browser, plus public-RPC lag).
-        On-chain = Base blocks from the market move to the swap × 200 ms (exact). Keeper = a polling keeper bot on an identical vault, same market move.
-        Method and the keeper comparison:{" "}
-        <a className="underline" href={doc("docs/LATENCY.md")} target="_blank" rel="noreferrer">
-          LATENCY.md
-        </a>
-        .
-      </p>
-    </Card>
+      </Container>
+    </section>
   );
 }

@@ -1,4 +1,6 @@
 import { Card, Row } from "./Card";
+import { Icon } from "../ui/Icon";
+import { TextLink } from "../ui/Button";
 import type { StateResponse } from "../lib/types";
 import { fmtEth, ago } from "../lib/format";
 import { code } from "../lib/links";
@@ -7,8 +9,8 @@ type S = Extract<StateResponse, { ok: true }>;
 
 function Level({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
-    <span className={ok ? "" : "text-negative"}>
-      {!ok && <span aria-label="low">▲ </span>}
+    <span className={ok ? "" : "inline-flex items-center gap-1.5 text-negative"}>
+      {!ok && <Icon name="alert" label="low" />}
       {children}
     </span>
   );
@@ -21,7 +23,7 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
   const rTotal = Number(r.balance) + Number(r.reserves);
   const lastLoop = s.loops.find((l) => l.origin);
   return (
-    <Card title="Reserve health" id="health">
+    <Card title="Reserve health" id="health" level={3}>
       <dl className="m-0">
         <Row k="Vault callback funds (Base)" v={<Level ok={vTotal >= 0.003}>{fmtEth(String(vTotal), 5)} ETH</Level>} />
         <Row k="Vault debt at proxy" v={<Level ok={Number(v.debt) === 0}>{fmtEth(v.debt, 6)} ETH</Level>} />
@@ -49,12 +51,12 @@ export function HealthCard({ s, now }: { s: S; now: number }) {
             </span>
           }
         />
-        <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "—"} />
+        <Row k="Last loop" v={lastLoop?.origin ? ago(now - lastLoop.origin.timestamp) : "–"} />
       </dl>
-      <p className="mt-3 text-xs text-text-muted">
+      <p className="mt-4 mb-0 text-sm text-text-muted">
         Any debt blocks execution on Reactive. Both contracts expose a public{" "}
-        <a className="underline" href={code("vaultCoverDebt")} target="_blank" rel="noreferrer">coverDebt()</a> (
-        <a className="underline" href={code("reactiveCoverDebt")} target="_blank" rel="noreferrer">reactive</a>), and{" "}
+        <TextLink href={code("vaultCoverDebt")} target="_blank" rel="noreferrer">coverDebt()</TextLink> (
+        <TextLink href={code("reactiveCoverDebt")} target="_blank" rel="noreferrer">reactive</TextLink>), and{" "}
         <code className="num">scripts/health.ts</code> calls it when debt &gt; 0.
       </p>
     </Card>

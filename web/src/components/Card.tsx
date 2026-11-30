@@ -1,20 +1,25 @@
 import type { ReactNode } from "react";
-export function Card({ title, children, right, id }: { title: string; children: ReactNode; right?: ReactNode; id?: string }) {
+
+/** A plain surface panel: 1 px line, 6 px radius, no shadow. The title is a mono label heading. */
+export function Card({ title, children, right, id, level = 2 }: { title: string; children: ReactNode; right?: ReactNode; id?: string; level?: 2 | 3 }) {
+  const H = `h${level}` as "h2" | "h3";
   return (
-    <section id={id} className="min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-5" aria-labelledby={id ? `${id}-h` : undefined}>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id={id ? `${id}-h` : undefined} className="text-sm font-medium tracking-wide text-text-muted uppercase">
+    <section id={id} className="min-w-0 rounded-card border border-line bg-surface p-5 md:p-6" aria-labelledby={id ? `${id}-h` : undefined}>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <H id={id ? `${id}-h` : undefined} className="label m-0 font-normal text-text-faint">
           {title}
-        </h2>
+        </H>
         {right}
       </div>
       {children}
     </section>
   );
 }
+
+/** A ledger row: label on the left in muted text, value on the right in Plex Mono. */
 export function Row({ k, v, mono = true }: { k: ReactNode; v: ReactNode; mono?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line py-1.5 text-sm last:border-0">
+    <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-[15px] last:border-0">
       <dt className="text-text-muted">{k}</dt>
       <dd className={`m-0 text-right ${mono ? "num" : ""}`}>{v}</dd>
     </div>
