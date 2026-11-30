@@ -156,8 +156,9 @@ export function Hero(p: Props) {
         </p>
       )}
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-stretch">
-        <div className="flex shrink-0 flex-col gap-2 lg:w-56">
+        <div id="skew-panel" tabIndex={-1} className="flex shrink-0 flex-col gap-2 lg:w-56">
           <button
+            id="skew"
             type="button"
             onClick={p.onSkew}
             disabled={!canClick}

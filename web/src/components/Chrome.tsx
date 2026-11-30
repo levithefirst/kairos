@@ -1,11 +1,43 @@
-import { useEffect, useRef } from "react";
-import { explorer } from "../lib/links";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { explorer, REPO, doc } from "../lib/links";
 import type { Deployments } from "../../shared/loops";
-import { REPO } from "../lib/links";
+import { DialMark } from "../ui/Dial";
+import { ButtonLink, TextLink } from "../ui/Button";
+import { Icon } from "../ui/Icon";
+import { Container } from "../ui/layout";
+import { short } from "../lib/format";
 
-export function Header({ onJudge }: { onJudge: () => void }) {
-  // Publish the real header height as --header-h so the judge drawer opens exactly below it.
+/** Real sections on the page that the header can jump to. */
+const NAV = [
+  { href: "#band", label: "Band" },
+  { href: "#latency", label: "Latency" },
+  { href: "#how", label: "How it works" },
+];
+
+/** Scroll the skew button into view and focus it (or its panel while the button is resting). */
+export function jumpToSkew(e?: MouseEvent) {
+  const btn = document.getElementById("skew") as HTMLButtonElement | null;
+  const panel = document.getElementById("skew-panel");
+  if (!btn && !panel) return;
+  e?.preventDefault();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (btn ?? panel)!.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  const target = btn && !btn.disabled ? btn : panel;
+  target?.focus({ preventScroll: true });
+  history.replaceState(null, "", "#skew");
+}
+
+/**
+ * Fixed header. Transparent over the hero; after 40 px of scroll it takes the bg fill and a bottom hairline.
+ * Hides on scroll down, shows on scroll up. Never hides while the judge drawer is open or while focus is inside it.
+ */
+export function Header({ onJudge, judgeOpen }: { onJudge: () => void; judgeOpen: boolean }) {
   const ref = useRef<HTMLElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [focusInside, setFocusInside] = useState(false);
+
+  // Publish the real header height as --header-h (judge drawer top, page offset).
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -15,24 +47,101 @@ export function Header({ onJudge }: { onJudge: () => void }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        setScrolled(y > 40);
+        const h = ref.current?.offsetHeight ?? 64;
+        if (Math.abs(y - last) > 4) {
+          setHidden(y > last && y > h);
+          last = y;
+        }
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const isHidden = hidden && !judgeOpen && !focusInside;
+
   return (
-    <header ref={ref} className="border-b border-line">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-        <a href="/" className="flex items-center gap-2 text-xl font-medium tracking-tight no-underline" aria-label="Kairos home">
-          <img src="/brand/kairos-logo-small.jpg" alt="" width="28" height="28" className="rounded" />
-          kairos
+    <header
+      ref={ref}
+      data-scrolled={scrolled}
+      data-hidden={isHidden}
+      className="site-header fixed inset-x-0 top-0 z-50"
+      onFocus={() => setFocusInside(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
+      }}
+    >
+      <Container className="flex h-16 items-center justify-between gap-3 md:h-[72px]">
+        <a href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 text-text no-underline" aria-label="Kairos Vault, home">
+          <DialMark size={20} value={0.12} />
+          <span className="font-display text-[19px] leading-none tracking-[-0.01em] min-[420px]:text-xl md:text-2xl">Kairos Vault</span>
         </a>
-        <nav className="flex items-center gap-2 text-sm">
-          <button type="button" onClick={onJudge} className="rounded-md border border-line px-3 py-1.5">
-            Judge guide
+        <nav aria-label="Main" className="flex min-w-0 items-center gap-3 min-[420px]:gap-5 md:gap-8">
+          <ul className="m-0 hidden list-none items-center gap-8 p-0 lg:flex">
+            {NAV.map((n) => (
+              <li key={n.href}>
+                <TextLink variant="quiet" href={n.href} className="inline-flex min-h-11 items-center text-[15px]">
+                  {n.label}
+                </TextLink>
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={onJudge}
+            aria-expanded={judgeOpen}
+            aria-controls="judge-drawer"
+            className="link link-quiet inline-flex min-h-11 shrink-0 items-center text-[15px]"
+            aria-label="Judge guide"
+          >
+            <span className="hidden min-[420px]:inline">Judge guide</span>
+            <span className="min-[420px]:hidden" aria-hidden="true">
+              Guide
+            </span>
           </button>
+          <ButtonLink href="#skew" onClick={jumpToSkew} className="shrink-0 max-[419px]:px-3.5">
+            Run a live loop
+          </ButtonLink>
         </nav>
-      </div>
+      </Container>
     </header>
   );
 }
 
-export function Footer({ d }: { d: Deployments | null }) {
+/** Copy an address to the clipboard; the icon turns into a check for 1.5 s. */
+function CopyButton({ value, name }: { value: string; name: string }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const t = setTimeout(() => setDone(false), 1500);
+    return () => clearTimeout(t);
+  }, [done]);
+  return (
+    <button
+      type="button"
+      onClick={() => navigator.clipboard?.writeText(value).then(() => setDone(true), () => {})}
+      className="inline-flex size-11 shrink-0 items-center justify-center text-text-muted transition-colors hover:text-text"
+      aria-label={done ? `${name} address copied` : `Copy ${name} address`}
+    >
+      <Icon name={done ? "check" : "copy"} className={done ? "text-positive" : undefined} />
+    </button>
+  );
+}
+
+export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: number }) {
   const b = d?.baseSepolia;
   const rows: [string, string | undefined, "base" | "lasna"][] = [
     ["KairosVault", b?.vault, "base"],
@@ -43,35 +152,109 @@ export function Footer({ d }: { d: Deployments | null }) {
     ["kETH", b?.kETH, "base"],
     ["kUSD", b?.kUSD, "base"],
   ];
+  const cols: { h: string; links: { label: string; href: string; ext?: boolean }[] }[] = [
+    {
+      h: "This page",
+      links: [
+        { label: "The live loop", href: "#loop-title" },
+        { label: "Band", href: "#band" },
+        { label: "Latency", href: "#latency" },
+        { label: "How it works", href: "#how" },
+        { label: "Decisions", href: "#decisions" },
+      ],
+    },
+    {
+      h: "Read",
+      links: [
+        { label: "Source code", href: REPO, ext: true },
+        { label: "Architecture", href: doc("docs/ARCHITECTURE.md"), ext: true },
+        { label: "Latency method", href: doc("docs/LATENCY.md"), ext: true },
+        { label: "Judge guide", href: doc("docs/JUDGE-GUIDE.md"), ext: true },
+        { label: "Self-audit", href: doc("docs/SELF-AUDIT.md"), ext: true },
+      ],
+    },
+  ];
+
   return (
-    <footer className="mt-10 border-t border-line">
-      <div className="mx-auto max-w-5xl px-4 py-6 text-sm text-text-muted">
-        <p className="m-0 text-text">Testnet demo on Base Sepolia + Reactive Lasna. Demo tokens have no value. Not financial advice.</p>
-        {b && (
-          <dl className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-2">
-            {rows.map(([name, addr, chain]) =>
-              addr ? (
-                <div key={name} className="flex items-baseline justify-between gap-2">
-                  <dt>{name}</dt>
-                  <dd className="m-0 num text-xs">
-                    <a className="underline" href={chain === "base" ? explorer.baseAddr(addr) : explorer.lasnaAddr(addr)} target="_blank" rel="noreferrer">
-                      {addr.slice(0, 8)}…{addr.slice(-6)}
-                    </a>{" "}
-                    <a className="ml-1 rounded border border-line px-1" href={explorer.sourcify(chain === "base" ? 84532 : 5318007, addr)} target="_blank" rel="noreferrer">
-                      Sourcify
-                    </a>
-                  </dd>
-                </div>
-              ) : null,
+    <footer className="mt-section-md overflow-hidden border-t border-line lg:mt-section-lg">
+      <h2 className="sr-only">Kairos Vault</h2>
+      <Container className="pt-section-sm md:pt-section-md">
+        <div className="grid grid-cols-12 gap-x-gutter gap-y-12">
+          <div className="col-span-12 lg:col-span-4">
+            <p className="m-0 max-w-[28ch] font-display text-h3 leading-snug">Chronos is clock time. Kairos is the right second.</p>
+            {baseBlock !== undefined && (
+              <p className="num mt-6 mb-0 flex items-center gap-2 text-sm text-text-muted" data-testid="footer-live">
+                <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
+                <span title="Read from Base Sepolia every 5 s">Live · Base Sepolia block {baseBlock.toLocaleString("en-US")}</span>
+              </p>
             )}
-          </dl>
-        )}
-        <p className="mt-4">
-          <a className="underline" href={REPO} target="_blank" rel="noreferrer">
-            Source
-          </a>{" "}
-          · Built for the Reactive Omni Buildathon, track Every Second Counts. MIT licence.
+          </div>
+
+          {cols.map((c) => (
+            <nav key={c.h} aria-label={c.h} className="col-span-6 lg:col-span-2">
+              <h3 className="label m-0 font-normal text-text-faint">{c.h}</h3>
+              <ul className="m-0 mt-4 list-none p-0">
+                {c.links.map((l) => (
+                  <li key={l.label}>
+                    <TextLink variant="quiet" href={l.href} external={l.ext} className="inline-flex min-h-11 items-center">
+                      {l.label}
+                    </TextLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+
+          {b && (
+            <div className="col-span-12 lg:col-span-4" id="contracts">
+              <h3 className="label m-0 font-normal text-text-faint">Contracts · verified on Sourcify</h3>
+              <dl className="m-0 mt-4 border-t border-line">
+                {rows.map(([name, addr, chain]) =>
+                  addr ? (
+                    <div key={name} className="flex items-center justify-between gap-3 border-b border-line">
+                      <dt className="min-w-0 truncate py-2 text-sm text-text-muted" title={name}>
+                        {name}
+                      </dt>
+                      <dd className="m-0 flex shrink-0 items-center">
+                        <a
+                          className="link link-inline num inline-flex min-h-11 items-center text-sm"
+                          href={chain === "base" ? explorer.baseAddr(addr) : explorer.lasnaAddr(addr)}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`${name} on ${chain === "base" ? "Basescan" : "Reactscan"}: ${addr}`}
+                        >
+                          {short(addr, 6, 4)}
+                        </a>
+                        <CopyButton value={addr} name={name} />
+                        <a
+                          className="label inline-flex min-h-11 items-center pl-1 text-text-faint hover:text-text"
+                          href={explorer.sourcify(chain === "base" ? 84532 : 5318007, addr)}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`${name} source on Sourcify`}
+                        >
+                          Sourcify
+                        </a>
+                      </dd>
+                    </div>
+                  ) : null,
+                )}
+              </dl>
+            </div>
+          )}
+        </div>
+
+        <p className="mt-16 mb-0 max-w-measure text-sm text-text-faint">
+          Testnet demo on Base Sepolia and Reactive Lasna. Demo tokens have no value. Not financial advice. Built for the Reactive
+          Omni Buildathon, track Every Second Counts. MIT licence.
         </p>
+      </Container>
+
+      {/* Display wordmark, cropped by the bottom edge. Decorative: the sr-only heading above names the footer. */}
+      <div className="footer-mark" aria-hidden="true">
+        <Container>
+          <span className="block whitespace-nowrap font-display text-display-xl">Kairos Vault</span>
+        </Container>
       </div>
     </footer>
   );

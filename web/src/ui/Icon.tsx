@@ -9,8 +9,12 @@ for (const [path, svg] of Object.entries(files)) {
 
 export type IconName = "arrow-right" | "arrow-up-right" | "alert" | "swap" | "close" | "plus" | "copy" | "check";
 
+/** Alert and swap carry more detail and are always shown at 20 px; the rest default to 16 px. */
+const ALWAYS_20: IconName[] = ["alert", "swap"];
+
 /** Decorative by default (aria-hidden). Pass `label` when the icon is the only content of a control. */
-export function Icon({ name, size = 16, label, className = "" }: { name: IconName; size?: 16 | 20; label?: string; className?: string }) {
+export function Icon({ name, size, label, className = "" }: { name: IconName; size?: 16 | 20; label?: string; className?: string }) {
+  size = ALWAYS_20.includes(name) ? 20 : (size ?? 16);
   return (
     <svg
       viewBox="0 0 24 24"

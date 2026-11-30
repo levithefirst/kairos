@@ -29,7 +29,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <button ref={ref} type={type} className={`btn btn-${variant} btn-${size} ${className}`} {...rest}>
       <Roll>{children}</Roll>
-      {icon && <Icon name={icon} size={size === "lg" ? 20 : 16} className="btn-icon" />}
+      {icon && <Icon name={icon} size={size === "lg" ? 20 : undefined} className="btn-icon" />}
     </button>
   );
 });
@@ -46,7 +46,7 @@ export function ButtonLink({
   return (
     <a className={`btn btn-${variant} btn-${size} ${className}`} {...rest}>
       <Roll>{children}</Roll>
-      {icon && <Icon name={icon} size={size === "lg" ? 20 : 16} className="btn-icon" />}
+      {icon && <Icon name={icon} size={size === "lg" ? 20 : undefined} className="btn-icon" />}
     </a>
   );
 }
