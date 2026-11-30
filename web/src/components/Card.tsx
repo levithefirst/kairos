@@ -16,8 +16,18 @@ export function Card({ title, children, right, id, level = 2 }: { title: string;
   );
 }
 
-/** A ledger row: label on the left in muted text, value on the right in Plex Mono. */
-export function Row({ k, v, mono = true }: { k: ReactNode; v: ReactNode; mono?: boolean }) {
+/**
+ * A ledger row: label on the left in muted text, value on the right in Plex Mono.
+ * `stack` puts a long value on its own line under the label: left aligned on phones, right aligned from md up.
+ */
+export function Row({ k, v, mono = true, stack = false }: { k: ReactNode; v: ReactNode; mono?: boolean; stack?: boolean }) {
+  if (stack)
+    return (
+      <div className="border-b border-line py-2.5 text-[15px] last:border-0">
+        <dt className="text-text-muted">{k}</dt>
+        <dd className={`m-0 mt-1 text-left md:text-right ${mono ? "num" : ""}`}>{v}</dd>
+      </div>
+    );
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 text-[15px] last:border-0">
       <dt className="text-text-muted">{k}</dt>

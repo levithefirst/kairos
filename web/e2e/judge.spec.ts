@@ -99,3 +99,21 @@ test("no placeholder strings on the page, and every button is at least 44 px tal
   const heights = await page.$$eval(".btn", (els) => els.map((e) => [e.textContent?.trim().slice(0, 40), e.getBoundingClientRect().height] as const));
   for (const [label, h] of heights) expect(h, `button "${label}"`).toBeGreaterThanOrEqual(44);
 });
+
+test("skip link is off screen until focused, visible when focused", async ({ page }) => {
+  await page.goto("/");
+  const skip = page.getByRole("link", { name: "Skip to the loop" });
+  const offScreen = async () => {
+    const b = await skip.boundingBox();
+    return !b || b.y + b.height <= 0;
+  };
+  expect(await offScreen()).toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  const b = await skip.boundingBox();
+  expect(b!.y).toBeGreaterThanOrEqual(0);
+  expect(b!.y + b!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await page.keyboard.press("Tab");
+  await expect(skip).not.toBeFocused();
+  await expect.poll(offScreen).toBe(true);
+});
