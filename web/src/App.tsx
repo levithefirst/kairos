@@ -70,11 +70,11 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <a href="#loop-title" className="sr-only focus:not-sr-only">
+      <a href="#loop-title" className="skip-link">
         Skip to the loop
       </a>
-      <Header onJudge={() => setJudge((j) => !j)} />
-      <main>
+      <Header onJudge={() => setJudge((j) => !j)} judgeOpen={judge} />
+      <main className="pt-[var(--header-h,64px)]">
         <Hero
           run={heroRun}
           busy={live.busy}
@@ -144,7 +144,7 @@ export default function App() {
           <Decisions reactive={d?.lasna.reactive} loops={s?.loops ?? []} />
         </div>
       </main>
-      <Footer d={d} />
+      <Footer d={d} baseBlock={s?.baseBlock} />
       <JudgeDrawer open={judge} onClose={closeJudge} d={d} loop={s?.loops.find((l) => l.callback)} recorded={runsFile?.runs.find((r) => r.run === 7)} />
     </div>
   );

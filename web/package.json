@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build && node -e \"if(require('fs').existsSync('dist/preview.html'))throw new Error('preview.html must not ship')\"",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/check-dist.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.api.json",
     "e2e": "playwright test"
