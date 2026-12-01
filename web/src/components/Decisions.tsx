@@ -22,10 +22,10 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
         <Grid className="gap-y-5 md:gap-y-8">
           <div className="col-span-12 lg:col-span-4">
             <Label>PolicyDecision codes · Lasna</Label>
-            <h2 id="decisions-h" className="mt-3 mb-0 font-display text-h2 md:mt-4">
+            <h2 id="decisions-h" className="mt-3 mb-0 font-display text-h2 md:mt-4" data-reveal="heading">
               What the reactive contract decides
             </h2>
-            <p className="mt-4 mb-0 max-w-measure text-text-muted md:mt-6">
+            <p className="mt-4 mb-0 max-w-measure text-text-muted md:mt-6" data-reveal="text">
               Every Sync from the pair produces exactly one <code className="num text-text">PolicyDecision(originTx, code, weightBps)</code> event
               on Lasna, so the policy is auditable on Reactscan
               {reactive && (

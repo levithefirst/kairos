@@ -100,10 +100,10 @@ export function Honesty() {
         <Grid className="gap-y-8">
           <div className="col-span-12 lg:col-span-6">
             <Label>Moving parts, fees, risks</Label>
-            <h2 id="money-h" className="mt-4 mb-0 font-display text-h2">
+            <h2 id="money-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
               How the money moves
             </h2>
-            <p className="mt-5 mb-0 max-w-measure text-text-muted">
+            <p className="mt-5 mb-0 max-w-measure text-text-muted" data-reveal="text">
               Two chains. No server holds a key to your tokens. Sources: the{" "}
               <TextLink href={doc("README.md")} target="_blank" rel="noreferrer">
                 README

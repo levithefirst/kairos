@@ -5,6 +5,7 @@ import { explorer } from "../lib/links";
 import { fmtMs, pct, short } from "../lib/format";
 import { Container } from "../ui/layout";
 import { CopyButton } from "../ui/CopyButton";
+import { CountUp } from "../ui/CountUp";
 
 type S = Extract<StateResponse, { ok: true }>;
 
@@ -36,7 +37,11 @@ export function ProofStrip({ s, d, runs, ethIsToken0 }: { s: S | null; d: Deploy
   if (p50 != null)
     facts.push({
       k: "Full loop, p50",
-      v: `${fmtMs(p50)} ms`,
+      v: (
+        <>
+          <CountUp value={p50} /> ms
+        </>
+      ),
       note: `${runs?.summary?.passed ?? ""}${runs?.summary?.total ? `/${runs.summary.total}` : ""} recorded runs rebalanced`,
     });
   if (!facts.length) return null;

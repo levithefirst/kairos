@@ -8,6 +8,7 @@ import { Closing } from "./components/Closing";
 import { Container, Grid } from "./ui/layout";
 import { Label } from "./ui/Label";
 import { DialMark } from "./ui/Dial";
+import { installAnchorNav } from "./motion/nav";
 import { BandView, StateChip, bandState } from "./components/BandView";
 import { VaultDetails } from "./components/VaultCard";
 import { HealthCard } from "./components/HealthCard";
@@ -31,6 +32,25 @@ export default function App() {
   const [session, setSession] = useState<LiveRun[]>([]);
   const [pulseKey, setPulseKey] = useState(0);
   const [policyOpen, setPolicyOpen] = useState(false);
+
+  // Same-page anchors move focus with the jump (and use Lenis when it is on).
+  useEffect(() => installAnchorNav(), []);
+  // Scroll motion (Lenis, reveals, the How it works pin) loads after first paint, off the critical path.
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    import("./motion/scroll")
+      .then((m) => {
+        if (!cancelled) cleanup = m.initScroll();
+      })
+      .catch(() => {
+        /* motion is optional: the page is complete without it */
+      });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
 
   const s = state && state.ok ? state : null;
   const d = deployments;
@@ -106,7 +126,7 @@ export default function App() {
             <Grid className="gap-y-8">
               <div className="col-span-12 lg:col-span-4">
                 <Label>Live · read from both chains every 5 s</Label>
-                <h2 id="live-h" className="mt-4 mb-0 font-display text-h2">
+                <h2 id="live-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
                   The vault, right now.
                 </h2>
                 {s && (
