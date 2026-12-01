@@ -7,6 +7,7 @@ import { Stat } from "../ui/Stat";
 import { TextLink } from "../ui/Button";
 import { Disclosure } from "../ui/Disclosure";
 import { CountUp } from "../ui/CountUp";
+import { Icon } from "../ui/Icon";
 
 type Row = { key: string; label: string; origin: string; react: string | null; callback: string | null; a?: number | null; b?: number | null; full?: number | null; chainMs?: number | null; keeperMs?: number | null; ok: boolean };
 
@@ -187,12 +188,12 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
               <table className="w-full min-w-[720px] border-collapse text-sm whitespace-nowrap">
                 <thead>
                   <tr className="text-left">
-                    {["Run", "① Origin", "② React", "③ Callback"].map((h) => (
+                    {["Run", "1 Origin", "2 React", "3 Callback"].map((h) => (
                       <th key={h} className="label py-2 pr-3 font-normal text-text-faint">
                         {h}
                       </th>
                     ))}
-                    {["①→② ms", "②→③ ms", "Full ms", "On-chain ms", "Keeper ms"].map((h) => (
+                    {["1→2 ms", "2→3 ms", "Full ms", "On-chain ms", "Keeper ms"].map((h) => (
                       <th key={h} className="label py-2 pr-3 text-right font-normal text-text-faint last:pr-0">
                         {h}
                       </th>
@@ -203,7 +204,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
                   {rows.map((r) => (
                     <tr key={r.key} className="border-t border-line">
                       <td className="py-2 pr-3 font-sans">
-                        {r.ok ? "" : <span className="text-negative" aria-label="not a completed rebalance">▲ </span>}
+                        {r.ok ? "" : <Icon name="alert" label="not a completed rebalance" className="mr-1 align-[-4px] text-negative" />}
                         {r.label}
                       </td>
                       <td className="py-2 pr-3">{hash(r.origin, explorer.baseTx)}</td>

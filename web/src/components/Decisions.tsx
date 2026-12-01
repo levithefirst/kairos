@@ -45,7 +45,7 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
             {CODES.map((x) => (
               <div key={x.c} className="grid grid-cols-12 gap-x-gutter gap-y-1 border-b border-line py-3 md:gap-y-2 md:py-5">
                 <dt className="col-span-8 flex items-baseline gap-3 md:col-span-4">
-                  <span className={`num text-lg ${x.c === 9 ? "text-accent" : "text-text"}`}>{x.c}</span>
+                  <span className="num text-lg text-text">{x.c}</span>
                   <span className="label text-text-muted">{x.label}</span>
                 </dt>
                 <dd className="col-span-4 m-0 flex items-baseline justify-end gap-4 text-sm md:order-last md:col-span-2 md:flex-col md:items-end md:gap-1">

@@ -34,6 +34,13 @@ export const FAQ: { q: string; a: string }[] = [
   },
 ];
 
+/** FAQPage structured data, built from the same array as the visible FAQ, so it matches word for word. */
+const FAQ_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+}).replace(/</g, "\\u003c");
+
 export function Faq() {
   const items: AccordionItem[] = FAQ.map((f) => ({ q: f.q, a: <p className="m-0">{f.a}</p> }));
   return (
@@ -51,6 +58,7 @@ export function Faq() {
           </div>
         </Grid>
       </Container>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: FAQ_LD }} />
     </section>
   );
 }
