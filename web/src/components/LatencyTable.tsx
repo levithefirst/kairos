@@ -6,6 +6,7 @@ import { Label } from "../ui/Label";
 import { Stat } from "../ui/Stat";
 import { TextLink } from "../ui/Button";
 import { Disclosure } from "../ui/Disclosure";
+import { CountUp } from "../ui/CountUp";
 
 type Row = { key: string; label: string; origin: string; react: string | null; callback: string | null; a?: number | null; b?: number | null; full?: number | null; chainMs?: number | null; keeperMs?: number | null; ok: boolean };
 
@@ -121,10 +122,10 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
         <Grid className="gap-y-10">
           <div className="col-span-12 lg:col-span-4">
             <Label>Recorded batch, not live{when ? ` · ${when}` : ""}</Label>
-            <h2 id="latency-h" className="mt-4 mb-0 font-display text-h2">
+            <h2 id="latency-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
               Latency
             </h2>
-            <p className="mt-6 mb-0 max-w-measure text-text-muted">
+            <p className="mt-6 mb-0 max-w-measure text-text-muted" data-reveal="text">
               Full loop = skew sent to vault swap seen, measured by a script on {total} live testnet runs. Your own loops are timed by your
               browser and added to the table below.
             </p>
@@ -135,9 +136,9 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-x-gutter gap-y-8 md:grid-cols-3">
-                  <Stat size="xl" label="Full loop, p50" value={fmtMs(p50)} unit="ms" className="col-span-2 md:col-span-1" />
-                  <Stat size="lg-fluid" label="Full loop, p95" value={fmtMs(p95)} unit="ms" />
-                  {chainP50 != null && <Stat size="lg-fluid" label="On-chain, p50" value={fmtMs(chainP50)} unit="ms" />}
+                  <Stat size="xl" label="Full loop, p50" value={p50 != null ? <CountUp value={p50} /> : fmtMs(p50)} unit="ms" className="col-span-2 md:col-span-1" />
+                  <Stat size="lg-fluid" label="Full loop, p95" value={p95 != null ? <CountUp value={p95} /> : fmtMs(p95)} unit="ms" />
+                  {chainP50 != null && <Stat size="lg-fluid" label="On-chain, p50" value={<CountUp value={chainP50} />} unit="ms" />}
                 </div>
                 {strip.length > 0 && p50 != null && (
                   <>

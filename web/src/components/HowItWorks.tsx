@@ -1,14 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useId, useState } from "react";
+import { hiwBridge } from "../motion/nav";
 import { code, codeLabel } from "../lib/links";
 import type { LINES } from "../../shared/lines.gen";
 import { Container, Grid } from "../ui/layout";
 import { Label } from "../ui/Label";
 import { Accordion } from "../ui/Accordion";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type K = keyof typeof LINES;
 const L = ({ k }: { k: K }) => (
@@ -170,63 +167,27 @@ function LoopDiagram({ active, tall = false, className = "" }: { active: number;
  * (ScrollTrigger, scrub 0.6). Phones, reduced motion and the first paint: steps stacked, nothing pinned.
  */
 export function HowItWorks() {
-  const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(-1);
   const [pinned, setPinned] = useState(false);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-        setPinned(true);
-        setActive(0);
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: () => `+=${window.innerHeight * 2.4}`,
-            pin: true,
-            scrub: 0.6,
-            onUpdate: (self) => setActive(Math.min(STEPS.length - 1, Math.floor(self.progress * STEPS.length))),
-          },
-        });
-        tl.fromTo(".hiw-progress", { scaleY: 0 }, { scaleY: 1, ease: "none" });
-        return () => {
-          setPinned(false);
-          setActive(-1);
-        };
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
-
-  // Live data loads after first paint and changes the page height above this section: re-measure the trigger.
+  // The pin itself lives in the lazily loaded scroll module (src/motion/scroll.ts); it reports here.
   useEffect(() => {
-    let last = document.body.scrollHeight;
-    let t = 0;
-    const ro = new ResizeObserver(() => {
-      const h = document.body.scrollHeight;
-      if (Math.abs(h - last) < 2) return;
-      last = h;
-      clearTimeout(t);
-      t = window.setTimeout(() => ScrollTrigger.refresh(), 150);
-    });
-    ro.observe(document.body);
+    hiwBridge.setActive = setActive;
+    hiwBridge.setPinned = setPinned;
     return () => {
-      ro.disconnect();
-      clearTimeout(t);
+      hiwBridge.setActive = () => {};
+      hiwBridge.setPinned = () => {};
     };
   }, []);
 
   const shown = pinned ? active : -1;
   return (
-    <section ref={root} id="how" aria-labelledby="how-h" className="pt-section-sm md:pt-section-md lg:flex lg:min-h-dvh lg:flex-col lg:justify-center lg:pt-[var(--header-h,72px)]">
+    <section id="how" aria-labelledby="how-h" className="pt-section-sm md:pt-section-md lg:flex lg:min-h-dvh lg:flex-col lg:justify-center lg:pt-[var(--header-h,72px)]">
       <Container>
         <Grid className="gap-y-8 lg:gap-y-10">
           <div className="col-span-12 lg:col-span-6 lg:row-start-1">
             <Label>How it works · {STEPS.length} steps, one loop</Label>
-            <h2 id="how-h" className="mt-4 mb-0 font-display text-h2">
+            <h2 id="how-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
               From a market move to a swap.
             </h2>
           </div>

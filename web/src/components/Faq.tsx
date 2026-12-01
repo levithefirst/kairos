@@ -42,7 +42,7 @@ export function Faq() {
         <Grid className="gap-y-6">
           <div className="col-span-12 lg:col-span-4">
             <Label>{FAQ.length} questions</Label>
-            <h2 id="faq-h" className="mt-4 mb-0 font-display text-h2">
+            <h2 id="faq-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
               Questions
             </h2>
           </div>

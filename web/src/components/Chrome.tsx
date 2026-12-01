@@ -4,6 +4,7 @@ import type { Deployments } from "../../shared/loops";
 import { DialMark } from "../ui/Dial";
 import { ButtonLink, TextLink } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
+import { goTo } from "../motion/nav";
 import { Container } from "../ui/layout";
 import { short } from "../lib/format";
 
@@ -20,10 +21,8 @@ export function jumpToSkew(e?: MouseEvent) {
   const panel = document.getElementById("skew-panel");
   if (!btn && !panel) return;
   e?.preventDefault();
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  (btn ?? panel)!.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-  const target = btn && !btn.disabled ? btn : panel;
-  target?.focus({ preventScroll: true });
+  // Works with Lenis on (desktop) and off; focus lands on the button, or on its panel while it rests.
+  goTo((btn ?? panel)!, { center: true, focusEl: btn && !btn.disabled ? btn : panel });
   history.replaceState(null, "", "#skew");
 }
 

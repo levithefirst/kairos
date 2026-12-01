@@ -1,6 +1,11 @@
 import type { LiveRun, Recovery, StateResponse } from "../lib/types";
 import { explorer, code } from "../lib/links";
 import { fmtMs, short, pct } from "../lib/format";
+import { useRef } from "react";
+import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { useGSAP } from "@gsap/react";
+import { EASE, DUR, reducedMotion } from "../motion/ease";
 import { DECISION_LABEL } from "../../shared/abi";
 import { Container, Grid } from "../ui/layout";
 import { Label } from "../ui/Label";
@@ -11,6 +16,38 @@ import { Disclosure } from "../ui/Disclosure";
 
 /** One full turn of the hero dial, in ms. The loop's p95 in the browser is under 4 s, so 5 s keeps the hand readable. */
 const DIAL_MS = 5000;
+
+gsap.registerPlugin(SplitText, useGSAP);
+
+/**
+ * Load sequence: mono label, then the H1 by line from a mask (24 px rise), then the body, then the actions,
+ * 80 ms apart, about 1.1 s in all. Runs in a layout effect, so the starting states are set by script before
+ * first paint (never by CSS). The dial readout is never part of it: the figure is readable at once.
+ */
+function useHeroLoad(scope: React.RefObject<HTMLElement | null>) {
+  useGSAP(
+    () => {
+      const q = (k: string) => scope.current?.querySelector<HTMLElement>(`[data-load="${k}"]`);
+      const label = q("label"), h1 = q("h1"), body = q("body"), actions = q("actions");
+      if (!label || !h1 || !body || !actions) return;
+      if (reducedMotion()) {
+        gsap.from([label, h1, body, actions], { opacity: 0, duration: DUR.reduced, ease: "none" });
+        return;
+      }
+      const tl = gsap.timeline({ defaults: { ease: EASE, duration: DUR.reveal } });
+      tl.from(label, { opacity: 0, y: 12, duration: 0.6 }, 0);
+      const split = SplitText.create(h1, { type: "lines", mask: "lines" });
+      tl.from(split.lines, { y: 24, yPercent: 100, stagger: 0.08 }, 0.08);
+      // The body paragraph is the page's LCP element: it starts at 20% opacity, never 0, so it counts as
+      // painted on the first frame (Chrome ignores fully transparent text for LCP).
+      tl.from(body, { opacity: 0.2, y: 12 }, 0.08 + 0.08 * split.lines.length);
+      tl.from(actions, { opacity: 0, y: 12 }, 0.16 + 0.08 * split.lines.length);
+      // Hand the H1 back to plain text afterwards, so later resizes re-wrap it naturally.
+      tl.call(() => split.revert());
+    },
+    { scope },
+  );
+}
 
 type Props = {
   run: LiveRun | null;
@@ -171,21 +208,23 @@ export function Hero(p: Props) {
   const guestDown = p.guest && !p.guest.available;
   const canClick = p.deployed && !p.loading && !p.busy && p.cooldownLeft <= 0 && !guestDown;
 
+  const heroRef = useRef<HTMLElement>(null);
+  useHeroLoad(heroRef);
   const guestNote = guestDown && !p.message;
   // API messages: a failed send or a 5xx is a real failure (red); a rate limit or cooldown note is not.
   const messageIsFailure = !!p.message?.fallback;
 
   return (
-    <section aria-labelledby="hero-title">
+    <section ref={heroRef} aria-labelledby="hero-title">
       <Container className="pt-12 pb-section-sm md:pt-section-sm lg:pt-24">
         <Grid className="gap-y-10 md:gap-y-12">
           {/* 1. Intro: columns 1 to 7 */}
           <div className="col-span-12 md:col-span-7 md:row-start-1">
-            <Label>Kairos Vault / Base Sepolia · Lasna</Label>
-            <h1 id="hero-title" className="mt-5 mb-0 max-w-[14ch] font-display text-h1">
+            <Label data-load="label">Kairos Vault / Base Sepolia · Lasna</Label>
+            <h1 id="hero-title" className="mt-5 mb-0 max-w-[14ch] font-display text-h1" data-load="h1">
               The right second, every time.
             </h1>
-            <p className="mt-6 mb-0 max-w-measure text-body-l text-text-muted">
+            <p className="mt-6 mb-0 max-w-measure text-body-l text-text-muted" data-load="body">
               One press pushes the kETH price 8% past its anchor with a real swap. A contract on Reactive Lasna decides, and the
               vault swaps back on a real Uniswap V2 pair. No keeper.
             </p>
@@ -239,7 +278,7 @@ export function Hero(p: Props) {
           </div>
 
           {/* 3. Actions: columns 1 to 7 */}
-          <div id="skew-panel" tabIndex={-1} className="col-span-12 flex flex-col items-start gap-4 outline-none md:col-span-7 md:row-start-2">
+          <div id="skew-panel" tabIndex={-1} data-load="actions" className="col-span-12 flex flex-col items-start gap-4 outline-none md:col-span-7 md:row-start-2">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button id="skew" size="lg" onClick={p.onSkew} disabled={!canClick}>
                 {p.loading
@@ -335,7 +374,9 @@ export function Hero(p: Props) {
         {/* The loop: three linked transactions, one ledger row */}
         <div id="loop" tabIndex={-1} className="mt-section-sm outline-none">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 className="m-0 font-display text-h3">The loop</h2>
+            <h2 className="m-0 font-display text-h3" data-reveal="heading">
+              The loop
+            </h2>
             <p className="m-0 text-sm text-text-faint">
               Linked on-chain by the skew tx hash: react() reads it from the log and passes it in the{" "}
               <TextLink href={code("payloadAddress0")} target="_blank" rel="noreferrer">
