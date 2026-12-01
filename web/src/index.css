@@ -117,6 +117,8 @@
 
 html {
   background: var(--bg);
+  scrollbar-color: var(--line) var(--bg);
+  caret-color: var(--accent);
   /* Every figure on the site lines up: tabular numbers everywhere. */
   font-variant-numeric: tabular-nums;
 }
@@ -129,6 +131,10 @@ body {
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
 }
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 .num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -139,6 +145,10 @@ body {
   line-height: 1.5;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+/* Rest colour for outlines, so color transitions never fade the focus outline in from grey. */
+:where(a, button, [tabindex], input, select, textarea, summary) {
+  outline-color: var(--accent);
 }
 :focus-visible {
   outline: 2px solid var(--accent);

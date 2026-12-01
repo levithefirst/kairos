@@ -19,12 +19,21 @@ export function JudgeDrawer({
   recorded?: Triplet;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
   // Non-modal and below the header, so the header (theme toggle, judge button) stays usable while it is open.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open && !el.open) el.show();
-    if (!open && el.open) el.close();
+    if (open && !el.open) {
+      // Remember where focus came from (the header button), so closing can hand it back.
+      returnTo.current = document.activeElement as HTMLElement | null;
+      el.show();
+    }
+    if (!open && el.open) {
+      el.close();
+      // A non-modal dialog does not restore focus on close: send it back to the control that opened it.
+      if (el.contains(document.activeElement) || document.activeElement === document.body) returnTo.current?.focus();
+    }
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -49,8 +58,8 @@ export function JudgeDrawer({
       ev: [
         <>Live loop above: three linked hashes per run, one click.</>,
         <>
-          {loopLabel}: <A href={origin ? explorer.baseTx(origin) : undefined}>① origin</A> · <A href={react ? explorer.lasnaTx(react) : undefined}>② react (PolicyDecision + RebalanceRequested)</A> ·{" "}
-          <A href={callback ? explorer.baseTx(callback) : undefined}>③ callback (pair Swap + vault Rebalanced)</A>
+          {loopLabel}: <A href={origin ? explorer.baseTx(origin) : undefined}>1 origin</A> · <A href={react ? explorer.lasnaTx(react) : undefined}>2 react (PolicyDecision + RebalanceRequested)</A> ·{" "}
+          <A href={callback ? explorer.baseTx(callback) : undefined}>3 callback (pair Swap + vault Rebalanced)</A>
         </>,
         <>
           50 recorded live runs, every hash: <A href={doc("docs/data/bench-runs.csv")}>bench-runs.csv</A> · method: <A href={doc("docs/LATENCY.md")}>LATENCY.md</A>

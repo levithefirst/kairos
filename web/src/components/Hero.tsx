@@ -343,7 +343,7 @@ export function Hero(p: Props) {
         </Grid>
 
         {overdue && !p.busy && (
-          <div role="status" className="mt-10 max-w-3xl border-l-2 border-negative bg-surface p-5" data-testid="callback-overdue">
+          <div role="status" className="mt-10 max-w-3xl rounded-card border border-negative bg-surface p-5" data-testid="callback-overdue">
             <p className="m-0 flex items-start gap-2 font-medium text-negative">
               <Icon name="alert" className="mt-0.5" />
               {overdueOut
@@ -439,7 +439,7 @@ export function Hero(p: Props) {
                       : rec?.callbackKind ?? "rebalance() swaps"
               }
               ms={legCallback}
-              msLabel={live && p.run?.sameTick ? "①→③ +" : undefined}
+              msLabel={live && p.run?.sameTick ? "1→3 +" : undefined}
             />
           </ol>
         </div>

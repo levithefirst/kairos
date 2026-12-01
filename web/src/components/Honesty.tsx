@@ -1,7 +1,6 @@
 import { useId } from "react";
 import { doc } from "../lib/links";
 import { Container, Grid } from "../ui/layout";
-import { Label } from "../ui/Label";
 import { TextLink } from "../ui/Button";
 
 /**
@@ -87,8 +86,8 @@ function MoneyDiagram() {
       <path d="M180 262 V312" stroke="var(--text-faint)" strokeDasharray="3 3" markerEnd={`url(#${a})`} />
       <text x="172" y="292" textAnchor="end" {...mono}>Sync, read only</text>
       {/* reactive -> vault: callback */}
-      <path d="M320 312 V131 H230" fill="none" stroke="var(--accent)" markerEnd={`url(#${a})`} />
-      <text x="312" y="196" textAnchor="end" {...mono} fill="var(--accent)">callback</text>
+      <path d="M320 312 V131 H230" fill="none" stroke="var(--text-muted)" markerEnd={`url(#${a})`} />
+      <text x="312" y="196" textAnchor="end" {...mono} fill="var(--text-muted)">callback</text>
     </svg>
   );
 }
@@ -99,8 +98,7 @@ export function Honesty() {
       <Container>
         <Grid className="gap-y-8">
           <div className="col-span-12 lg:col-span-6">
-            <Label>Moving parts, fees, risks</Label>
-            <h2 id="money-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
+            <h2 id="money-h" className="m-0 font-display text-h2" data-reveal="heading">
               How the money moves
             </h2>
             <p className="mt-5 mb-0 max-w-measure text-text-muted" data-reveal="text">

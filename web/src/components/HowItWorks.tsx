@@ -3,7 +3,6 @@ import { hiwBridge } from "../motion/nav";
 import { code, codeLabel } from "../lib/links";
 import type { LINES } from "../../shared/lines.gen";
 import { Container, Grid } from "../ui/layout";
-import { Label } from "../ui/Label";
 import { Accordion } from "../ui/Accordion";
 
 
@@ -186,8 +185,7 @@ export function HowItWorks() {
       <Container>
         <Grid className="gap-y-8 lg:gap-y-10">
           <div className="col-span-12 lg:col-span-6 lg:row-start-1">
-            <Label>How it works · {STEPS.length} steps, one loop</Label>
-            <h2 id="how-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
+            <h2 id="how-h" className="m-0 font-display text-h2" data-reveal="heading">
               From a market move to a swap.
             </h2>
           </div>
