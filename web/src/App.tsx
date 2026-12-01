@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header, Footer } from "./components/Chrome";
 import { Hero } from "./components/Hero";
+import { ProofStrip } from "./components/ProofStrip";
+import { Honesty } from "./components/Honesty";
+import { Faq } from "./components/Faq";
+import { Closing } from "./components/Closing";
+import { Container, Grid } from "./ui/layout";
+import { Label } from "./ui/Label";
+import { DialMark } from "./ui/Dial";
+import { installAnchorNav } from "./motion/nav";
 import { BandView, StateChip, bandState } from "./components/BandView";
-import { Card } from "./components/Card";
 import { VaultDetails } from "./components/VaultCard";
 import { HealthCard } from "./components/HealthCard";
 import { LatencyTable } from "./components/LatencyTable";
 import { HowItWorks } from "./components/HowItWorks";
 import { Decisions } from "./components/Decisions";
 import { JudgeDrawer } from "./components/JudgeDrawer";
-import { useAppState, useLiveLoop, useNow, useRunsFile, useTheme } from "./lib/hooks";
+import { useAppState, useLiveLoop, useNow, useRunsFile } from "./lib/hooks";
 import type { LiveRun } from "./lib/types";
 import { deployments } from "../shared/deployments.gen";
 import { pct } from "./lib/format";
 
 export default function App() {
-  const { dark, toggle } = useTheme();
   const { state, error, reload } = useAppState(5000);
   // Until /api/state answers (or fails), the hero shows a neutral skeleton instead of a recorded run.
   const loading = !state && !error;
@@ -25,6 +31,26 @@ export default function App() {
   const closeJudge = useCallback(() => setJudge(false), []);
   const [session, setSession] = useState<LiveRun[]>([]);
   const [pulseKey, setPulseKey] = useState(0);
+  const [policyOpen, setPolicyOpen] = useState(false);
+
+  // Same-page anchors move focus with the jump (and use Lenis when it is on).
+  useEffect(() => installAnchorNav(), []);
+  // Scroll motion (Lenis, reveals, the How it works pin) loads after first paint, off the critical path.
+  useEffect(() => {
+    let cleanup: (() => void) | undefined;
+    let cancelled = false;
+    import("./motion/scroll")
+      .then((m) => {
+        if (!cancelled) cleanup = m.initScroll();
+      })
+      .catch(() => {
+        /* motion is optional: the page is complete without it */
+      });
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, []);
 
   const s = state && state.ok ? state : null;
   const d = deployments;
@@ -71,11 +97,11 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <a href="#loop-title" className="sr-only focus:not-sr-only">
+      <a href="#loop" className="skip-link">
         Skip to the loop
       </a>
-      <Header dark={dark} onTheme={toggle} onJudge={() => setJudge((j) => !j)} />
-      <main>
+      <Header onJudge={() => setJudge((j) => !j)} judgeOpen={judge} />
+      <main className="pt-[var(--header-h,64px)]">
         <Hero
           run={heroRun}
           busy={live.busy}
@@ -92,60 +118,122 @@ export default function App() {
           ethIsToken0={ethIsToken0}
           deployed={!!d}
         />
+        <ProofStrip s={s} d={d} runs={runsFile} ethIsToken0={ethIsToken0} />
 
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 px-4 [&>*]:min-w-0">
-          {!d && (
-            <Card title="Status">
-              <p className="text-sm text-text-2">
-                Contracts are built and tested; the testnet deployment is waiting for faucet funds. This page fills in automatically once they are live.
-              </p>
-            </Card>
-          )}
-          {s && (
-            <Card title="Band · kETH weight, last 5 min" id="band" right={<StateChip state={chip} />}>
-              <p className="mb-2 text-sm">
-                <span className="num text-2xl font-medium">{pct(toEth(wNow))}</span>
-                <span className="ml-2 text-text-2">
-                  kETH now · target {pct(toEth(target))} ± {pct(band)}
-                </span>
-              </p>
-              <p className="mb-2 text-xs text-text-2" data-testid="policy-line">
-                Target weight and drift band are set by the vault owner (bounded 10–90% and ±0.5–10 pp) and mirrored to
-                the reactive contract on Lasna from the vault's own <code className="num">PolicyUpdated</code> event.
-                {s.reactive.policy.targetWeightBps !== s.vault.policy.targetWeightBps || s.reactive.policy.bandBps !== s.vault.policy.bandBps
-                  ? " Lasna is catching up with a policy change right now."
-                  : " Both chains agree right now."}
-              </p>
-              {s.band ? (
-                <BandView
-                  points={s.band.points}
-                  fromBlock={s.band.fromBlock}
-                  toBlock={s.band.toBlock}
-                  blockMs={s.band.blockMs}
-                  weightNowBps={wNow}
-                  targetBps={target}
-                  bandBps={band}
-                  ethIsToken0={ethIsToken0}
-                  rebalancing={rebalancing}
-                  pulseKey={pulseKey}
-                />
-              ) : (
-                <p className="text-sm text-text-2">Band history unavailable right now (log RPC busy).</p>
-              )}
-            </Card>
-          )}
-          {s && (
-            <div className="grid gap-4 md:grid-cols-2">
-              <VaultDetails s={s} ethIsToken0={ethIsToken0} now={s.now + (now + offset.current - s.now)} vault={d!.baseSepolia.vault} faucet={d?.baseSepolia.faucet} />
-              <HealthCard s={s} now={now + offset.current} />
-            </div>
-          )}
-          <LatencyTable session={session} file={runsFile} />
-          <HowItWorks />
-          <Decisions reactive={d?.lasna.reactive} loops={s?.loops ?? []} />
-        </div>
+        {/* The live product: the vault as it is right now, read from both chains every 5 s. */}
+        <section id="band" aria-labelledby="live-h" className="pt-section-sm md:pt-section-md">
+          <Container>
+            <Grid className="gap-y-8">
+              <div className="col-span-12 lg:col-span-4">
+                <Label>Live · read from both chains every 5 s</Label>
+                <h2 id="live-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
+                  The vault, right now.
+                </h2>
+                {s && (
+                  <>
+                    <div className="mt-6">
+                      <StateChip state={chip} />
+                    </div>
+                    {/* Phones: the policy paragraph opens on demand. One element, so the test id stays unique. */}
+                    <button
+                      type="button"
+                      aria-expanded={policyOpen}
+                      aria-controls="policy-line"
+                      onClick={() => setPolicyOpen((o) => !o)}
+                      className="acc-trigger mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-text-muted hover:text-text md:hidden"
+                    >
+                      <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square">
+                        <path d="M3.75 11.25H18.75" />
+                        <path className="acc-bar" d="M11.25 3.75V18.75" />
+                      </svg>
+                      Who sets the target
+                    </button>
+                    <p
+                      id="policy-line"
+                      className={`mt-2 mb-0 max-w-measure text-text-muted md:mt-6 md:block ${policyOpen ? "" : "max-md:hidden"}`}
+                      data-testid="policy-line"
+                    >
+                      Target weight and drift band are set by the vault owner (bounded 10–90% and ±0.5–10 pp) and mirrored to the reactive
+                      contract on Lasna from the vault&apos;s own <code className="num text-text">PolicyUpdated</code> event.
+                      {s.reactive.policy.targetWeightBps !== s.vault.policy.targetWeightBps || s.reactive.policy.bandBps !== s.vault.policy.bandBps
+                        ? " Lasna is catching up with a policy change right now."
+                        : " Both chains agree right now."}
+                    </p>
+                  </>
+                )}
+                {!d && (
+                  <p className="mt-6 mb-0 max-w-measure text-text-muted">
+                    Contracts are built and tested; the testnet deployment is waiting for faucet funds. This page fills in automatically once
+                    they are live.
+                  </p>
+                )}
+              </div>
+              <div className="col-span-12 lg:col-span-8">
+                {s ? (
+                  <div className="rounded-card border border-line bg-surface p-5 md:p-6">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                      <h3 className="label m-0 font-normal text-text-faint">Band · kETH weight, last 5 min</h3>
+                      <div className="sm:text-right">
+                        <p className="m-0">
+                          <span className="num text-3xl font-medium text-accent">{pct(toEth(wNow))}</span>
+                          <span className="ml-3 text-sm text-text-muted">kETH now</span>
+                        </p>
+                        <p className="num m-0 mt-1 text-sm text-text-muted">
+                          target {pct(toEth(target))} ± {pct(band)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-5">
+                      {s.band ? (
+                        <BandView
+                          points={s.band.points}
+                          fromBlock={s.band.fromBlock}
+                          toBlock={s.band.toBlock}
+                          blockMs={s.band.blockMs}
+                          weightNowBps={wNow}
+                          targetBps={target}
+                          bandBps={band}
+                          ethIsToken0={ethIsToken0}
+                          rebalancing={rebalancing}
+                          pulseKey={pulseKey}
+                        />
+                      ) : (
+                        <p className="m-0 text-sm text-text-muted">Band history unavailable right now (log RPC busy).</p>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  d && (
+                    <div className="flex min-h-48 items-center gap-3 rounded-card border border-line bg-surface p-6 text-text-muted" role="status">
+                      <DialMark spinning label="Loading" />
+                      {error ? "Live state unavailable right now. Retrying every 5 s." : "Reading both chains…"}
+                    </div>
+                  )
+                )}
+              </div>
+            </Grid>
+            {s && (
+              <Grid className="mt-gutter gap-y-gutter">
+                <div className="col-span-12 min-w-0 md:col-span-6">
+                  <VaultDetails s={s} ethIsToken0={ethIsToken0} now={s.now + (now + offset.current - s.now)} vault={d!.baseSepolia.vault} faucet={d?.baseSepolia.faucet} />
+                </div>
+                <div className="col-span-12 min-w-0 md:col-span-6">
+                  <HealthCard s={s} now={now + offset.current} />
+                </div>
+              </Grid>
+            )}
+          </Container>
+        </section>
+
+        <LatencyTable session={session} file={runsFile} />
+
+        <HowItWorks />
+        <Decisions reactive={d?.lasna.reactive} loops={s?.loops ?? []} />
+        <Honesty />
+        <Faq />
+        <Closing />
       </main>
-      <Footer d={d} />
+      <Footer d={d} baseBlock={s?.baseBlock} />
       <JudgeDrawer open={judge} onClose={closeJudge} d={d} loop={s?.loops.find((l) => l.callback)} recorded={runsFile?.runs.find((r) => r.run === 7)} />
     </div>
   );

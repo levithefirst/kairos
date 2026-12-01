@@ -128,20 +128,3 @@ export function useNow(ms = 1000) {
   }, [ms]);
   return now;
 }
-
-export function useTheme() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
-  const toggle = useCallback(() => {
-    setDark((d) => {
-      const next = !d;
-      document.documentElement.classList.toggle("dark", next);
-      try {
-        localStorage.setItem("kairos-theme", next ? "dark" : "light");
-      } catch {
-        /* storage blocked */
-      }
-      return next;
-    });
-  }, []);
-  return { dark, toggle };
-}
