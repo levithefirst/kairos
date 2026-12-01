@@ -25,8 +25,9 @@ else
 fi
 [[ -z "$files" ]] && exit 0
 
-# Paths whose 64-hex strings are public data (tx hashes, topics, commit pins, lockfile integrity).
-allow='^(contracts/lib/|docs/data/|web/public/runs\.json$|docs/LATENCY\.md$|docs/DEPLOYMENTS\.md$|deployments/|web/src/deployments\.json$|.*package-lock\.json$|.*\.svg$|.*\.png$|.*\.jpg$)'
+# Paths whose 64-hex strings are public data (tx hashes, topics, commit pins, lockfile integrity,
+# skill package content hashes in skills-lock.json).
+allow='^(contracts/lib/|docs/data/|web/public/runs\.json$|docs/LATENCY\.md$|docs/DEPLOYMENTS\.md$|deployments/|web/src/deployments\.json$|.*package-lock\.json$|skills-lock\.json$|.*\.svg$|.*\.png$|.*\.jpg$)'
 
 fail=0
 while IFS= read -r f; do
