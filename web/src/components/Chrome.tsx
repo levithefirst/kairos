@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { explorer, REPO, doc } from "../lib/links";
 import type { Deployments } from "../../shared/loops";
-import { DialMark } from "../ui/Dial";
+import { KMark } from "../ui/KMark";
 import { ButtonLink, TextLink } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
 import { goTo } from "../motion/nav";
@@ -85,7 +85,7 @@ export function Header({ onJudge, judgeOpen }: { onJudge: () => void; judgeOpen:
     >
       <Container className="flex h-16 items-center justify-between gap-3 md:h-[72px]">
         <a href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 text-text no-underline" aria-label="Kairos Vault, home">
-          <DialMark size={20} value={0.12} />
+          <KMark size={20} />
           <span className="font-display text-[19px] leading-none tracking-[-0.01em] min-[420px]:text-xl md:text-2xl">Kairos Vault</span>
         </a>
         <nav aria-label="Main" className="flex min-w-0 items-center gap-3 min-[420px]:gap-5 md:gap-8">

@@ -62,7 +62,7 @@ footer .line{font-family:"Gambarino",Georgia,serif;font-size:1.5rem;line-height:
 <body>
 <header><div class="wrap">
   <a class="brand" href="/" aria-label="Kairos Vault, home">
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.25" fill="none" stroke="var(--text-faint)" stroke-width="1.5"/><line x1="12" y1="13.5" x2="12" y2="4.5" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="square" transform="rotate(43 12 12)"/></svg>
+    <svg width="22" height="20" viewBox="343 358 598 539" aria-hidden="true" focusable="false" style="fill:var(--accent);flex-shrink:0"><rect x="343" y="358" width="165" height="539"/><polygon points="755,358 938,358 693,593 527,593"/><polygon points="527,653 700,653 941,897 757,897"/></svg>
     Kairos Vault
   </a>
   <a class="btn" href="/#skew">Run a live loop</a>

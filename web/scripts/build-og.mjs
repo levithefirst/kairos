@@ -10,11 +10,15 @@ const gambarino = readFileSync(new URL("./og-fonts/gambarino-400.ttf", import.me
 const plex = readFileSync(new URL("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff", import.meta.url));
 
 const h = (type, style, children) => ({ type, props: { style, children } });
+const kMark = "data:image/svg+xml;base64," + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="343 358 598 539"><g fill="${T.accent}"><rect x="343" y="358" width="165" height="539"/><polygon points="755,358 938,358 693,593 527,593"/><polygon points="527,653 700,653 941,897 757,897"/></g></svg>`).toString("base64");
 const dial = "data:image/svg+xml;base64," + Buffer.from(dialSvg(400, 0.3)).toString("base64");
 
 const tree = h("div", { width: 1200, height: 630, display: "flex", background: T.bg, padding: "64px 72px", position: "relative" }, [
   h("div", { display: "flex", flexDirection: "column", justifyContent: "space-between", width: 620, height: 630 - 128 }, [
-    h("div", { display: "flex", fontFamily: "Gambarino", fontSize: 40, color: T.text, letterSpacing: "-0.01em" }, "Kairos Vault"),
+    h("div", { display: "flex", alignItems: "center", gap: 16 }, [
+      { type: "img", props: { src: kMark, width: 49, height: 44 } },
+      h("div", { display: "flex", fontFamily: "Gambarino", fontSize: 40, color: T.text, letterSpacing: "-0.01em" }, "Kairos Vault"),
+    ]),
     h("div", { display: "flex", flexDirection: "column", fontFamily: "Gambarino", fontSize: 84, lineHeight: 1, color: T.text, letterSpacing: "-0.02em" }, [
       h("div", { display: "flex" }, "The right second,"),
       h("div", { display: "flex" }, "every time."),
