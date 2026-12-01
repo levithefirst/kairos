@@ -19,12 +19,21 @@ export function JudgeDrawer({
   recorded?: Triplet;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
   // Non-modal and below the header, so the header (theme toggle, judge button) stays usable while it is open.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open && !el.open) el.show();
-    if (!open && el.open) el.close();
+    if (open && !el.open) {
+      // Remember where focus came from (the header button), so closing can hand it back.
+      returnTo.current = document.activeElement as HTMLElement | null;
+      el.show();
+    }
+    if (!open && el.open) {
+      el.close();
+      // A non-modal dialog does not restore focus on close: send it back to the control that opened it.
+      if (el.contains(document.activeElement) || document.activeElement === document.body) returnTo.current?.focus();
+    }
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -40,7 +49,7 @@ export function JudgeDrawer({
         {children}
       </a>
     ) : (
-      <span className="text-text-2">{children}</span>
+      <span className="text-text-muted">{children}</span>
     );
   const b = d?.baseSepolia;
   const items: { c: string; ev: React.ReactNode[] }[] = [
@@ -49,8 +58,8 @@ export function JudgeDrawer({
       ev: [
         <>Live loop above: three linked hashes per run, one click.</>,
         <>
-          {loopLabel}: <A href={origin ? explorer.baseTx(origin) : undefined}>① origin</A> · <A href={react ? explorer.lasnaTx(react) : undefined}>② react (PolicyDecision + RebalanceRequested)</A> ·{" "}
-          <A href={callback ? explorer.baseTx(callback) : undefined}>③ callback (pair Swap + vault Rebalanced)</A>
+          {loopLabel}: <A href={origin ? explorer.baseTx(origin) : undefined}>1 origin</A> · <A href={react ? explorer.lasnaTx(react) : undefined}>2 react (PolicyDecision + RebalanceRequested)</A> ·{" "}
+          <A href={callback ? explorer.baseTx(callback) : undefined}>3 callback (pair Swap + vault Rebalanced)</A>
         </>,
         <>
           50 recorded live runs, every hash: <A href={doc("docs/data/bench-runs.csv")}>bench-runs.csv</A> · method: <A href={doc("docs/LATENCY.md")}>LATENCY.md</A>
@@ -105,21 +114,22 @@ export function JudgeDrawer({
   return (
     <dialog
       ref={ref}
+      id="judge-drawer"
       onClose={onClose}
-      className="fixed top-[var(--header-h,59px)] right-0 left-auto z-40 m-0 h-[calc(100dvh-var(--header-h,59px))] max-h-none w-full max-w-md border-l border-t border-border-subtle bg-surface p-0 text-text shadow-xl"
+      className="fixed top-[var(--header-h,59px)] right-0 left-auto z-40 m-0 h-[calc(100dvh-var(--header-h,59px))] max-h-none w-full max-w-md border-l border-t border-line bg-surface p-0 text-text"
       aria-labelledby="judge-h"
     >
       <div className="flex h-full flex-col overflow-y-auto p-5">
         <div className="flex items-center justify-between">
-          <h2 id="judge-h" className="m-0 text-lg font-semibold">Judge guide</h2>
-          <button type="button" onClick={onClose} className="rounded border border-border px-2 py-1 text-sm" aria-label="Close judge guide">
+          <h2 id="judge-h" className="m-0 text-lg font-medium">Judge guide</h2>
+          <button type="button" onClick={onClose} className="rounded border border-line px-2 py-1 text-sm" aria-label="Close judge guide">
             Close
           </button>
         </div>
-        <p className="mt-2 text-sm text-text-2">Each criterion, mapped to the exact evidence. Same content as docs/JUDGE-GUIDE.md.</p>
+        <p className="mt-2 text-sm text-text-muted">Each criterion, mapped to the exact evidence. Same content as docs/JUDGE-GUIDE.md.</p>
         {items.map((it) => (
           <section key={it.c} className="mt-5">
-            <h3 className="m-0 text-sm font-semibold">{it.c}</h3>
+            <h3 className="m-0 text-sm font-medium">{it.c}</h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm">
               {it.ev.map((e, i) => (
                 <li key={i}>{e}</li>

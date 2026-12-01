@@ -1,4 +1,6 @@
-import { Card } from "./Card";
+import { Container, Grid } from "../ui/layout";
+import { Label } from "../ui/Label";
+import { TextLink } from "../ui/Button";
 import { code, explorer } from "../lib/links";
 import type { LoopStatus } from "../lib/types";
 
@@ -15,40 +17,53 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
   const seen = new Map<number, string>();
   for (const l of loops) if (l.react && !seen.has(l.react.code)) seen.set(l.react.code, l.react.tx);
   return (
-    <Card title="What the reactive contract decides" id="decisions">
-      <p className="mb-3 text-sm text-text-2">
-        Every Sync from the pair produces exactly one <code className="num">PolicyDecision(originTx, code, weightBps)</code> event on Lasna, so the policy is auditable
-        on Reactscan{reactive && (
-          <>
-            {" "}
-            (<a className="underline" href={explorer.lasnaAddr(reactive)} target="_blank" rel="noreferrer">contract events</a>)
-          </>
-        )}
-        .
-      </p>
-      <dl className="m-0 grid gap-2 sm:grid-cols-2">
-        {CODES.map((x) => (
-          <div key={x.c} className="rounded-lg border border-border-subtle p-3">
-            <dt className="flex items-baseline justify-between gap-2">
-              <span>
-                <span className="num mr-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs">{x.c}</span>
-                <span className="font-medium">{x.label}</span>
-              </span>
-              <span className="flex gap-2 text-xs">
-                {seen.get(x.c) && (
-                  <a className="underline" href={explorer.lasnaTx(seen.get(x.c)!)} target="_blank" rel="noreferrer">
-                    example tx
-                  </a>
-                )}
-                <a className="underline text-text-2" href={code(x.k)} target="_blank" rel="noreferrer">
-                  code
-                </a>
-              </span>
-            </dt>
-            <dd className="m-0 mt-1 text-sm text-text-2">{x.why}</dd>
+    <section id="decisions" aria-labelledby="decisions-h" className="pt-section-sm md:pt-section-md lg:pt-section-lg">
+      <Container>
+        <Grid className="gap-y-5 md:gap-y-8">
+          <div className="col-span-12 lg:col-span-4">
+            <Label>PolicyDecision codes · Lasna</Label>
+            <h2 id="decisions-h" className="mt-3 mb-0 font-display text-h2 md:mt-4" data-reveal="heading">
+              What the reactive contract decides
+            </h2>
+            <p className="mt-4 mb-0 max-w-measure text-text-muted md:mt-6" data-reveal="text">
+              Every Sync from the pair produces exactly one <code className="num text-text">PolicyDecision(originTx, code, weightBps)</code> event
+              on Lasna, so the policy is auditable on Reactscan
+              {reactive && (
+                <>
+                  {" "}
+                  (
+                  <TextLink href={explorer.lasnaAddr(reactive)} target="_blank" rel="noreferrer">
+                    contract events
+                  </TextLink>
+                  )
+                </>
+              )}
+              .
+            </p>
           </div>
-        ))}
-      </dl>
-    </Card>
+          <dl className="col-span-12 m-0 border-t border-line lg:col-span-8">
+            {CODES.map((x) => (
+              <div key={x.c} className="grid grid-cols-12 gap-x-gutter gap-y-1 border-b border-line py-3 md:gap-y-2 md:py-5">
+                <dt className="col-span-8 flex items-baseline gap-3 md:col-span-4">
+                  <span className="num text-lg text-text">{x.c}</span>
+                  <span className="label text-text-muted">{x.label}</span>
+                </dt>
+                <dd className="col-span-4 m-0 flex items-baseline justify-end gap-4 text-sm md:order-last md:col-span-2 md:flex-col md:items-end md:gap-1">
+                  {seen.get(x.c) && (
+                    <TextLink href={explorer.lasnaTx(seen.get(x.c)!)} target="_blank" rel="noreferrer">
+                      example tx
+                    </TextLink>
+                  )}
+                  <TextLink href={code(x.k)} target="_blank" rel="noreferrer" className="text-text-muted">
+                    code
+                  </TextLink>
+                </dd>
+                <dd className="col-span-12 m-0 text-[15px] text-text-muted md:col-span-6 md:text-body">{x.why}</dd>
+              </div>
+            ))}
+          </dl>
+        </Grid>
+      </Container>
+    </section>
   );
 }
