@@ -159,8 +159,8 @@ export function ValuePage() {
                     The two without a response: {lateNote.map((o, i) => (
                       <span key={o.tx}>
                         {i > 0 && " and "}
-                        <a className="link link-inline num" href={explorer.baseTx(o.tx)} target="_blank" rel="noreferrer">
-                          {o.tx.slice(0, 8)}…
+                        <a className="link link-inline num" href={o.tx} target="_blank" rel="noreferrer">
+                          {o.tx.split("/tx/")[1].slice(0, 10)}…
                         </a>{" "}
                         ({wat(o.utc)})
                       </span>
