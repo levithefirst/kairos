@@ -1,0 +1,100 @@
+{
+  "chain": "arbitrum",
+  "txs": [
+    {
+      "label": "swap 0.00127 ETH → USDC (min 1.979207)",
+      "hash": "0xe78644b5da38703a56b143ad7db072f5591bad4185f3e5b8a6f8e985aae88270",
+      "chain": 42161,
+      "gasUsed": "147886",
+      "feeWei": "3025156016000",
+      "value": "1270000000000000",
+      "block": "529717023"
+    },
+    {
+      "label": "wrap 0.00127 ETH → WETH",
+      "hash": "0xcb07e00143fb7469e10f25970c408dce6e68738b24b8c129cf7b9f95a458ed3d",
+      "chain": 42161,
+      "gasUsed": "59009",
+      "feeWei": "1187143062000",
+      "value": "1270000000000000",
+      "block": "529717031"
+    },
+    {
+      "label": "deploy KairosVaultMainnet",
+      "hash": "0x1488a7eb31711250dd636bf21ed51d3294370d0b05685eed84e1c0228aad4dcc",
+      "chain": 42161,
+      "gasUsed": "2698070",
+      "feeWei": "54306752960000",
+      "value": "0",
+      "contract": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+      "block": "529717042"
+    },
+    {
+      "label": "approve WETH → vault",
+      "hash": "0xd608e29f615e661cb0379b83259c199dc6595320610b329fb5551e10e5f69c83",
+      "chain": 42161,
+      "gasUsed": "54971",
+      "feeWei": "1099420000000",
+      "value": "0",
+      "block": "529717047"
+    },
+    {
+      "label": "approve USDC → vault",
+      "hash": "0x5b07c0372564032bea94307f361c7cc5a870c9c4df17b0c343f8cfbff8f32be1",
+      "chain": 42161,
+      "gasUsed": "56956",
+      "feeWei": "1148119048000",
+      "value": "0",
+      "block": "529717054"
+    },
+    {
+      "label": "vault.deposit 0.00127 WETH + 1.989153 USDC (first shares)",
+      "hash": "0x77edffd45a63b1aad302305727b58e4822b2febc68da13a82e917b99a1ce3afa",
+      "chain": 42161,
+      "gasUsed": "184453",
+      "feeWei": "3730008566000",
+      "value": "0",
+      "block": "529717058"
+    },
+    {
+      "label": "proxy.depositTo(vault) 0.0002 ETH",
+      "hash": "0x0036540bea96e54317338cf01895ca099deb45dcf5ebb4ae8c633a872e5d2732",
+      "chain": 42161,
+      "gasUsed": "53213",
+      "feeWei": "1064260000000",
+      "value": "200000000000000",
+      "block": "529717067"
+    },
+    {
+      "label": "fund vault balance 0.0001 ETH",
+      "hash": "0x909d34346c621edfa41143d8cf07e7012b7317b0f2c5bf16e99a712d6921b752",
+      "chain": 42161,
+      "gasUsed": "22041",
+      "feeWei": "442186542000",
+      "value": "100000000000000",
+      "block": "529717074"
+    },
+    {
+      "label": "deploy KairosReactiveMainnet on Reactive mainnet",
+      "hash": "0x0b093f1e334666f384d824c02598db934ef001be04dea596063de24b05ff3b6f",
+      "chain": 1597,
+      "gasUsed": "1740682",
+      "feeWei": "174068200000000000",
+      "value": "10000000000000000000",
+      "contract": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+      "block": "11248706"
+    }
+  ],
+  "bought": true,
+  "reactiveNonce": 2,
+  "reactivePredicted": "0x1b0baA9C0Dd74e973532Fb64188d733892DAFc0d",
+  "vault": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+  "vaultBlock": "529717042",
+  "deposited": {
+    "weth": "1270000000000000",
+    "usdc": "1989153"
+  },
+  "funded": true,
+  "reactive": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+  "reactiveBlock": "11248706"
+}
