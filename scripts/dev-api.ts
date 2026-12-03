@@ -9,6 +9,7 @@ const routes: Record<string, () => Promise<any>> = {
   "/api/state": () => import("../web/api/state.js"),
   "/api/skew": () => import("../web/api/skew.js"),
   "/api/run": () => import("../web/api/run.js"),
+  "/api/v3": () => import("../web/api/v3.js"),
 };
 createServer(async (req, res) => {
   const u = new URL(req.url || "/", "http://localhost");

@@ -6,7 +6,10 @@
       "maxDuration": 15
     }
   },
-  "rewrites": [{ "source": "/value", "destination": "/value/index.html" }],
+  "rewrites": [
+    { "source": "/value", "destination": "/value/index.html" },
+    { "source": "/v3", "destination": "/v3/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
