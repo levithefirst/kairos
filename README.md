@@ -183,7 +183,7 @@ Deeper: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | **Execution** | One-click live loop on the site with three linked hashes; 50 recorded live runs ([CSV](docs/data/bench-runs.csv), [LATENCY.md](docs/LATENCY.md)); Sourcify links in [DEPLOYMENTS.md](docs/DEPLOYMENTS.md) |
 | **Integration** | The reactive contract *is* the allocator ([react()](contracts/src/KairosReactive.sol#L107)); proxy + sender auth; reserves + `coverDebt()`; timestamp timers; feedback-loop guard [tested](contracts/test/KairosLoop.t.sol#L55) |
 | **Usefulness** | Removes the keeper or human from rebalancing; two-sided, continuous, target-weight; anyone can deposit/withdraw (shares); owner-set target and band, mirrored to Lasna. Measured against a keeper bot on the same runs (table above). Fits LP vaults, DAO treasuries, index baskets |
-| **Craft** | Foundry suite on the real v2-core pair (incl. fuzz), CI, Playwright judge test, honest latency method with a published CSV, [SELF-AUDIT.md](docs/SELF-AUDIT.md), [JUDGE-GUIDE.md](docs/JUDGE-GUIDE.md) |
+| **Craft** | **214 passing tests** ([docs/TESTS.md](docs/TESTS.md)): 156 Foundry on the real v2-core pair (47 fuzz at 512 runs, 8 invariants over 128,000 calls, reentrancy, break-it regressions) + 58 script and web unit tests; CI, Playwright judge test, honest latency method with a published CSV, [SELF-AUDIT.md](docs/SELF-AUDIT.md), [JUDGE-GUIDE.md](docs/JUDGE-GUIDE.md) |
 
 ## Deployed addresses (v2, 18 Nov 2026)
 
@@ -204,7 +204,8 @@ Requirements: Foundry (1.5+), Node 22+.
 
 ```bash
 git clone --recurse-submodules https://github.com/levithefirst/kairos && cd kairos
-cd contracts && forge build && forge test && cd ..   # full suite, no network needed
+cd contracts && forge build && forge test && cd ..   # 156 tests incl. fuzz + invariants, no network needed (6 fork tests skip without an RPC)
+npm ci && npm run test:unit                          # 58 script / web unit tests
 npm ci && (cd web && npm ci)
 cp .env.example .env                                # put a THROWAWAY testnet key in DEPLOYER_PRIVATE_KEY
 ```
