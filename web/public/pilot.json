@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T08:52:03.336Z",
+ "generatedAt": "2026-12-03T08:58:15.292Z",
  "contracts": {
   "registry": "0x1d68715b8d9e47426f443c5e0b91134e78c2a22b",
   "vault": "0x7ff1bffbe7b954167c2c630bccbebddb72ca43c4",
@@ -12,14 +12,14 @@
  },
  "live": {
   "pilot": {
-   "band": 57,
-   "target": 4980,
+   "band": 66,
+   "target": 4981,
    "weightBps": 4995,
    "rebalances": 0,
-   "activations": 2,
+   "activations": 4,
    "fallbacks": 0,
    "vetoes": 1,
-   "requests": 4
+   "requests": 6
   },
   "twin": {
    "band": 50,
@@ -29,9 +29,23 @@
   }
  },
  "loops": {
-  "activated": 2,
-  "differingFromTwinAndFallback": 2,
+  "activated": 4,
+  "differingFromTwinAndFallback": 4,
   "list": [
+   {
+    "tx": "0xaa516ed42f0854ecadbfeac910d372a3c0692456c0cc6bc4ce56e3ff55abace4",
+    "block": 66831046,
+    "requestId": 5,
+    "band": 66,
+    "target": 4981
+   },
+   {
+    "tx": "0xe145687317dec199ea708e6b7dfc7968f9320a4281c9712475728cb9e09ea2ba",
+    "block": 66830543,
+    "requestId": 4,
+    "band": 63,
+    "target": 4980
+   },
    {
     "tx": "0xb7dec364895a2075b3e261a1147a79d63a6d8863504b89c35bce43ef2ba65c5f",
     "block": 66828947,
@@ -58,6 +72,52 @@
   "vetoDelaySec": 0
  },
  "decisions": [
+  {
+   "at": "2026-12-03T08:54:42.471Z",
+   "tx": "0xdbea704f1eace9b16621472e49a4932100adf387d70300888963e6e07c1e9542",
+   "status": "success",
+   "requestId": "6",
+   "model": "gemini-flash-lite-latest",
+   "proposal": {
+    "bandBps": 69,
+    "targetWeightBps": 4977,
+    "confidence": 0.92
+   },
+   "submitted": {
+    "band": 69,
+    "target": 4977
+   },
+   "features": {
+    "volBps": 16,
+    "driftBps": -4,
+    "scorerBand": 69,
+    "answer": 1568.6551
+   },
+   "reasoning": "Volatility at 16 bps warrants a slightly wider band of 69 bps to prevent over-rebalancing, while a mild negative drift of -4 bps nudges the target weight down by 4 bps to 4977."
+  },
+  {
+   "at": "2026-12-03T08:53:02.336Z",
+   "tx": "0xf8083d52b5c8623151bfa8a8c728078433176e210f1bcf28fba78ab82e5e1e77",
+   "status": "success",
+   "requestId": "5",
+   "model": "gemini-flash-lite-latest",
+   "proposal": {
+    "bandBps": 66,
+    "targetWeightBps": 4981,
+    "confidence": 0.85
+   },
+   "submitted": {
+    "band": 66,
+    "target": 4981
+   },
+   "features": {
+    "volBps": 14,
+    "driftBps": 1,
+    "scorerBand": 66,
+    "answer": 1571.61852083
+   },
+   "reasoning": "Adopted the neural scorer's recommended band of 66 bps to account for moderate volatility, and nudged the target weight slightly upward to 4981 bps to reflect the mild positive drift."
+  },
   {
    "at": "2026-12-03T08:49:53.980Z",
    "tx": "0xb5d5acaaf09275affb04e8836cb7c1b394c38c8ee4e3e2968df8c0aacb443a5a",
