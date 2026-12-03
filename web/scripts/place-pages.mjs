@@ -2,7 +2,7 @@
 // each built HTML to dist/<page>/index.html (asset URLs are absolute, so nothing else changes).
 import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 
-const PAGES = ["break-it", "v3"];
+const PAGES = ["break-it", "v3", "pilot"];
 for (const page of PAGES) {
   const from = `dist/app/${page}/index.html`;
   if (!existsSync(from)) throw new Error(`${from} missing: is app/${page}/index.html a build input?`);

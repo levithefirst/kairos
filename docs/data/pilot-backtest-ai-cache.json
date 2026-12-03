@@ -1,0 +1,182 @@
+{
+ "55340232221128673380": {
+  "band": 95,
+  "target": 5005,
+  "reasoning": "Adopted the scorer's recommended band of 95 bps to mitigate fee-wasting rebalances given the 28 bps realized volatility. Applied a modest positive target weight tilt of +5 bps to reflect the 5 bps signed trend while reverting toward the 5000 bps baseline.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673410": {
+  "band": 64,
+  "target": 5011,
+  "reasoning": "Adopted the recommended band of 64 bps (within limits 32..96) due to moderate realized volatility of 13 bps. Adjusted target weight upward by 6 bps to 5011 bps to reflect the signed drift trend of +6 bps per round, balancing trend tilt with mean-reversion.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673440": {
+  "band": 72,
+  "target": 4998,
+  "reasoning": "Adopted the on-chain scorer's recommended band of 72 bps due to slightly elevated realized volatility (18 bps). Slightly adjusted target weight down by 13 bps to 4998 bps to reflect the mild negative drift trend (-13 bps).",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673470": {
+  "band": 90,
+  "target": 4978,
+  "reasoning": "Adopted the scorer's recommended band of 90 bps due to elevated realized volatility (26 bps). Adjusted target weight slightly downward by 20 bps to 4978 to reflect the persistent negative drift (-20 bps), aligning with the goal to tilt modestly toward the trend.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673500": {
+  "band": 80,
+  "target": 4972,
+  "reasoning": "Adopted the scorer's recommended band of 80 bps to account for moderate realized volatility (22 bps). Adjusted the target weight down by 6 bps to 4972 bps to modestly tilt toward the persistent negative drift trend (-6 bps), aligning with the goal to tilt toward trends while avoiding noise.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673530": {
+  "band": 77,
+  "target": 4975,
+  "reasoning": "Adopted the on-chain recommended band of 77 bps (within limits 38..115) as realized volatility (21 bps) justifies a slightly tighter bound. Shifted target weight modestly upward by 3 bps to 4975 bps to tilt with the persistent positive drift EWMA (3 bps).",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673560": {
+  "band": 67,
+  "target": 4971,
+  "reasoning": "Adopted recommended band of 67 bps based on on-chain scoring (within 33..100 limits). Adjusted target weight down by 4 bps to 4971 bps to modestly tilt toward the persistent negative drift (-4 bps EWMA), while accounting for realized volatility.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673590": {
+  "band": 75,
+  "target": 4975,
+  "reasoning": "Adopted the recommended band of 75 bps to reduce fee-wasting rebalances in noise given moderate volatility (20 bps). Slightly adjusted target weight to 4975 bps (a minor +4 bps tilt from base 4971) to reflect the positive drift EWMA (4 bps signed trend) while staying close to the neutral 5000 center",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673620": {
+  "band": 90,
+  "target": 4988,
+  "reasoning": "Adopted the on-chain scorer's recommended band of 90 bps due to moderate realized volatility (26 bps). Applied a modest upward tilt of 13 bps toward the positive drift EWMA (13 bps) starting from the neutral baseline of 4975 bps, resulting in a target weight of 4988 bps.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673650": {
+  "band": 85,
+  "target": 4970,
+  "reasoning": "Adopted the scorer's recommended band of 85 bps given moderate realized volatility (24 bps). Shifted target weight down by 18 bps to 4970 (within the 1000 bps max change limit) to reflect the negative drift EWMA trend of -18 bps.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673680": {
+  "band": 73,
+  "target": 4977,
+  "reasoning": "Adopted the on-chain scorer's recommended band of 73 bps to adapt to current volatility (19 bps EWMA). Shifted target weight slightly above neutral (4970 -> 4977) to reflect the modest persistent positive drift (7 bps EWMA).",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673710": {
+  "band": 70,
+  "target": 5037,
+  "reasoning": "Adopted the scorer's recommended band of 70 bps given moderate realized volatility (17 bps). Adjusted target weight upward by 60 bps from the 5000 neutral baseline to modestly tilt toward the positive drift EWMA (12 bps signed trend), remaining well within the max change limit.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673740": {
+  "band": 75,
+  "target": 5036,
+  "reasoning": "Adopted the on-chain recommended band of 75 bps to account for the 20 bps realized volatility while avoiding noise. Adjusted target weight slightly from 5037 to 5036 to reflect the modest negative drift EWMA of -1 bps per round.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673770": {
+  "band": 95,
+  "target": 5049,
+  "reasoning": "Adopted the on-chain recommended band of 95 bps to mitigate fee wastage in the current volatility regime (28 bps). Slightly adjusted target weight to 5049 bps to account for the positive signed drift trend (13 bps), aligning with the goal to tilt modestly toward persistent trend.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673804": {
+  "band": 70,
+  "target": 5019,
+  "reasoning": "Adopted the scorer's recommended band of 70 bps due to moderate realized volatility (17 bps). Adjusted target weight slightly down by 30 bps to 5019 to reflect the negative drift EWMA (-6 bps), tilting modestly away from the trend while staying close to the neutral 5049 baseline.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673855": {
+  "band": 72,
+  "target": 5021,
+  "reasoning": "The on-chain scorer recommends a band of 72 bps based on an EWMA realized volatility of 18 bps, which is within the allowed 36..108 limits. The target weight is slightly adjusted upward by 2 bps to 5021 bps to reflect the persistent positive drift (trend EWMA of 2 bps), while staying near the 5019 b",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673915": {
+  "band": 72,
+  "target": 5011,
+  "reasoning": "Maintained the recommended 72 bps band based on on-chain volatility and scorer consensus. Adjusted target weight down by 10 bps from 5021 to 5011 to reflect the modest negative drift EWMA of -10 bps, tilting slightly away from the trend while staying close to the neutral 5000 baseline.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128673945": {
+  "band": 66,
+  "target": 5016,
+  "reasoning": "Adopted the scorer's recommended band of 66 bps due to moderate realized volatility (14 bps). Adjusted target weight slightly upward by 5 bps to 5016 bps to tilt modestly with the positive drift EWMA trend (5 bps), staying close to the 5011 bps baseline.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674000": {
+  "band": 69,
+  "target": 5013,
+  "reasoning": "Adopted the scorer's recommended band of 69 bps due to moderate realized volatility (16 bps). Adjusted target weight slightly down by 3 bps to 5013 bps to reflect the negative drift EWMA (-3 bps), aligning with the goal to tilt modestly toward the persistent trend while staying close to the neutral ",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674030": {
+  "band": 70,
+  "target": 5011,
+  "reasoning": "Adopted the on-chain scorer's recommended band of 70 bps to account for the 17 bps realized volatility. Slightly adjusted target weight from 5013 to 5011 to reflect a modest tilt against the 11 bps signed trend drift while remaining tightly anchored near the 5000 neutral baseline.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674060": {
+  "band": 77,
+  "target": 5017,
+  "reasoning": "Adopted the on-chain recommended band of 77 bps (within limits 38..115) to account for the 21 bps realized volatility. Slightly adjusted the target weight up by 6 bps to 5017 bps to modestly tilt toward the positive drift EWMA trend of 6 bps, while remaining close to the base target of 5011 bps.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674090": {
+  "band": 63,
+  "target": 5027,
+  "reasoning": "Adopted the scorer's recommended band of 63 bps to adapt to the 12 bps realized volatility environment. Adjusted target weight up by 10 bps to 5027 bps to reflect the positive drift EWMA of 10 bps, tilting modestly with the trend while staying anchored near the 5017 bps baseline.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674120": {
+  "band": 77,
+  "target": 5015,
+  "reasoning": "Adopted the on-chain recommended band of 77 bps based on elevated volatility (21 bps). Adjusted target weight slightly downward by 12 bps to 5015 to modestly tilt toward the persistent negative drift (-2 bps), while staying near the neutral base of 5000.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674150": {
+  "band": 85,
+  "target": 4995,
+  "reasoning": "With realized volatility at 21 bps and a slight negative drift EWMA of -16 bps, the current band of 77 bps is well-suited to prevent fee-wasting while accommodating normal market noise. We slightly lower the target weight from 5015 to 4995 to modestly tilt away from the negative trend, staying close",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674182": {
+  "band": 75,
+  "target": 4991,
+  "reasoning": "Adopted the on-chain scorer's recommended band of 75 bps (within the 37..112 constraint) to account for the realized volatility of 20 bps. Adjusted the target weight down by 4 bps to 4991 bps to reflect the persistent negative drift (-4 bps), tilting modestly away from the neutral 5000 bps target.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674212": {
+  "band": 70,
+  "target": 5002,
+  "reasoning": "Adopted the scorer's recommended band of 70 bps based on current realized volatility (17 bps). Adjusted target weight slightly to 5002 bps to modestly tilt toward the positive drift EWMA (11 bps) while staying close to the neutral 5000 baseline.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674242": {
+  "band": 73,
+  "target": 4998,
+  "reasoning": "Adopted the on-chain scorer's recommended band of 73 bps to accommodate the 19 bps realized volatility. Slightly adjusted target weight down by 4 bps to 4998 bps to reflect the negative drift EWMA trend (-4 bps), balancing trend tilt with the mean-reversion goal to 5000 bps.",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674272": {
+  "band": 85,
+  "target": 5008,
+  "reasoning": "Adopted the scorer's recommended band of 85 bps to account for the elevated realized volatility (24 bps) while avoiding excessive fee churn. Shifted target weight slightly upward by 10 bps to 5008 bps to reflect the modest positive drift EWMA (10 bps).",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674302": {
+  "band": 75,
+  "target": 5001,
+  "reasoning": "Adopted the scorer's recommended band of 75 bps to remain responsive given moderate volatility (20 bps). Slightly adjusted the target weight down by 7 bps to reflect the persistent negative drift trend, aligning with the goal to tilt toward the trend while staying close to the 5000 bps neutral targe",
+  "model": "gemini-flash-lite-latest"
+ },
+ "55340232221128674332": {
+  "band": 73,
+  "target": 5001,
+  "reasoning": "Drift EWMA is 0 bps, indicating no persistent trend, so the target weight remains at the neutral 5001 bps. The on-chain scorer recommends a band of 73 bps, which is well within the allowed 36..109 limits and safely captures the low realized volatility of 19 bps per round without triggering excessive",
+  "model": "gemini-flash-lite-latest"
+ }
+}
