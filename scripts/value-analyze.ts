@@ -18,6 +18,8 @@ const BAND = 150;
 const BLOCK_S = 0.2; // Base Sepolia: 200 ms blocks (measured in docs/LATENCY.md)
 const FEE = 0.003; // Uniswap V2 pair fee
 const ts = (b: number): number => raw.blockTs[b];
+// Tx hashes are stored as explorer URLs: scripts/check-secrets.sh treats a bare 64-hex string outside docs/data as a possible key.
+const txUrl = (h: string) => `https://sepolia.basescan.org/tx/${h}`;
 const num = (s: string) => Number(BigInt(s)) / E18;
 const oob = (w: number) => Math.max(0, Math.abs(w - TARGET) - BAND);
 const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : NaN; };
@@ -101,7 +103,7 @@ const perPush = rebs.map((e: any, i: number) => {
     i: i + 1,
     t: ts(e.block),
     block: e.block,
-    tx: e.tx,
+    tx: txUrl(e.tx),
     weightBefore: wb,
     weightAfter: wa,
     oobBefore: Math.round(oob(wb)),
@@ -121,7 +123,7 @@ const drift = {
   recoverMedianS: median(rec),
   recoverP95S: pctl(rec, 95),
   recoverMaxS: Math.max(...rec),
-  recoverOver10S: perPush.filter((p: any) => p.recoverS > 10).map((p: any) => ({ i: p.i, s: p.recoverS, tx: p.tx })),
+  recoverOver10S: perPush.filter((p: any) => p.recoverS > 10).map((p: any) => ({ i: p.i, s: p.recoverS, tx: txUrl(p.tx) })),
   oobBeforeMedian: median(perPush.map((p: any) => p.oobBefore)),
   oobBeforeMax: Math.max(...perPush.map((p: any) => p.oobBefore)),
   holdOobAtPushMedian: median(perPush.map((p: any) => p.holdOobAtPush)),
@@ -256,7 +258,7 @@ const step = Math.max(1, Math.floor(winAns.length / 260));
 const clSeries = winAns.filter((_, i) => i % step === 0 || i === winAns.length - 1).map((a) => [a.t, +a.p.toFixed(2)]);
 const pushLedger = (() => {
   const answered = new Set(raw.vault.filter((e: any) => e.ev === "Rebalanced" || e.ev === "RebalanceSkipped").map((e: any) => e.args.originTx.toLowerCase()));
-  const open = raw.skewed.filter((s: any) => !answered.has(s.tx.toLowerCase())).map((s: any) => ({ tx: s.tx, block: s.block, utc: new Date(ts(s.block) * 1000).toISOString() }));
+  const open = raw.skewed.filter((s: any) => !answered.has(s.tx.toLowerCase())).map((s: any) => ({ tx: txUrl(s.tx), block: s.block, utc: new Date(ts(s.block) * 1000).toISOString() }));
   return { pushes: raw.skewed.length, rebalanced: rebs.length, skippedInBand: raw.vault.filter((e: any) => e.ev === "RebalanceSkipped").length, noResponse: open };
 })();
 
