@@ -6,6 +6,7 @@ import { ButtonLink, TextLink } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
 import { goTo } from "../motion/nav";
 import { Container } from "../ui/layout";
+import { getAddress } from "viem";
 import { short } from "../lib/format";
 
 /** Real sections on the page that the header can jump to. */
@@ -14,6 +15,9 @@ const NAV = [
   { href: "#latency", label: "Latency" },
   { href: "#how", label: "How it works" },
   { href: "/value/", label: "Value vs hold" },
+  { href: "#mainnet", label: "Mainnet proof" },
+  { href: "/mainnet/", label: "Mainnet" },
+  { href: "https://kairosvault-docs.vercel.app", label: "Docs" },
 ];
 
 /** Scroll the skew button into view and focus it (or its panel while the button is resting). */
@@ -113,11 +117,55 @@ export function Header({ onJudge, judgeOpen }: { onJudge: () => void; judgeOpen:
             </span>
           </button>
           <ButtonLink href="#skew" onClick={jumpToSkew} className="shrink-0 max-[419px]:px-3.5">
-            Run a live loop
+            Try a live loop
           </ButtonLink>
         </nav>
       </Container>
     </header>
+  );
+}
+
+
+const MAINNET = {
+  baseVault: "0xc624d8be3f5e237a0ca3eb431cdd85fae0011be2",
+  baseReactive: "0x64a62b3e357a39c4376615feeb7cb9c66c16ccb6",
+  arbVault: "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+  arbReactive: "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+} as const;
+
+function MainnetRow({ name, addr, href, chainId }: { name: string; addr: string; href: string; chainId: number }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-line">
+      <dt className="min-w-0 truncate py-2 text-sm text-text-muted" title={name}>
+        {name}
+      </dt>
+      <dd className="m-0 flex shrink-0 items-center">
+        <a className="link link-inline num inline-flex min-h-11 items-center text-sm" href={href} target="_blank" rel="noreferrer" aria-label={`${name}: ${addr}`}>
+          {short(addr, 6, 4)}
+        </a>
+        <CopyButton value={addr} name={name} />
+        <a className="label inline-flex min-h-11 items-center pl-1 text-text-faint hover:text-text" href={`https://repo.sourcify.dev/${chainId}/${getAddress(addr)}`} target="_blank" rel="noreferrer" aria-label={`${name} source on Sourcify`}>
+          Sourcify
+        </a>
+      </dd>
+    </div>
+  );
+}
+
+function MainnetContracts() {
+  return (
+    <>
+      <h3 className="label mt-8 mb-0 font-normal text-text-faint">Mainnet · Base</h3>
+      <dl className="m-0 mt-2 border-t border-line">
+        <MainnetRow name="Vault" addr={MAINNET.baseVault} href={`https://basescan.org/address/${MAINNET.baseVault}`} chainId={8453} />
+        <MainnetRow name="Reactive contract" addr={MAINNET.baseReactive} href={`https://reactscan.net/address/${MAINNET.baseReactive}`} chainId={1597} />
+      </dl>
+      <h3 className="label mt-6 mb-0 font-normal text-text-faint">Mainnet · Arbitrum</h3>
+      <dl className="m-0 mt-2 border-t border-line">
+        <MainnetRow name="Vault" addr={MAINNET.arbVault} href={`https://arbiscan.io/address/${MAINNET.arbVault}`} chainId={42161} />
+        <MainnetRow name="Reactive contract" addr={MAINNET.arbReactive} href={`https://reactscan.net/address/${MAINNET.arbReactive}`} chainId={1597} />
+      </dl>
+    </>
   );
 }
 
@@ -142,6 +190,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
         { label: "Latency", href: "#latency" },
         { label: "How it works", href: "#how" },
         { label: "Decisions", href: "#decisions" },
+        { label: "Mainnet proof", href: "#mainnet" },
       ],
     },
     {
@@ -154,8 +203,11 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
         { label: "Latency method", href: doc("docs/LATENCY.md"), ext: true },
         { label: "Judge guide", href: doc("docs/JUDGE-GUIDE.md"), ext: true },
         { label: "Self-audit", href: doc("docs/SELF-AUDIT.md"), ext: true },
-        { label: "v3: priced by Chainlink", href: "/v3/" },
-        { label: "Pilot: AI policy agent", href: "/pilot/" },
+        { label: "v3: the Chainlink-priced vault", href: "/v3/" },
+        { label: "Pilot: the AI that proposes policies", href: "/pilot/" },
+        { label: "Mainnet proof", href: "/#mainnet" },
+        { label: "Mainnet: real WETH and USDC", href: "/mainnet/" },
+        { label: "Docs", href: "https://kairosvault-docs.vercel.app", ext: true },
       ],
     },
   ];
@@ -241,16 +293,18 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
               </dl>
               <p className="mt-4 mb-0 text-sm text-text-faint">
                 KairosReactive and the Uniswap V2 factory share an address because the same account deployed both at the same
-                nonce on two chains.
+                nonce on two chains. The same thing happens on mainnet: the Arbitrum vault and its Reactive contract share the
+                address 0x1b0b…fc0d because one deployer used nonce 2 on both chains. docs/MAINNET.md says it is a coincidence,
+                and the two Sourcify entries show different contracts.
               </p>
+              <MainnetContracts />
               </div>
             </div>
           )}
         </div>
 
         <p className="mt-10 mb-0 max-w-measure text-sm text-text-faint md:mt-16">
-          Testnet demo on Base Sepolia and Reactive Lasna. Demo tokens have no value. Not financial advice. Built for the Reactive
-          Omni Buildathon, track Every Second Counts. MIT licence.
+          Kairos has two kinds of deployment. The two vaults on Base and Arbitrum hold real WETH and USDC, a few dollars each, and have only been self-audited. Everything else on this site (the live demo, v3 and the Pilot) runs on Base Sepolia with demo tokens that have no value. This is not financial advice. Built for the Reactive Omni Buildathon, track Every Second Counts. MIT licence.
         </p>
       </Container>
 

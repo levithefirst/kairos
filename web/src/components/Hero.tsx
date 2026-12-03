@@ -220,13 +220,12 @@ export function Hero(p: Props) {
         <Grid className="gap-y-10 md:gap-y-12">
           {/* 1. Intro: columns 1 to 7 */}
           <div className="col-span-12 md:col-span-7 md:row-start-1">
-            <Label data-load="label">Kairos Vault / Base Sepolia · Lasna</Label>
+            <Label data-load="label">Kairos Vault · live on Base and Arbitrum</Label>
             <h1 id="hero-title" className="mt-5 mb-0 max-w-[14ch] font-display text-h1" data-load="h1">
-              The right second, every time.
+              A vault that rebalances itself, with no bot to run.
             </h1>
             <p className="mt-6 mb-0 max-w-measure text-body-l text-text-muted" data-load="body">
-              One press pushes the kETH price 8% past its anchor with a real swap. A contract on Reactive Lasna decides, and the
-              vault swaps back on a real Uniswap V2 pair. No keeper.
+              Kairos holds two tokens at the mix you choose, for example half ETH and half USDC. When the market pushes that mix off target, a contract on the Reactive Network notices within about a second and tells the vault to trade back, so nobody has to keep a server or a hot key running. It is live with real WETH and USDC on Base and Arbitrum, and below you can also press a button on our testnet copy and watch the whole loop happen in front of you.
             </p>
             {p.recovery?.undelivered && !p.busy && (
               <p role="status" className="mt-6 mb-0 flex items-start gap-2 text-negative" data-testid="status-line">
@@ -267,12 +266,12 @@ export function Hero(p: Props) {
               )}
             </Dial>
             <p className="mt-4 mb-0 max-w-[44ch] text-sm text-text-muted">
-              {p.loading ? " " : fullLabel || (p.deployed ? "full loop" : "contracts deploy once testnet funds arrive")}
+              {p.loading ? " " : fullLabel || "full loop"}
             </p>
             <p className="label mt-2 mb-0 text-text-faint">One turn of the dial = {DIAL_MS / 1000} s</p>
             {rec && !live && canClick && (
               <p className="label mt-3 mb-0 text-text-muted" data-testid="recorded-badge">
-                For a live one, press “Skew the pool”
+                This is a recorded run. Press the button above for a live one.
               </p>
             )}
           </div>
@@ -289,7 +288,7 @@ export function Hero(p: Props) {
                       ? "Guest button resting"
                       : p.cooldownLeft > 0
                         ? `Ready in ${p.cooldownLeft} s`
-                        : "Skew the pool"}
+                        : "Push the price and watch it correct"}
               </Button>
               {p.skewerAddr && (
                 <TextLink variant="quiet" external href={explorer.baseWrite(p.skewerAddr)} className="inline-flex min-h-11 items-center">
@@ -298,7 +297,7 @@ export function Hero(p: Props) {
               )}
             </div>
             <p className="m-0 max-w-measure text-sm text-text-muted">
-              No wallet, no signup: a throwaway relayer pays the testnet gas.
+              You do not need a wallet. A throwaway account on our side pays the testnet gas, and the demo tokens are worthless.
             </p>
             <Disclosure label="How the guest button works" className="-mt-2">
               <p className="m-0 max-w-measure pt-1 pb-2 text-sm text-text-muted" data-testid="guest-limits">

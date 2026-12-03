@@ -1,0 +1,58 @@
+{
+ "loops": {
+  "base": [
+   {
+    "chain": "base",
+    "originTx": "0xef2d3d9e9eab82b88e54a6fc34ebfaadc05f0f9cf988a47bd27879634fc76b07",
+    "originBlock": 65485943,
+    "originTime": "2026-12-03T08:46:04.000Z",
+    "originUrl": "https://basescan.org/tx/0xef2d3d9e9eab82b88e54a6fc34ebfaadc05f0f9cf988a47bd27879634fc76b07",
+    "reactiveTx": "0x31087866fb695e923a36513203740f7c264d8df5144c2707dfcb44ac58a1aafe",
+    "reactiveUrl": "https://reactscan.net/tx/0x31087866fb695e923a36513203740f7c264d8df5144c2707dfcb44ac58a1aafe",
+    "weightSeenBps": 5007,
+    "callbackTx": null,
+    "callbackUrl": null,
+    "outcome": "pending",
+    "weightBeforeBps": null,
+    "weightAfterBps": null,
+    "sold": null,
+    "amountIn": null,
+    "amountOut": null,
+    "originToReactiveSec": 0,
+    "originToCallbackSec": null
+   },
+   {
+    "chain": "base",
+    "originTx": "0xec38e234acdabe11dd8a41dfe72e1dd12dde3c6ceb69a9c3f3a64a5e1fe47b0b",
+    "originBlock": 65488487,
+    "originTime": "2026-12-03T08:54:33.000Z",
+    "originUrl": "https://basescan.org/tx/0xec38e234acdabe11dd8a41dfe72e1dd12dde3c6ceb69a9c3f3a64a5e1fe47b0b",
+    "reactiveTx": "0x68d93faf4555f34d9254ce203b6101616fc3c70ca805ac28e470ada6f66cbd9d",
+    "reactiveUrl": "https://reactscan.net/tx/0x68d93faf4555f34d9254ce203b6101616fc3c70ca805ac28e470ada6f66cbd9d",
+    "weightSeenBps": 5007,
+    "callbackTx": "0x8509d2402e82b33e86173b8cd76325b9070c6d7335a2db597d73ef2fa62e2de5",
+    "callbackUrl": "https://basescan.org/tx/0x8509d2402e82b33e86173b8cd76325b9070c6d7335a2db597d73ef2fa62e2de5",
+    "outcome": "rebalanced",
+    "weightBeforeBps": 5007,
+    "weightAfterBps": 5000,
+    "sold": "token0",
+    "amountIn": "1976427031040",
+    "amountOut": "3096",
+    "originToReactiveSec": -1,
+    "originToCallbackSec": 1
+   }
+  ],
+  "arbitrum": []
+ },
+ "updatedAt": "2026-12-03T09:00:52.580Z",
+ "contracts": {
+  "base": {
+   "vault": "0xc624d8be3f5e237a0ca3eb431cdd85fae0011be2",
+   "reactive": "0x64a62b3e357a39c4376615feeb7cb9c66c16ccb6"
+  },
+  "arbitrum": {
+   "vault": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+   "reactive": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d"
+  }
+ }
+}
