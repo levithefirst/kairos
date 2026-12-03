@@ -12,7 +12,9 @@
  * Usage: npx tsx scripts/v3-deploy.ts
  */
 import { formatEther, getContractAddress, parseAbi, parseEther, type Address, type Hex } from "viem";
-import { artifact, LASNA_FEES, writeJson } from "./lib/env.js";
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { artifact, LASNA_FEES, ROOT, writeJson } from "./lib/env.js";
 import { CALLBACK_PROXY, explorer } from "../web/shared/chains.js";
 import { v3Clients, loadV3, saveV3, CHAINLINK_ETH_USD_PROXY, V3_POLICY, V3_REACTIVE_POLICY, V3_GAS_LIMIT } from "./lib/v3.js";
 
@@ -170,6 +172,19 @@ async function main() {
   }
 
   writeJson("deployments/v3.json", st);
+  const gen = {
+    chainlinkProxy: st.feed,
+    chainlinkAggregator: st.aggregator,
+    vault: st.vault,
+    reactive: st.reactive,
+    pool: st.pool,
+    k3ETH: st.k3ETH,
+    k3USD: st.k3USD,
+    baseDeployBlock: st.baseDeployBlock,
+  };
+  const genPath = resolve(ROOT, "web/shared/v3.gen.ts");
+  const src = readFileSync(genPath, "utf8").replace(/export const v3: V3Deployment \| null = .*;\n?$/s, `export const v3: V3Deployment | null = ${JSON.stringify(gen, null, 2)};\n`);
+  writeFileSync(genPath, src);
   console.log("\nv3 deployed:");
   for (const k of ["feed", "aggregator", "k3ETH", "k3USD", "pool", "vault", "reactive"] as const) console.log(`  ${k.padEnd(10)} ${st[k]}`);
 }

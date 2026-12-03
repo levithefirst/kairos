@@ -6,6 +6,12 @@
       "maxDuration": 15
     }
   },
+  "rewrites": [
+    {
+      "source": "/v3",
+      "destination": "/v3/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
