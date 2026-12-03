@@ -27,7 +27,7 @@ fi
 
 # Paths whose 64-hex strings are public data (tx hashes, topics, commit pins, lockfile integrity,
 # skill package content hashes in skills-lock.json).
-allow='^(contracts/lib/|docs/data/|web/public/runs\.json$|web/public/break-it\.json$|docs/LATENCY\.md$|docs/DEPLOYMENTS\.md$|deployments/|web/src/deployments\.json$|.*package-lock\.json$|skills-lock\.json$|.*\.svg$|.*\.png$|.*\.jpg$)'
+allow='^(contracts/lib/|docs/data/|web/public/runs\.json$|web/public/break-it\.json$|web/public/v3\.json$|docs/LATENCY\.md$|docs/DEPLOYMENTS\.md$|deployments/|web/src/deployments\.json$|.*package-lock\.json$|skills-lock\.json$|.*\.svg$|.*\.png$|.*\.jpg$)'
 
 fail=0
 while IFS= read -r f; do
