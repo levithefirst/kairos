@@ -1,14 +1,14 @@
 # Tests
 
-Everything below runs offline in CI (`forge test`, `npm run test:unit`). Counts are from a clean run on this branch.
+Everything below runs offline in CI (`forge test`, `npm run test:unit`). Counts are from a clean run on main on 3 Dec 2026: **258 passing** (200 Foundry and 58 unit). 8 fork tests are skipped because they need a live RPC.
 
 | Layer | Passing | What it covers |
 |---|---|---|
-| Foundry, total | **156** (6 fork tests skip without an RPC) | real Uniswap v2-core pair, MockSystem etched at `0x8888…`, mock callback proxy |
+| Foundry, total | **200** (8 fork tests skip without a live RPC) | real Uniswap v2-core pair, MockSystem etched at `0x8888…`, mock callback proxy; also v3, pilot and mainnet tests |
 | of which fuzz | 47 (512 runs each locally, 1,024 in CI) | maths, vault, reactive contract, sandwich and replay |
 | of which invariant | 8 invariants, 256 runs x 500 calls = 128,000 calls (forge lists them as one test entry) | see below |
 | Script + web unit (`node:test`) | **58** | guest gate, formatting and percentiles, log chunking, band replay, published numbers vs raw CSV, pinned v2 addresses |
-| **Total** | **214** (221 counting each invariant separately) | |
+| **Total** | **258** | 200 Foundry + 58 unit |
 
 Before this change: 51 Foundry + 13 unit.
 

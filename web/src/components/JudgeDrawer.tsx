@@ -109,7 +109,7 @@ export function JudgeDrawer({
           <A href={doc("README.md")}>README</A> · <A href={doc("docs/ARCHITECTURE.md")}>ARCHITECTURE</A> · <A href={doc("docs/SELF-AUDIT.md")}>SELF-AUDIT</A> · <A href={doc("docs/SDK-NOTES.md")}>SDK-NOTES</A>
         </>,
         <>
-          214 tests: 156 Foundry (including 47 fuzz tests and 8 invariants) and 58 unit tests (<A href={doc("docs/TESTS.md")}>docs/TESTS.md</A>). CI runs forge test, the web build and a secret scan.
+          258 passing tests: 200 Foundry and 58 unit, run on main today; 8 fork tests skipped because they need a live RPC (<A href={doc("docs/TESTS.md")}>docs/TESTS.md</A>). CI runs forge test, the web build and a secret scan.
         </>,
       ],
     },
