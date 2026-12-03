@@ -12,4 +12,13 @@ export type V3Deployment = {
   baseDeployBlock: number;
 };
 
-export const v3: V3Deployment | null = null;
+export const v3: V3Deployment | null = {
+  "chainlinkProxy": "0x4aDC67696bA383F43DD60A9e78F2C97Fbbfc7cb1",
+  "chainlinkAggregator": "0xa24A68DD788e1D7eb4CA517765CFb2b7e217e7a3",
+  "vault": "0x65ebbfe2d2b7b279fc746110cf2b32cd768733c1",
+  "reactive": "0x52af0313387d9b30120376e6a8ffd86ed65ba211",
+  "pool": "0xb511263aca2ae9d20b67afc08076d49e7ed60a9d",
+  "k3ETH": "0xb64e19ed1c3a2fd9dfcf027af83cfd7de5570302",
+  "k3USD": "0x315ab4cf7e56b312db077d1be78df5b92eb53cb5",
+  "baseDeployBlock": 66817585
+};

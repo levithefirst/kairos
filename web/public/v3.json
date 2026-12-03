@@ -1,1 +1,52 @@
-{ "deployed": false, "loops": [], "executed": 0 }
+{
+  "generatedAt": "2026-12-03T08:10:36.724Z",
+  "method": "Each loop joins three transactions by originTx: the Chainlink AnswerUpdated tx on Base Sepolia, the KairosReactiveV3 react() tx on Lasna that emitted RebalanceRequested, and the callback tx on Base that ran KairosVaultV3.rebalance(). Times are block timestamps (1 s resolution on both chains). Percentiles are nearest-rank over executed rebalances.",
+  "contracts": {
+    "chainlinkProxy": "0x4aDC67696bA383F43DD60A9e78F2C97Fbbfc7cb1",
+    "chainlinkAggregator": "0xa24A68DD788e1D7eb4CA517765CFb2b7e217e7a3",
+    "vault": "0x65ebbfe2d2b7b279fc746110cf2b32cd768733c1",
+    "reactive": "0x52af0313387d9b30120376e6a8ffd86ed65ba211",
+    "pool": "0xb511263aca2ae9d20b67afc08076d49e7ed60a9d",
+    "k3ETH": "0xb64e19ed1c3a2fd9dfcf027af83cfd7de5570302",
+    "k3USD": "0x315ab4cf7e56b312db077d1be78df5b92eb53cb5"
+  },
+  "policy": {
+    "targetWeightBps": 5000,
+    "bandBps": 5,
+    "maxSlippageBps": 50,
+    "maxTradeBps": 2500,
+    "cooldownSec": 10,
+    "maxPriceAgeSec": 3600,
+    "maxDeviationBps": 200
+  },
+  "chainlinkUpdatesSeen": 0,
+  "callbacks": 0,
+  "executed": 0,
+  "skipped": 0,
+  "stats": {
+    "totalSec": {
+      "p50": null,
+      "p95": null,
+      "min": null,
+      "max": null
+    },
+    "baseBlocks": {
+      "p50": null,
+      "p95": null
+    },
+    "originToLasnaSec": {
+      "p50": null,
+      "p95": null
+    },
+    "lasnaToCallbackSec": {
+      "p50": null,
+      "p95": null
+    }
+  },
+  "oracle": {
+    "answer": 1577.22294669,
+    "roundId": "18446744073709851627",
+    "updatedAt": 1796285062
+  },
+  "loops": []
+}
