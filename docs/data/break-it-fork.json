@@ -1,0 +1,138 @@
+{
+  "mode": "fork",
+  "network": "Base Sepolia fork",
+  "forkBlock": 66805396,
+  "at": "2026-12-03T07:29:17.231Z",
+  "vault": "0x77cac8d08f8a1e9b5748260be28374a60cd5d1e5",
+  "rows": [
+    {
+      "id": "a",
+      "attack": "Sandwich: dump 10% of the kETH reserve, callback lands, swap back",
+      "expected": "Attacker does not profit; vault trades within its slippage bound or skips",
+      "actual": "Rebalanced 5474→5000 bps. Attacker lost 0.7564 kETH; vault value +706 kUSD at the pre-attack price.",
+      "verdict": "held",
+      "steps": [
+        {
+          "label": "front-run swap (fork)",
+          "tx": "0xc3c5d525a79d79767e51e02eb1c1559bb6b27be100f7be23f3c7a4e7498f399c",
+          "status": "success",
+          "detail": "98 kETH in"
+        },
+        {
+          "label": "Reactive callback via proxy (fork)",
+          "tx": "0xf7bdc98b7d039c3c213f241c1385177992e6c2fc5ad621d7af678e34546331d0",
+          "status": "success",
+          "detail": "Rebalanced 5474→5000 bps"
+        },
+        {
+          "label": "back-run swap (fork)",
+          "tx": "0x24e798233833a541795be074ebff4882bdcc52b870af11e15317c9f0623c6635",
+          "status": "success",
+          "detail": "PnL −0.7564 kETH"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "attack": "Sandwich: dump 10% of the kUSD reserve, callback lands, swap back",
+      "expected": "Attacker does not profit; vault trades within its slippage bound or skips",
+      "actual": "Rebalanced 4525→4999 bps. Attacker lost 2,441 kUSD; vault value +706 kUSD at the pre-attack price.",
+      "verdict": "held",
+      "steps": [
+        {
+          "label": "front-run swap (fork)",
+          "tx": "0xcb3a1b07a034eb32a70c2b26a9623ba236cbfba729a889c1faa3d3c4e491aa8b",
+          "status": "success",
+          "detail": "316,135 kUSD in"
+        },
+        {
+          "label": "Reactive callback via proxy (fork)",
+          "tx": "0x73b5da7c056144ba7b83a5cbc57164636507ccf4a70bcd1fd4f4561e36059c6a",
+          "status": "success",
+          "detail": "Rebalanced 4525→4999 bps"
+        },
+        {
+          "label": "back-run swap (fork)",
+          "tx": "0x3a01ec899cb3a1363d9cc9b590e961de94ca7a53ce0473da3be650042a431204",
+          "status": "success",
+          "detail": "PnL −2,441 kUSD"
+        }
+      ]
+    },
+    {
+      "id": "a",
+      "attack": "Sandwich: dump 80% of the kUSD reserve (extreme), callback lands, swap back",
+      "expected": "Attacker does not profit; vault trades within its slippage bound or skips",
+      "actual": "RebalanceSkipped(\"slippage\"). Attacker lost 8,440 kUSD; vault value +0 kUSD at the pre-attack price.",
+      "verdict": "held",
+      "steps": [
+        {
+          "label": "front-run swap (fork)",
+          "tx": "0xfb2ba266ecb2f00033a2da7002c5365f8e7e68a9007b62ec080f0ba67dbc5186",
+          "status": "success",
+          "detail": "2,529,078 kUSD in"
+        },
+        {
+          "label": "Reactive callback via proxy (fork)",
+          "tx": "0xeb299857cf13587b7f934c44ff39861f06677d8064d15538f1240fa623936e67",
+          "status": "success",
+          "detail": "RebalanceSkipped(\"slippage\")"
+        },
+        {
+          "label": "back-run swap (fork)",
+          "tx": "0x79ece29a9b82f9a9061babd376cb015010cb8588e45110ac636bc4a8dc9973ce",
+          "status": "success",
+          "detail": "PnL −8,440 kUSD"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "attack": "Replay: the same callback delivered again right away, then 70 min later",
+      "expected": "First delivery rebalances; every replay is a no-op",
+      "actual": "1st: Rebalanced; replay: RebalanceSkipped(\"cooldown\"); replay after 70 min: RebalanceSkipped(\"in-band\"). Swaps: no extra trade.",
+      "verdict": "held",
+      "steps": [
+        {
+          "label": "1st delivery (fork)",
+          "tx": "0xf7bdc98b7d039c3c213f241c1385177992e6c2fc5ad621d7af678e34546331d0",
+          "status": "success",
+          "detail": "Rebalanced"
+        },
+        {
+          "label": "immediate replay (fork)",
+          "tx": "0xdf37bce7e3ab79ec8766dbdc098339a41fd2a0e217ee73fb6c7127eb701c8d45",
+          "status": "success",
+          "detail": "RebalanceSkipped(\"cooldown\")"
+        },
+        {
+          "label": "replay after 70 min (fork)",
+          "tx": "0x11dbaa5935fa7e9bc287d6f7cd82fc988bb2a53acf0544a31e90cffca9225d38",
+          "status": "success",
+          "detail": "RebalanceSkipped(\"in-band\")"
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "attack": "Forged callback: from any address, and through the proxy with a non-Kairos reactive sender",
+      "expected": "Both revert",
+      "actual": "From an EOA: reverted, NotAuthorized(0x00000000000000000000000000000000BaD0C0DE, 0x476F44b11F5C942c58f4c8E3d0300E5710743585). Through the proxy, wrong sender: reverted, CallbackNotAuthorized(0x00000000000000000000000000000000BaD0C0DE, 0x2DDcad31660466c428d561e2f9bE3A162b3c0627).",
+      "verdict": "held",
+      "steps": [
+        {
+          "label": "rebalance() from an EOA (fork)",
+          "tx": "0xe1039b5e18f65d709b105b335cf7550fb5f6d37e70bb8c875a7658d194109f27",
+          "status": "reverted",
+          "detail": "NotAuthorized(0x00000000000000000000000000000000BaD0C0DE, 0x476F44b11F5C942c58f4c8E3d0300E5710743585)"
+        },
+        {
+          "label": "rebalance() via proxy, wrong sender (fork)",
+          "tx": "0xefc902eb6bf5bfc148272fb580f99f259807e1afd14e6d506af581ddfbdc0522",
+          "status": "reverted",
+          "detail": "CallbackNotAuthorized(0x00000000000000000000000000000000BaD0C0DE, 0x2DDcad31660466c428d561e2f9bE3A162b3c0627)"
+        }
+      ]
+    }
+  ]
+}

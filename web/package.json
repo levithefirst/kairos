@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/build-og.mjs && node scripts/build-404.mjs && node scripts/check-dist.mjs",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/place-pages.mjs && node scripts/build-og.mjs && node scripts/build-404.mjs && node scripts/check-dist.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.api.json",
     "e2e": "playwright test"

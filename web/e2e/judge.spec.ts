@@ -117,3 +117,16 @@ test("skip link is off screen until focused, visible when focused", async ({ pag
   await expect(skip).not.toBeFocused();
   await expect.poll(offScreen).toBe(true);
 });
+
+test("break-it page: results load, every attack has a verdict, no sideways scroll", async ({ page }) => {
+  const res = await page.goto("/break-it/");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Try to break Kairos."); // data loaded
+  const rows = page.locator("ol > li").filter({ has: page.getByText(/^(Held|Attack worked|Differs from expected)$/) });
+  await expect(rows.first()).toBeVisible();
+  expect(await rows.count()).toBeGreaterThanOrEqual(5);
+  await expect(page.getByRole("heading", { name: "Drift avoided" })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

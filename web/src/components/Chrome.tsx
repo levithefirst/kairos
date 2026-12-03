@@ -146,6 +146,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
     {
       h: "Read",
       links: [
+        { label: "Try to break it", href: "/break-it/" },
         { label: "Source code", href: REPO, ext: true },
         { label: "Architecture", href: doc("docs/ARCHITECTURE.md"), ext: true },
         { label: "Latency method", href: doc("docs/LATENCY.md"), ext: true },
