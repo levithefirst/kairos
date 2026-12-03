@@ -8,7 +8,7 @@ const problems = [];
 
 if (existsSync(join(DIST, "preview.html"))) problems.push("dist/preview.html exists (dev-only page)");
 if (existsSync(join(DIST, "app"))) problems.push("dist/app/ still exists (place-pages.mjs did not run)");
-for (const f of ["v3/index.html", "v3.json", "404.html", "og.png", "robots.txt", "sitemap.xml", "favicon.svg", "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/plex-mono-400.woff2"])
+for (const f of ["break-it/index.html", "break-it.json", "v3/index.html", "v3.json", "404.html", "og.png", "robots.txt", "sitemap.xml", "favicon.svg", "favicon.ico", "favicon-32.png", "apple-touch-icon.png", "fonts/plex-mono-400.woff2"])
   if (!existsSync(join(DIST, f))) problems.push(`dist/${f} is missing`);
 
 const walk = (dir) =>

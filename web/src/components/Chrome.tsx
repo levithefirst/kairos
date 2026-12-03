@@ -13,6 +13,7 @@ const NAV = [
   { href: "#band", label: "Band" },
   { href: "#latency", label: "Latency" },
   { href: "#how", label: "How it works" },
+  { href: "/value/", label: "Value vs hold" },
 ];
 
 /** Scroll the skew button into view and focus it (or its panel while the button is resting). */
@@ -146,8 +147,10 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
     {
       h: "Read",
       links: [
+        { label: "Try to break it", href: "/break-it/" },
         { label: "Source code", href: REPO, ext: true },
         { label: "Architecture", href: doc("docs/ARCHITECTURE.md"), ext: true },
+        { label: "Value vs hold", href: "/value/" },
         { label: "Latency method", href: doc("docs/LATENCY.md"), ext: true },
         { label: "Judge guide", href: doc("docs/JUDGE-GUIDE.md"), ext: true },
         { label: "Self-audit", href: doc("docs/SELF-AUDIT.md"), ext: true },

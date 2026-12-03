@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { RunsFile, StateResponse } from "../lib/types";
 import type { Deployments } from "../../shared/loops";
 import { explorer } from "../lib/links";
-import { fmtMs, pct, short } from "../lib/format";
+import { ago, fmtMs, pct, short } from "../lib/format";
 import { Container } from "../ui/layout";
 import { CopyButton } from "../ui/CopyButton";
 import { CountUp } from "../ui/CountUp";
@@ -32,7 +32,13 @@ export function ProofStrip({ s, d, runs, ethIsToken0 }: { s: S | null; d: Deploy
       v: `${pct(toEth(s.vault.policy.targetWeightBps))} ± ${pct(s.vault.policy.bandBps)}`,
       note: "kETH weight, set by the owner",
     });
-  if (s) facts.push({ k: "Rebalances executed", v: s.vault.rebalanceCount.toLocaleString("en-US"), note: "read live from the vault" });
+  if (s)
+    facts.push({
+      k: "Rebalances executed",
+      v: s.vault.rebalanceCount.toLocaleString("en-US"),
+      // "Last loop" is the vault's own lastRebalanceAt (block timestamp of its latest swap), never a client-side guess.
+      note: s.vault.lastRebalanceAt ? `last loop ${ago(Math.max(0, s.now - s.vault.lastRebalanceAt))} · read live from the vault` : "read live from the vault",
+    });
   const p50 = runs?.summary?.full?.p50;
   if (p50 != null)
     facts.push({
