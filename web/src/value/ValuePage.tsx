@@ -78,15 +78,14 @@ export function ValuePage() {
         <Section space="md" className="pt-[calc(72px+3rem)] md:pt-[calc(72px+5rem)]">
           <Container>
             <Label>Evidence · Base Sepolia · pinned at block {meta.snapshotBlock.toLocaleString("en-US")}</Label>
-            <h1 className="mt-5 mb-6 max-w-[16ch] font-display text-h1">Drift held. Value measured. Nothing hidden.</h1>
+            <h1 className="mt-5 mb-6 max-w-[20ch] font-display text-h1">Does rebalancing actually help? Here is the measured answer.</h1>
             <Para className="text-body-l">
-              Every number on this page is replayed from on-chain events of the live v2 vault, frozen at one block ({snap}). The only modelled figure is
-              labelled <strong className="font-medium text-text">modelled</strong>. Where the demo flatters Kairos, we say so.
+              Every number on this page is replayed from the on-chain events of the live v2 vault on Base Sepolia and frozen at one block ({snap}). The only modelled figure is labelled <strong className="font-medium text-text">modelled</strong>, and wherever the demo flatters Kairos, we say so.
             </Para>
             <Grid className="mt-12 gap-y-10 md:mt-16">
               <Stat className="col-span-12 sm:col-span-6 lg:col-span-3" size="lg-fluid" value={`${drift.recoverMedianS.toFixed(1)}`} unit="s" label="Median time back in band" />
               <Stat className="col-span-12 sm:col-span-6 lg:col-span-3" size="lg-fluid" value={pc(kHoldShare, 0)} unit={`vs ${pc(hHoldShare, 0)}`} label="Time out of band, Kairos vs unmanaged (10-min batch)" />
-              <Stat className="col-span-12 sm:col-span-6 lg:col-span-3" size="lg-fluid" value={sgn(p.vsHoldPct)} label="Vault vs hold on the demo pool (not a market return)" />
+              <Stat className="col-span-12 sm:col-span-6 lg:col-span-3" size="lg-fluid" value={sgn(p.vsHoldPct)} label="Vault against holding, on the demo pool (a demo figure, not a market return)" />
               <Stat className="col-span-12 sm:col-span-6 lg:col-span-3" size="lg-fluid" value={sgn(model.policy.vsHoldPct, 2)} label="Modelled on real Chainlink prices, after fees and gas" />
             </Grid>
           </Container>

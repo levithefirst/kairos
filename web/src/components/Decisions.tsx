@@ -5,12 +5,12 @@ import { code, explorer } from "../lib/links";
 import type { LoopStatus } from "../lib/types";
 
 const CODES: { c: number; label: string; why: string; k: "policy" | "pendingGate" | "cooldownGate" | "dustGate" | "requestCallback" }[] = [
-  { c: 0, label: "in band", why: "|weight − target| ≤ band. Nothing to do.", k: "policy" },
-  { c: 1, label: "pending", why: "A callback is in flight and under 20 s old. This stops the vault's own swap, whose Sync arrives before its Holdings, from triggering a second request.", k: "pendingGate" },
-  { c: 2, label: "cooldown", why: "Less than 3 s (Lasna block.timestamp) since the last request.", k: "cooldownGate" },
-  { c: 3, label: "dust", why: "The estimated trade is worth less than ~10 kUSD, not worth a callback.", k: "dustGate" },
-  { c: 4, label: "paused", why: "The owner paused the policy.", k: "policy" },
-  { c: 9, label: "rebalance requested", why: "Out of band and every gate passed: requestCallbackV_1_0 to the vault.", k: "requestCallback" },
+  { c: 0, label: "in band", why: "The vault is within its band, so there is nothing to do.", k: "policy" },
+  { c: 1, label: "pending", why: "A callback is already on its way and is under 20 seconds old. This stops the vault's own swap from triggering a second request.", k: "pendingGate" },
+  { c: 2, label: "cooldown", why: "The last request was less than 3 seconds ago.", k: "cooldownGate" },
+  { c: 3, label: "dust", why: "The trade would be worth under about 10 kUSD, which is not worth paying gas for.", k: "dustGate" },
+  { c: 4, label: "paused", why: "The owner has paused the policy.", k: "policy" },
+  { c: 9, label: "rebalance requested", why: "The vault is out of band and every check passed, so the contract asked the vault to trade.", k: "requestCallback" },
 ];
 
 export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopStatus[] }) {
@@ -21,13 +21,12 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
       <Container>
         <Grid className="gap-y-5 md:gap-y-8">
           <div className="col-span-12 lg:col-span-4">
-            <Label>PolicyDecision codes · Lasna</Label>
+            <Label>What the Reactive contract decides, one answer per pool update</Label>
             <h2 id="decisions-h" className="mt-3 mb-0 font-display text-h2 md:mt-4" data-reveal="heading">
-              What the reactive contract decides
+              Every pool update gets a recorded answer
             </h2>
             <p className="mt-4 mb-0 max-w-measure text-text-muted md:mt-6" data-reveal="text">
-              Every Sync from the pair produces exactly one <code className="num text-text">PolicyDecision(originTx, code, weightBps)</code> event
-              on Lasna, so the policy is auditable on Reactscan
+              Each time the pool changes, the Reactive contract writes exactly one <code className="num text-text">PolicyDecision(originTx, code, weightBps)</code> event, so you can see on Reactscan
               {reactive && (
                 <>
                   {" "}
@@ -37,8 +36,8 @@ export function Decisions({ reactive, loops }: { reactive?: string; loops: LoopS
                   </TextLink>
                   )
                 </>
-              )}
-              .
+              )}{" "}
+              what it chose and why. There are six possible answers.
             </p>
           </div>
           <dl className="col-span-12 m-0 border-t border-line lg:col-span-8">

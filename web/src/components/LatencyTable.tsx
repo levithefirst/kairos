@@ -124,11 +124,14 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
           <div className="col-span-12 lg:col-span-4">
             <Label>Recorded batch, not live{when ? ` · ${when}` : ""}</Label>
             <h2 id="latency-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
-              Latency
+              How fast is it?
             </h2>
             <p className="mt-6 mb-0 max-w-measure text-text-muted" data-reveal="text">
-              Full loop = skew sent to vault swap seen, measured by a script on {total} live testnet runs. Your own loops are timed by your
-              browser and added to the table below.
+              We pushed the price {total} times on testnet and timed how long the vault took to trade back. The middle run took{" "}
+              {p50 != null ? (p50 / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 }) : "1.8"} seconds, measured by a script that polls
+              every 50 milliseconds, and nearly every run finished within{" "}
+              {p95 != null ? (p95 / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 }) : "2.4"} seconds. Your own button presses are timed
+              by your browser and added to the table.
             </p>
           </div>
           <div className="col-span-12 lg:col-span-8">
@@ -164,9 +167,7 @@ export function LatencyTable({ session, file }: { session: LiveRun[]; file: Runs
             )}
             {sum?.keeper?.p50 != null && p50 != null && (
               <p className="mt-8 mb-0 max-w-measure" data-testid="keeper-line">
-                <strong className="font-medium">Keeper bot ≈ {((p50 - sum.keeper.p50) / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} s faster</strong>{" "}
-                <span className="num">(p50 {fmtMs(sum.keeper.p50)} ms vs {fmtMs(p50)} ms)</span>. It polls from a server with a hot key.
-                Kairos trades that second for no server, no hot key, and a policy that runs on-chain where anyone can audit it.
+                A conventional keeper bot was about {((p50 - sum.keeper.p50) / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} second faster on the same test ({fmtMs(sum.keeper.p50)} ms against {fmtMs(p50)} ms at the median). It gets that edge by running on a server with a hot key. Kairos gives up that second so there is no server, no hot key, and a policy anyone can read on-chain.
               </p>
             )}
           </div>

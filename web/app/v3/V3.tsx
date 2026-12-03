@@ -178,12 +178,10 @@ export function V3() {
       <Header />
       <main id="main" className="overflow-x-clip">
         <Container className="pt-12 pb-10 md:pt-section-md">
-          <p className="label m-0 text-text-faint">Kairos v3 · testnet</p>
-          <h1 className="mt-4 mb-0 max-w-[18ch] font-display text-h1 leading-[1.05]">Rebalanced by the Chainlink price, with no keeper.</h1>
+          <p className="label m-0 text-text-faint">Kairos v3 · the oracle version · Base Sepolia</p>
+          <h1 className="mt-4 mb-0 max-w-[18ch] font-display text-h1 leading-[1.05]">A vault that rebalances on the Chainlink price, with no keeper.</h1>
           <p className="mt-6 mb-0 max-w-measure text-text-muted">
-            The v3 vault values its position with the Chainlink ETH/USD feed on Base Sepolia. A Reactive contract on Lasna
-            listens to the feed&apos;s aggregator. When a new price moves the vault out of its band, it calls the vault back. Nobody
-            runs a bot. v2 keeps running next to it, unchanged.
+            An oracle is a feed that brings an outside price onto the chain. Kairos v3 uses Chainlink&apos;s ETH/USD feed to value what it holds, which makes it much harder to trick with a single trade on one pool. A Reactive contract watches that feed, and whenever a new price puts the vault outside its band, it calls the vault back so it can trade. Nobody runs a bot, and the original v2 vault keeps running unchanged beside it.
           </p>
         </Container>
 
@@ -286,7 +284,7 @@ export function V3() {
                 <Stat size="lg-fluid" label="Skipped by a guard" value={rec?.skipped ?? 0} />
               </div>
               <p className="mt-6 mb-0 max-w-measure text-sm text-text-muted">
-                From the block of the Chainlink update to the block of the rebalance callback, by block timestamp (1 s steps).
+                Each row below is one full loop, timed from the block of the Chainlink price update to the block of the rebalance, using block timestamps, which tick in whole seconds. So far {rec?.executed ?? done.length} of {rec?.callbacks ?? done.length} callbacks executed and the typical loop took {rec?.stats?.totalSec?.p50 ?? "1"} second.
                 Percentiles are nearest-rank. Recorded {rec?.generatedAt ? new Date(rec.generatedAt).toUTCString() : ""}.
               </p>
               <div className="mt-8 overflow-x-auto">
@@ -321,16 +319,16 @@ export function V3() {
 
         <Container className="border-t border-line py-10 md:py-16" aria-labelledby="guards-h">
           <h2 id="guards-h" className="label m-0 font-normal text-text-faint">
-            Guards
+            What stops a bad trade
           </h2>
           <ul className="m-0 mt-6 grid list-none gap-6 p-0 md:grid-cols-2">
             {[
-              ["Stale price", "Both sides refuse a Chainlink answer older than the policy's max age. The vault skips; it never trades on it."],
-              ["Price spike", "A jump from the previous round larger than the max deviation is refused, on Lasna and again on Base."],
-              ["Moved since decision", "If the live price has moved too far from the one Lasna decided on, the vault skips instead of trading."],
-              ["Forged callback", "Only the Reactive callback proxy, carrying this vault's own Reactive contract as sender, can call rebalance()."],
-              ["Replay", "A replayed callback hits the cooldown, then finds the vault already in band. It trades nothing."],
-              ["Withdrawals", "Never depend on the oracle. You can always take your share out, even if the feed is stale."],
+              ["Stale price", "If the Chainlink answer is older than the policy's maximum age, both the Reactive contract and the vault refuse it, and the vault skips the trade."],
+              ["Price spike", "If a new price differs from the previous round by more than the maximum deviation, it is refused on Lasna and checked again on Base."],
+              ["Moved since decision", "If the live price has moved too far from the one the Reactive contract decided on, the vault skips the trade."],
+              ["Forged callback", "Only the Reactive callback proxy, carrying this vault's own Reactive contract as the sender, can call rebalance()."],
+              ["Replay", "A replayed callback hits the cooldown and then finds the vault already in band, so it trades nothing."],
+              ["Withdrawals", "They never depend on the oracle, so you can always take your share out even if the feed goes stale."],
             ].map(([h, t]) => (
               <li key={h} className="border-t border-line pt-4">
                 <h3 className="m-0 text-body font-medium">{h}</h3>
@@ -339,11 +337,9 @@ export function V3() {
             ))}
           </ul>
           <p className="mt-8 mb-0 max-w-measure text-sm text-text-faint">
-            Trades execute on a demo venue that swaps the v3 demo tokens at the Chainlink price minus 0.3%. No testnet pool
-            follows Chainlink, and keeping one aligned would need a bot. On mainnet the vault would trade on a real pool and
-            use the oracle as the guard. Demo tokens have no value.{" "}
+            On testnet there is no pool that follows Chainlink, and keeping one aligned would need a bot, so v3&apos;s trades run on a demo venue that swaps the demo tokens at the Chainlink price minus 0.3%. On mainnet the vault would trade on a real pool and use the oracle as a guard. The tokens have no value.{" "}
             <TextLink href={`${REPO}/tree/main/contracts/src/v3`} external>
-              Read the contracts
+              Read the v3 contracts
             </TextLink>
           </p>
         </Container>

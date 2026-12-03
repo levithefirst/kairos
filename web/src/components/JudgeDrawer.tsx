@@ -96,7 +96,10 @@ export function JudgeDrawer({
     {
       c: "Usefulness",
       ev: [
-        <>Removes the keeper bot or human from rebalancing. Two-sided, continuous, returns to a target weight. Fits LP vaults, DAO treasuries and index baskets.</>,
+        <>It removes the keeper bot, or the person watching a dashboard, from rebalancing. It works in both directions, it never stops, and it always returns to the target weight, which suits LP vaults, DAO treasuries and index baskets.</>,
+        <>Mainnet: two vaults with real WETH and USDC, first rebalance in 1 s (<A href={doc("docs/MAINNET.md")}>docs/MAINNET.md</A>)</>,
+        <>v3: Chainlink-priced vault (<A href="/v3/">/v3/</A>)</>,
+        <>Pilot: AI policy with on-chain guardrails (<A href="/pilot/">/pilot/</A>)</>,
       ],
     },
     {
@@ -106,7 +109,7 @@ export function JudgeDrawer({
           <A href={doc("README.md")}>README</A> · <A href={doc("docs/ARCHITECTURE.md")}>ARCHITECTURE</A> · <A href={doc("docs/SELF-AUDIT.md")}>SELF-AUDIT</A> · <A href={doc("docs/SDK-NOTES.md")}>SDK-NOTES</A>
         </>,
         <>
-          Tests (feedback-loop ordering): <A href={code("feedbackTest")}>KairosLoop.t.sol</A>; CI runs forge test, web build and a secret scan.
+          214 tests: 156 Foundry (including 47 fuzz tests and 8 invariants) and 58 unit tests (<A href={doc("docs/TESTS.md")}>docs/TESTS.md</A>). CI runs forge test, the web build and a secret scan.
         </>,
       ],
     },
@@ -126,7 +129,7 @@ export function JudgeDrawer({
             Close
           </button>
         </div>
-        <p className="mt-2 text-sm text-text-muted">Each criterion, mapped to the exact evidence. Same content as docs/JUDGE-GUIDE.md.</p>
+        <p className="mt-2 text-sm text-text-muted">Each judging criterion, mapped to the exact piece of evidence. It is the same content as docs/JUDGE-GUIDE.md.</p>
         {items.map((it) => (
           <section key={it.c} className="mt-5">
             <h3 className="m-0 text-sm font-medium">{it.c}</h3>
