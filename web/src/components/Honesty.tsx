@@ -13,33 +13,34 @@ const GROUPS: { h: string; rows: [string, string][] }[] = [
   {
     h: "Who holds what",
     rows: [
-      ["Your tokens", "The KairosVault contract on Base Sepolia holds the kETH and kUSD. You hold kVS shares, minted pro rata to the vault's balances."],
-      ["Withdrawals", "Never paused. Burn kVS and get your pro-rata tokens back."],
-      ["The owner", "Can pause rebalancing and set the policy inside hard bounds. Cannot move depositors' tokens."],
-      ["KairosReactive", "Lives on Lasna and holds only lREACT for its own gas. It never holds your tokens."],
-      ["Who can rebalance", "Only the Reactive callback proxy carrying KairosReactive's address. The vault checks both."],
+      ["Your tokens", "The vault contract holds the tokens. You hold vault shares (kVS on the demo) that entitle you to your pro-rata slice of whatever the vault holds."],
+      ["Withdrawals", "Withdrawals are never paused. Burn your shares and the vault returns your slice."],
+      ["The owner", "The owner can pause rebalancing and change the target and band inside fixed limits, but cannot move depositors' tokens."],
+      ["The Reactive contract", "It lives on the Reactive Network and holds only the small balance it needs to pay its own gas. It never holds your tokens."],
+      ["Who can rebalance", "Only the Reactive callback proxy, carrying our Reactive contract's address. The vault checks both."],
     ],
   },
   {
     h: "Fees and costs",
     rows: [
-      ["Kairos fee", "None. Deposits round up and withdrawals round down in the vault's favour, nothing more."],
-      ["Pool fee", "0.3% of each rebalance swap, charged by the Uniswap V2 pair."],
-      ["Callback gas", "0.0000019359 ETH per rebalance (median), charged to the vault's ETH reserve on Base."],
-      ["Reactive gas", "0.042878 lREACT per rebalance (median), charged to the reactive contract on Lasna."],
+      ["Kairos fee", "None. Deposits round slightly up and withdrawals slightly down in the vault's favour, and that is all."],
+      ["Pool fee", "0.3% of each rebalancing swap, charged by the Uniswap V2 pair."],
+      ["Callback gas", "About 0.0000019 ETH per rebalance (median), paid from the vault's ETH reserve."],
+      ["Reactive gas", "About 0.043 lREACT per rebalance (median), paid by the Reactive contract."],
     ],
   },
   {
     h: "Risks",
     rows: [
-      ["Testnet only", "Demo tokens on Base Sepolia and Lasna. They have no value."],
-      ["Spot price", "A large pool manipulation right before a rebalance could cost the vault up to its slippage bound (3% max)."],
-      ["Owner policy", "A bad but bounded policy is possible. Production would put the owner behind a timelock."],
-      ["Relay delays", "The Reactive Network can deliver a callback late. The vault does nothing until it arrives; the next pool update asks again."],
+      ["Money", "Two vaults hold real money: the Base and Arbitrum mainnet vaults, about $4 each. The testnet vaults hold demo tokens with no value."],
+      ["Price source", "The mainnet vaults trade on the pool's own price, so a large manipulation right before a rebalance could cost the vault up to its slippage bound, which is 50 bps (0.5%) on mainnet. v3 and the Pilot add a Chainlink check for this reason."],
+      ["Owner policy", "A bad but bounded policy is possible. A production version would put the owner behind a timelock."],
+      ["Relay delays", "The Reactive Network can deliver a callback late. The vault does nothing until it arrives, and the next pool update asks again."],
       ["Audit", "Self-audit only, in the repo. No third-party audit."],
     ],
   },
-];
+]
+
 
 /** One SVG for every width: a vertical line diagram, capped in width so its mono text stays 11 to 15 px. */
 function MoneyDiagram() {
@@ -99,10 +100,10 @@ export function Honesty() {
         <Grid className="gap-y-8">
           <div className="col-span-12 lg:col-span-6">
             <h2 id="money-h" className="m-0 font-display text-h2" data-reveal="heading">
-              How the money moves
+              Where your money sits, and who can touch it
             </h2>
             <p className="mt-5 mb-0 max-w-measure text-text-muted" data-reveal="text">
-              Two chains. No server holds a key to your tokens. Sources: the{" "}
+              Short version: the vault contract holds the tokens, and no server holds a key to them. The details below come from the{" "}
               <TextLink href={doc("README.md")} target="_blank" rel="noreferrer">
                 README
               </TextLink>{" "}
@@ -110,7 +111,7 @@ export function Honesty() {
               <TextLink href={doc("docs/SELF-AUDIT.md")} target="_blank" rel="noreferrer">
                 self-audit
               </TextLink>
-              .
+              , which you can open from here.
             </p>
           </div>
           <div className="col-span-12 lg:sticky lg:top-[calc(var(--header-h,72px)+24px)] lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">

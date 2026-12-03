@@ -63,22 +63,20 @@ export function Pilot() {
             <span className="font-display text-xl leading-none">Kairos Vault</span>
           </a>
           <TextLink variant="quiet" href="/v3/" className="text-[15px]">
-            v3
+            See v3
           </TextLink>
         </Container>
       </header>
       <main id="main" className="overflow-x-clip">
         <Container className="pt-12 pb-10 md:pt-section-md">
-          <p className="label m-0 text-text-faint">Kairos Pilot · Reactive Meets AI · testnet</p>
-          <h1 className="mt-4 mb-0 max-w-[20ch] font-display text-h1 leading-[1.05]">A model sets the vault&apos;s policy. The chain keeps it honest.</h1>
+          <p className="label m-0 text-text-faint">Kairos Pilot · Reactive Meets AI · Base Sepolia</p>
+          <h1 className="mt-4 mb-0 max-w-[20ch] font-display text-h1 leading-[1.05]">An AI can suggest the vault&apos;s policy, and the chain decides what it is allowed to do.</h1>
           <p className="mt-6 mb-0 max-w-measure text-text-muted">
-            Every Chainlink ETH/USD round, a Reactive contract on Lasna computes volatility and drift and calls back the registry on Base Sepolia. That
-            callback wakes the agent, activates the last unvetoed AI policy, applies the fallback if the agent went quiet, and rebalances. The agent&apos;s
-            signed policy is checked against hard bounds, a step cap, replay protection and an on-chain neural scorer. The owner can veto it for 60 s.
+            The Pilot is Kairos v3 with an AI in the loop. Every time Chainlink publishes a new ETH/USD price, a Reactive contract measures recent volatility and drift and calls a registry contract. That callback wakes an agent (Gemini, with Mistral and Kimi as backups) that proposes a new band and target as strict JSON and signs it. The contract only accepts it if the signature, hard limits, maximum step size and replay protection all pass, and it caps the band within 50% of what a small on-chain model (the scorer) suggests. The owner can veto any proposal for 60 seconds. If the agent says nothing, the contract applies a fixed fallback policy. A twin vault with a fixed band runs beside it, so you can always compare.
           </p>
         </Container>
 
-        <Section id="live" title="Live policy: AI vault vs fixed twin">
+        <Section id="live" title="Live: the AI vault next to its fixed twin">
           {p && t ? (
             <div className="grid grid-cols-12 gap-x-gutter gap-y-8">
               <div className="col-span-12 md:col-span-6">
@@ -94,11 +92,10 @@ export function Pilot() {
                 </p>
               </div>
               <p className="col-span-12 m-0 text-sm text-text-muted">
-                AI policies activated that differ from both the twin and the fallback:{" "}
-                <span className="num text-text">
-                  {d.loops.differingFromTwinAndFallback} of {d.loops.activated}
-                </span>
-                . Snapshot {new Date(d.generatedAt).toUTCString()}.
+                <span className="num text-text">{d.loops.differingFromTwinAndFallback}</span> of the{" "}
+                <span className="num text-text">{d.loops.activated}</span> AI policies that went live differed from both the fixed twin and the
+                fallback, so the AI was actually choosing something different. Snapshot taken{" "}
+                {new Date(d.generatedAt).toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} WAT.
               </p>
             </div>
           ) : (
@@ -106,7 +103,7 @@ export function Pilot() {
           )}
         </Section>
 
-        <Section id="evidence" title="Guardrails, on-chain">
+        <Section id="evidence" title="The guardrails, caught on-chain">
           <ul className="m-0 grid list-none gap-3 p-0 text-sm">
             {ev.oobRevertedTx && (
               <li>
@@ -127,10 +124,10 @@ export function Pilot() {
         </Section>
 
         {bt && (
-          <Section id="backtest" title="Backtest on real Chainlink rounds">
+          <Section id="backtest" title="What would have happened on real prices">
             <p className="m-0 max-w-measure text-sm text-text-muted">
-              {bt.source.rounds} Base mainnet ETH/USD rounds, {bt.source.from.slice(0, 10)} to {bt.source.to.slice(0, 10)} (${bt.source.startPrice.toFixed(0)} → $
-              {bt.source.endPrice.toFixed(0)}). {bt.method.aiCadence}. AI calls {bt.ai.calls}, failures {bt.ai.failures}, capped by chain rules {bt.ai.cappedByChainRules}.
+              We replayed {bt.source.rounds} real Chainlink ETH/USD rounds from Base mainnet, from 29 November to 3 December 2026 ($
+              {bt.source.startPrice.toFixed(0)} to ${bt.source.endPrice.toFixed(0)}), starting with 10 ETH and an equal amount of USD, a 30 bps fee and a cap of 25% of value per trade. A real Gemini call set the policy every 30 rounds, {bt.ai.calls} calls in all and {bt.ai.failures} failed, in which case the previous policy stayed in force.
             </p>
             <div className="mt-6 overflow-x-auto">
               <table className="num w-full min-w-[560px] border-collapse text-left text-sm">
@@ -158,11 +155,26 @@ export function Pilot() {
                 </tbody>
               </table>
             </div>
+            {(() => {
+              const ai = bt.results.ai;
+              const fixed = bt.results.fixed;
+              const rule = bt.results.rule;
+              if (!ai || !fixed || !rule) return null;
+              const behind = (fixed.finalValueUsd - ai.finalValueUsd).toFixed(2);
+              return (
+                <p className="mt-4 mb-0 max-w-measure text-sm text-text-muted">
+                  On this calm four-day stretch the AI rebalanced {ai.rebalances} times against {fixed.rebalances} for the fixed band and paid ${ai.feesUsd.toFixed(2)} in fees against ${fixed.feesUsd.toFixed(2)}. It finished ${behind} behind on value (${ai.finalValueUsd.toLocaleString()} against ${fixed.finalValueUsd.toLocaleString()}, a difference of 0.3 bps) and drifted further from its own target. A rule-based version of the agent traded {rule.rebalances} times and finished behind both. So the AI cut trading roughly in half without costing meaningful value, and we are not claiming it beat the fixed policy.
+                </p>
+              );
+            })()}
             <p className="mt-3 mb-0 text-sm text-text-faint">{bt.method.fallbackNote}. &quot;rule&quot; is the agent&apos;s deterministic proxy, labelled as such.</p>
+            <p className="mt-3 mb-0 max-w-measure text-sm text-text-faint">
+              The AI runs off-chain and is not deterministic, so the contract does not trust it. The bounds, the scorer cap, the veto and the fallback do the safety work. The scorer&apos;s weights are set by hand, not trained, and the fallback is the same policy as the fixed twin.
+            </p>
           </Section>
         )}
 
-        <Section id="decisions" title="Agent decisions (latest)">
+        <Section id="decisions" title="What the agent decided and why">
           <ul className="m-0 grid list-none gap-4 p-0 text-sm">
             {d?.decisions.map((x, i) => (
               <li key={i} className="border-b border-line pb-3">
@@ -180,7 +192,7 @@ export function Pilot() {
         </Section>
 
         {d && (
-          <Section id="contracts" title="Contracts (Sourcify verified)">
+          <Section id="contracts" title="Contracts, verified on Sourcify">
             <p className="m-0 text-sm text-text-muted">
               Registry {bAddr(d.contracts.registry)} · AI vault {bAddr(d.contracts.vault)} · Pilot reactive {bAddr(d.contracts.reactive, true)} · twin vault{" "}
               {bAddr(d.contracts.twinVault)} · twin reactive {bAddr(d.contracts.twinReactive, true)} · agent {bAddr(d.contracts.agent)}

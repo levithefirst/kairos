@@ -207,9 +207,7 @@ export function BreakIt() {
               {title}
             </h1>
             <p className="mt-6 mb-0 max-w-measure text-body-l text-text-muted">
-              A sandwich around a rebalance, a replayed callback and a forged callback against the v2 vault on Base Sepolia, on the live
-              chain and on a fork of it. The sandwich fails because the attacker loses money at every size, not because the vault always
-              skips. Every result is recorded as it happened, including any attack that works.
+              We attacked the v2 vault on Base Sepolia three ways: a sandwich around a rebalance, a replayed callback and a forged callback. We ran them on the live chain and on a fork of it. The sandwich fails because the attacker loses money at every size we tried, not because the vault always refuses to trade. Every result is recorded as it happened, including any attack that works.
             </p>
             {err && <p className="mt-6 text-negative">The results file could not be loaded.</p>}
             {!data && !err && (
@@ -231,8 +229,7 @@ export function BreakIt() {
                       On a fork of the live chain
                     </h2>
                     <p className="mt-5 mb-0 max-w-measure text-text-muted">
-                      The fork runs the deployed bytecode and state. There the script can act as the Reactive callback proxy, which no
-                      outsider can do on the real chain, so this is where a delivered callback can be attacked.
+                      The fork runs the deployed code and state. On it, our script can act as the Reactive callback proxy, which nobody outside can do on the real chain, so this is the place to attack a delivered callback.
                     </p>
                   </div>
                   <div className="col-span-12 min-w-0 lg:col-span-8">
@@ -254,8 +251,8 @@ export function BreakIt() {
                     {data.live ? (
                       <>
                         <p className="mt-0 mb-4 text-text-muted">
-                          Real transactions from a throwaway wallet, <span className="num">{short(data.live.attacker)}</span>, on{" "}
-                          {data.live.at.slice(0, 10)}. Every hash links to Basescan.
+                          These are real transactions from a throwaway wallet, <span className="num">{short(data.live.attacker)}</span>, on{" "}
+                          {data.live.at.slice(0, 10)}, and every hash links to Basescan.
                         </p>
                         <AttackRows rows={data.live.rows} onFork={false} />
                       </>
@@ -294,12 +291,10 @@ export function BreakIt() {
                   </div>
                   <div className="col-span-12 grid max-w-measure gap-4 text-text-muted lg:col-span-8">
                     <p className="m-0">
-                      The vault checks slippage against the live price at the moment it trades, so a push before the rebalance does not trip that
-                      check by itself. It changes the price the vault trades at.
+                      The vault checks slippage against the live price at the moment it trades, so a push before the rebalance does not trip the check on its own. It changes the price the vault trades at.
                     </p>
                     <p className="m-0">
-                      A rebalancer always trades against the push: it buys what the attacker dumped, cheaply, and the attacker then buys back at a
-                      worse price. The attacker lost at every size tested, in both directions, and the vault gained the difference.
+                      A rebalancer always trades against the push, so it buys what the attacker dumped cheaply, and the attacker then has to buy back at a worse price. The attacker lost at every size and in both directions, and the vault kept the difference.
                     </p>
                     <p className="m-0">
                       Only an extreme push, 80% of the kUSD reserve, makes the vault's own trade exceed its 1% slippage bound. Then it emits{" "}
@@ -320,8 +315,7 @@ export function BreakIt() {
                       Drift avoided
                     </h2>
                     <p className="mt-5 mb-0 max-w-measure text-text-muted">
-                      How far each push moved the vault past its ±{data.drift.summary.bandBps} bps band, and how fast Kairos pulled it back,
-                      against a hold-only copy of the same holdings.
+                      For each push we measured how far the vault went past its ±{data.drift.summary.bandBps} bps band and how quickly Kairos pulled it back, next to a copy of the same holdings that did nothing.
                     </p>
                   </div>
                   <div className="col-span-12 min-w-0 lg:col-span-8">
@@ -332,9 +326,7 @@ export function BreakIt() {
                       <Stat size="lg-fluid" label="Hold-only: out for" value={Math.round(h!.medianMsOutOfBand / 1000)} unit="s" />
                     </div>
                     <p className="mt-6 mb-8 max-w-measure text-sm text-text-muted">
-                      Kairos was back in band in {k!.runsBackInBand} of {data.drift.summary.runs} runs. The hold-only copy was out of band in{" "}
-                      {h!.runsOutOfBand} runs and stayed out until the benchmark's next push the other way; in a real market it stays out until the
-                      price happens to return.
+                      Kairos was back in band in {k!.runsBackInBand} of {data.drift.summary.runs} runs, with a median of {(k!.medianOnchainMsOutOfBand / 1000).toLocaleString("en-US")} seconds out of band. The do-nothing copy was out of band in {h!.runsOutOfBand} runs and stayed out until the benchmark pushed the price the other way (median {Math.round(h!.medianMsOutOfBand / 1000)} seconds); in a real market it would stay out until the price came back by itself.
                     </p>
                     <DriftChart d={data.drift} />
                     <p className="mt-6 mb-0 max-w-measure text-sm text-text-faint">Method: {data.drift.method}</p>
@@ -347,7 +339,7 @@ export function BreakIt() {
       </main>
       <footer className="border-t border-line">
         <Container className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-10 text-sm text-text-faint">
-          <p className="m-0">Testnet demo on Base Sepolia and Reactive Lasna. Demo tokens have no value.</p>
+          <p className="m-0 max-w-measure">Kairos has two kinds of deployment. The two vaults on Base and Arbitrum hold real WETH and USDC, a few dollars each, and have only been self-audited. Everything else on this site (the live demo, v3 and the Pilot) runs on Base Sepolia with demo tokens that have no value. This is not financial advice. Built for the Reactive Omni Buildathon, track Every Second Counts. MIT licence.</p>
           <p className="m-0 flex flex-wrap gap-x-6">
             <TextLink variant="quiet" href={doc("docs/BREAK-IT.md")} external className="inline-flex min-h-11 items-center">
               BREAK-IT.md
