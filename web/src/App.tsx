@@ -103,6 +103,8 @@ export default function App() {
       </a>
       <Header onJudge={() => setJudge((j) => !j)} judgeOpen={judge} />
       <main className="pt-[var(--header-h,64px)]">
+        <MainnetProofStrip />
+        <HowItWorks />
         <Hero
           run={heroRun}
           busy={live.busy}
@@ -119,7 +121,6 @@ export default function App() {
           ethIsToken0={ethIsToken0}
           deployed={!!d}
         />
-        <MainnetProofStrip />
         <ProofStrip s={s} d={d} runs={runsFile} ethIsToken0={ethIsToken0} />
 
         {/* The live product: the vault as it is right now, read from both chains every 5 s. */}
@@ -223,7 +224,6 @@ export default function App() {
 
         <LatencyTable session={session} file={runsFile} />
 
-        <HowItWorks />
         <Decisions reactive={d?.lasna.reactive} loops={s?.loops ?? []} />
         <Honesty />
         <Faq />

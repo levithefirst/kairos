@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Gambarino;src:url("../public/fonts/gambarino-400.woff2") format("woff2");font-weight:400}
+@font-face{font-family:Plex;src:url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");font-weight:400}
+:root{--bg:#0c0d0b;--text:#ece9e1;--muted:#9a978d;--faint:#6f6d65;--line:#2a2b27;--accent:#f2b33d;--accent-ink:#1a1405}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;background:var(--bg);color:var(--text);font-family:Gambarino,serif;overflow:hidden;position:relative}
+.brand{position:absolute;left:64px;top:52px;display:flex;align-items:center;gap:14px;font-size:34px;letter-spacing:-.01em}
+h1{position:absolute;left:64px;top:120px;font-weight:400;font-size:76px;line-height:1.08;letter-spacing:-.025em;width:560px}
+h1 mark{background:var(--accent);color:var(--accent-ink);padding:0 14px;border-radius:6px;margin-left:-6px;white-space:nowrap;display:inline-block;line-height:1.02}
+.meta{position:absolute;right:64px;top:62px;text-align:left;font-family:Plex,monospace;font-size:19px;letter-spacing:.09em;color:var(--muted);line-height:1.9;text-transform:uppercase;width:360px}
+.meta b{color:var(--text);font-weight:400}
+.chart{position:absolute;left:0;bottom:0;width:1200px;height:250px}
+.foot{position:absolute;left:64px;bottom:34px;font-family:Plex,monospace;font-size:17px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+</style></head><body>
+<div class="brand"><svg width="44" height="40" viewBox="343 358 598 539"><g fill="#f2b33d"><rect x="343" y="358" width="165" height="539"/><polygon points="755,358 938,358 693,593 527,593"/><polygon points="527,653 700,653 941,897 757,897"/></g></svg>Kairos Vault</div>
+<h1>A real vault, back on target in<br><mark>one second.</mark></h1>
+<div class="meta"><b>Mainnet: Base, Arbitrum</b><br>Real WETH and USDC<br>Reactive Network<br>No keeper</div>
+<svg class="chart" viewBox="0 0 1200 250">
+  <text x="520" y="92" font-family="Plex" font-size="16" letter-spacing="1.5" fill="#9a978d">VAULT ETH WEIGHT · BASE</text>
+  <g stroke="#6f6d65" stroke-opacity=".55">
+    <script>/* ticks */</script>
+  </g>
+  <line x1="520" y1="160" x2="1136" y2="160" stroke="#2a2b27"/>
+  <path d="M520 160 H800 V108 H880 V160 H1136" fill="none" stroke="#ece9e1" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="880" y1="40" x2="880" y2="206" stroke="#f2b33d" stroke-width="2"/>
+  <circle cx="880" cy="160" r="9" fill="#f2b33d"/><circle cx="880" cy="160" r="17" fill="none" stroke="#f2b33d" stroke-opacity=".5"/>
+  <text x="810" y="98" font-family="Plex" font-size="22" fill="#ece9e1">50.07%</text>
+  <text x="900" y="150" font-family="Plex" font-size="22" fill="#f2b33d">50.00%</text>
+  <text x="840" y="236" font-family="Plex" font-size="16" fill="#9a978d">1 s</text>
+  <g id="t" stroke="#6f6d65" stroke-opacity=".55"></g>
+</svg>
+<div class="foot">kairosvault.vercel.app</div>
+<script>
+const g=document.getElementById('t');let h='';
+for(let i=0;i<=62;i++){const x=520+i*10;h+=`<line x1="${x}" x2="${x}" y1="176" y2="${i%5==0?198:187}"/>`}
+g.innerHTML=h;
+</script>
+</body></html>
