@@ -22,3 +22,4 @@ deployments/local-*
 # Agent skills (reinstall from skills-lock.json with `npx skills add`)
 .agents/
 .claude/skills/
+docs/data/.pilot-cursor
