@@ -119,6 +119,15 @@
       "feeWei": "2991600000000000",
       "value": "0",
       "block": "11248125"
+    },
+    {
+      "label": "Across depositV3 0.0032 ETH Base → Arbitrum (min out 0.003193942686494787, fee 0.000006057313505213)",
+      "hash": "0xc5c134fb55a4f827405e523cdb179a6226b42193ddf12bd55ea8f5dd4d669398",
+      "chain": 8453,
+      "gasUsed": "61781",
+      "feeWei": "382062929092",
+      "value": "3200000000000000",
+      "block": "65489163"
     }
   ],
   "bought": true,
@@ -137,5 +146,10 @@
   "funded": true,
   "reactive": "0x64a62b3e357a39c4376615feeb7cb9c66c16ccb6",
   "reactiveBlock": "11247811",
-  "callbackGasLimit": "700000"
+  "callbackGasLimit": "700000",
+  "acrossDeposit": {
+    "amount": "3200000000000000",
+    "out": "3193942686494787",
+    "hash": "0xc5c134fb55a4f827405e523cdb179a6226b42193ddf12bd55ea8f5dd4d669398"
+  }
 }

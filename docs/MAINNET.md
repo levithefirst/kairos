@@ -51,4 +51,28 @@ Deployer left: 0.0072432 ETH (≈ $11.38) on Base, 19.85 REACT on Reactive mainn
 - `scripts/mainnet-deploy.ts <plan|buy|bridge-react|vault|fund|reactive|set-gas|bridge-arb|status> [--chain base|arbitrum]`
   (key read from the env file into memory only; `MAINNET_RPC_OVERRIDE=<anvil fork>` dry-runs the same txs).
 - `scripts/mainnet-verify.sh base` — Sourcify (Reactive 1597 is supported).
-- Arbitrum leg (pair `0xF64Dfe17C8b87F012FCf50FbDA1D62bfA148366a`, band 8 bps) is fork-tested and scripted but **not deployed**.
+
+## Arbitrum leg (deployed 3 Dec 2026, ~09:57–10:00 WAT)
+
+Same contracts and policy except band **8 bps** (the Arbitrum pair is noisier: ≈ 670 Syncs/day → ≈ 44 rebalances/day at
+8 bps). Callback gas limit 700k from the start. A second reactive contract (one per destination chain; `destChainId`
+is immutable). Vault and reactive share an address by coincidence: same deployer, nonce 2 on both chains.
+
+| Contract | Chain | Address |
+|---|---|---|
+| KairosVaultMainnet | Arbitrum 42161 | [`0x1b0baa9c0dd74e973532fb64188d733892dafc0d`](https://arbiscan.io/address/0x1b0baa9c0dd74e973532fb64188d733892dafc0d) · Sourcify exact_match |
+| KairosReactiveMainnet (Arbitrum) | Reactive 1597 | [`0x1b0baa9c0dd74e973532fb64188d733892dafc0d`](https://reactscan.net/address/0x1b0baa9c0dd74e973532fb64188d733892dafc0d) · Sourcify exact_match |
+| Uniswap V2 WETH/USDC pair | Arbitrum | `0xF64Dfe17C8b87F012FCf50FbDA1D62bfA148366a` |
+
+| Item | ETH / REACT | ≈ USD |
+|---|---|---|
+| Across Base → Arbitrum 0.0032 ETH ([0xc5c134…9398](https://basescan.org/tx/0xc5c134fb55a4f827405e523cdb179a6226b42193ddf12bd55ea8f5dd4d669398)), relay fee | 0.0000061 ETH | $0.0095 |
+| Vault seed (0.00127 ETH → 1.989153 USDC + 0.00127 WETH; owned, in the vault) | 0.00254 ETH | $3.99 |
+| Callback reserve (proxy 0.0002 + vault 0.0001) | 0.0003 ETH | $0.47 |
+| Arbitrum gas (8 txs) | 0.000066 ETH | $0.10 |
+| Reactive deploy (with 10 REACT funding) | 0.174 REACT gas | ≈ $0.0003 |
+
+## Totals (both legs)
+
+ETH out of the deployer: 0.0058441 ETH ≈ **$9.18** (of which $7.98 sits in the two vaults as WETH/USDC and $0.94 is
+callback reserve). Left: 0.0040428 ETH on Base (≈ $6.35), 0.000288 ETH on Arbitrum (≈ $0.45), 9.67 REACT on 1597.
