@@ -41,13 +41,18 @@
         "originToReactiveSec": -1,
         "originToCallbackSec": 1
       }
-    ]
+    ],
+    "arbitrum": []
   },
-  "updatedAt": "2026-12-03T08:55:27.854Z",
+  "updatedAt": "2026-12-03T08:58:27.941Z",
   "contracts": {
     "base": {
       "vault": "0xc624d8be3f5e237a0ca3eb431cdd85fae0011be2",
       "reactive": "0x64a62b3e357a39c4376615feeb7cb9c66c16ccb6"
+    },
+    "arbitrum": {
+      "vault": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d",
+      "reactive": "0x1b0baa9c0dd74e973532fb64188d733892dafc0d"
     }
   }
 }
