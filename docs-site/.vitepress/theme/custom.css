@@ -1,0 +1,99 @@
+/* Kairos tokens, taken verbatim from web/src/index.css. Dark only, like the live site. */
+@font-face { font-family: "Gambarino"; src: url("/fonts/gambarino-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("/fonts/switzer-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Switzer"; src: url("/fonts/switzer-500.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+
+:root, .dark {
+  --k-bg: #0c0d0b;
+  --k-surface: #141612;
+  --k-surface-2: #1c1f1a;
+  --k-line: #2a2d27;
+  --k-text: #ece9e1;
+  --k-muted: #9a978d;
+  --k-faint: #89867c;
+  --k-accent: #f2b33d;
+  --k-accent-ink: #1a1405;
+  --k-positive: #5fd3a6;
+  --k-negative: #f06a5b;
+  --k-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  --vp-font-family-base: "Switzer", ui-sans-serif, system-ui, sans-serif;
+  --vp-font-family-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --vp-c-bg: var(--k-bg);
+  --vp-c-bg-alt: #10110f;
+  --vp-c-bg-elv: var(--k-surface);
+  --vp-c-bg-soft: var(--k-surface);
+  --vp-c-divider: var(--k-line);
+  --vp-c-border: var(--k-line);
+  --vp-c-gutter: var(--k-line);
+  --vp-c-text-1: var(--k-text);
+  --vp-c-text-2: var(--k-muted);
+  --vp-c-text-3: var(--k-faint);
+  --vp-c-brand-1: var(--k-accent);
+  --vp-c-brand-2: #f5c364;
+  --vp-c-brand-3: var(--k-accent);
+  --vp-c-brand-soft: rgba(242, 179, 61, 0.12);
+  --vp-c-tip-1: var(--k-positive);
+  --vp-c-tip-soft: rgba(95, 211, 166, 0.10);
+  --vp-c-warning-1: var(--k-accent);
+  --vp-c-warning-soft: rgba(242, 179, 61, 0.10);
+  --vp-c-danger-1: var(--k-negative);
+  --vp-c-danger-soft: rgba(240, 106, 91, 0.10);
+  --vp-code-bg: #121410;
+  --vp-code-block-bg: #10120e;
+  --vp-code-color: #f0d9a6;
+  --vp-code-font-size: 0.86em;
+  --vp-button-brand-bg: var(--k-accent);
+  --vp-button-brand-text: var(--k-accent-ink);
+  --vp-button-brand-hover-bg: #f5c364;
+  --vp-button-brand-hover-text: var(--k-accent-ink);
+  --vp-sidebar-bg-color: #0f100e;
+  --vp-nav-bg-color: rgba(12, 13, 11, 0.92);
+  --vp-local-search-bg: var(--k-bg);
+  --vp-local-search-result-bg: var(--k-surface);
+  --vp-local-search-highlight-bg: var(--k-accent);
+  --vp-local-search-highlight-text: var(--k-accent-ink);
+  --vp-layout-max-width: 1440px;
+}
+
+/* Reading comfort for long stretches */
+.vp-doc { font-size: 16.5px; line-height: 1.72; }
+.vp-doc p, .vp-doc li { color: #dcd9d0; }
+.vp-doc p { max-width: 68ch; }
+.vp-doc h1, .vp-doc h2 { font-family: "Gambarino", Georgia, serif; font-weight: 400; letter-spacing: -0.01em; }
+.vp-doc h1 { font-size: clamp(38px, 5vw, 56px); line-height: 1.04; margin-bottom: 0.4em; }
+.vp-doc h2 { font-size: 30px; line-height: 1.15; border-top: 1px solid var(--k-line); padding-top: 32px; margin-top: 56px; }
+.vp-doc h3 { font-size: 19px; font-weight: 500; letter-spacing: 0; }
+.vp-doc .lede { font-size: 19px; line-height: 1.6; color: var(--k-text); max-width: 62ch; }
+.vp-doc a { text-decoration-thickness: 1px; text-underline-offset: 3px; color: var(--k-accent); }
+.vp-doc a:hover { color: #f5c364; }
+.vp-doc table { display: table; width: 100%; font-size: 14.5px; border-collapse: collapse; }
+.vp-doc tr { background: transparent !important; border-top: 1px solid var(--k-line); }
+.vp-doc th { background: var(--k-surface); color: var(--k-muted); font-weight: 500; text-align: left; font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.vp-doc th, .vp-doc td { border: 0; border-bottom: 1px solid var(--k-line); padding: 10px 14px; vertical-align: top; }
+.vp-doc td code, .vp-doc .addr { font-family: var(--vp-font-family-mono); font-size: 13px; word-break: break-all; }
+@media (max-width: 640px) { .vp-doc table { display: block; overflow-x: auto; } }
+.vp-doc :not(pre) > code { border: 1px solid var(--k-line); }
+.vp-doc div[class*='language-'] { border: 1px solid var(--k-line); border-radius: 8px; }
+.vp-doc .custom-block { border-radius: 8px; border: 1px solid var(--k-line); }
+.VPSidebarItem.level-0 > .item > .text, .VPSidebarItem .text { font-size: 14px; }
+.VPSidebar .group + .group { border-top-color: var(--k-line); }
+.VPSidebarItem.level-0 > .item h2.text { font-family: var(--vp-font-family-mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--k-faint); font-weight: 500; }
+.VPNavBarTitle .title { font-family: var(--vp-font-family-mono); font-size: 14px; letter-spacing: 0.02em; text-transform: lowercase; }
+.VPNavBarTitle .logo { height: 20px; }
+.VPDocAsideOutline .outline-title { font-family: var(--vp-font-family-mono); letter-spacing: 0.1em; font-size: 11.5px; color: var(--k-faint); }
+.VPDocFooter .pager-link { border-color: var(--k-line); border-radius: 8px; }
+.VPDocFooter .pager-link:hover { border-color: var(--k-accent); }
+.DocSearch-Button, .VPNavBarSearchButton { border: 1px solid var(--k-line) !important; background: var(--k-surface) !important; }
+:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+
+/* Stat row */
+.k-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border: 1px solid var(--k-line); border-radius: 10px; margin: 28px 0; overflow: hidden; }
+.k-stat { padding: 16px 18px; border-right: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); margin-right: -1px; margin-bottom: -1px; }
+.k-stat .v { font-family: var(--vp-font-family-mono); font-size: 24px; color: var(--k-text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.k-stat .l { font-size: 13px; color: var(--k-muted); margin-top: 4px; line-height: 1.4; }
+.k-stat a { color: inherit; text-decoration: none; }
+.k-stat a:hover .v { color: var(--k-accent); }
