@@ -3,4 +3,7 @@
   <url>
     <loc>https://kairosvault.vercel.app/</loc>
   </url>
+  <url>
+    <loc>https://kairosvault.vercel.app/v3/</loc>
+  </url>
 </urlset>
