@@ -22,6 +22,10 @@
     {
       "source": "/pilot",
       "destination": "/pilot/index.html"
+    },
+    {
+      "source": "/mainnet",
+      "destination": "/mainnet/index.html"
     }
   ],
   "headers": [

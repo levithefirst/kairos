@@ -16,7 +16,7 @@ export function ProofStrip({ s, d, runs, ethIsToken0 }: { s: S | null; d: Deploy
   const vault = d?.baseSepolia.vault;
   if (vault)
     facts.push({
-      k: "Vault · Base Sepolia",
+      k: "Demo vault on Base Sepolia",
       v: (
         <span className="inline-flex items-center">
           <a className="link link-inline" href={explorer.baseAddr(vault)} target="_blank" rel="noreferrer" aria-label={`KairosVault on Basescan: ${vault}`}>
@@ -30,14 +30,14 @@ export function ProofStrip({ s, d, runs, ethIsToken0 }: { s: S | null; d: Deploy
     facts.push({
       k: "Target ± band",
       v: `${pct(toEth(s.vault.policy.targetWeightBps))} ± ${pct(s.vault.policy.bandBps)}`,
-      note: "kETH weight, set by the owner",
+      note: "The mix the owner asked for, and how far it may drift before the vault trades. Read live from the contract.",
     });
   if (s)
     facts.push({
       k: "Rebalances executed",
       v: s.vault.rebalanceCount.toLocaleString("en-US"),
       // "Last loop" is the vault's own lastRebalanceAt (block timestamp of its latest swap), never a client-side guess.
-      note: s.vault.lastRebalanceAt ? `last loop ${ago(Math.max(0, s.now - s.vault.lastRebalanceAt))} · read live from the vault` : "read live from the vault",
+      note: s.vault.lastRebalanceAt ? `Counted by the vault itself, last one ${ago(Math.max(0, s.now - s.vault.lastRebalanceAt))}.` : "Counted by the vault itself.",
     });
   const p50 = runs?.summary?.full?.p50;
   if (p50 != null)
@@ -48,7 +48,7 @@ export function ProofStrip({ s, d, runs, ethIsToken0 }: { s: S | null; d: Deploy
           <CountUp value={p50} /> ms
         </>
       ),
-      note: `${runs?.summary?.passed ?? ""}${runs?.summary?.total ? `/${runs.summary.total}` : ""} recorded runs rebalanced`,
+      note: `Half of ${runs?.summary?.total ?? runs?.summary?.passed ?? ""} recorded runs finished faster than this, from the price move to the vault's swap.`,
     });
   if (!facts.length) return null;
   return (

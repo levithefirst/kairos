@@ -11,6 +11,6 @@ export default defineConfig({
     target: "es2022",
     sourcemap: false,
     // Entries: the live app (/), the evidence page (/value/), /break-it/ and /v3/ (sources in app/<page>/, moved to dist/<page>/ by scripts/place-pages.mjs). preview.html stays dev-only.
-    rollupOptions: { input: { main: resolve(__dirname, "index.html"), value: resolve(__dirname, "value/index.html"), breakIt: resolve(__dirname, "app/break-it/index.html"), v3: resolve(__dirname, "app/v3/index.html"), pilot: resolve(__dirname, "app/pilot/index.html") } },
+    rollupOptions: { input: { main: resolve(__dirname, "index.html"), value: resolve(__dirname, "value/index.html"), breakIt: resolve(__dirname, "app/break-it/index.html"), v3: resolve(__dirname, "app/v3/index.html"), pilot: resolve(__dirname, "app/pilot/index.html"), mainnet: resolve(__dirname, "app/mainnet/index.html") } },
   },
 });

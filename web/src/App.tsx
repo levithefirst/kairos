@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header, Footer } from "./components/Chrome";
 import { Hero } from "./components/Hero";
 import { ProofStrip } from "./components/ProofStrip";
+import { MainnetProofStrip } from "./components/MainnetProofStrip";
 import { Honesty } from "./components/Honesty";
 import { Faq } from "./components/Faq";
 import { Closing } from "./components/Closing";
@@ -118,6 +119,7 @@ export default function App() {
           ethIsToken0={ethIsToken0}
           deployed={!!d}
         />
+        <MainnetProofStrip />
         <ProofStrip s={s} d={d} runs={runsFile} ethIsToken0={ethIsToken0} />
 
         {/* The live product: the vault as it is right now, read from both chains every 5 s. */}
@@ -125,9 +127,9 @@ export default function App() {
           <Container>
             <Grid className="gap-y-8">
               <div className="col-span-12 lg:col-span-4">
-                <Label>Live · read from both chains every 5 s</Label>
+                <Label>Live demo · both chains read every 5 seconds</Label>
                 <h2 id="live-h" className="mt-4 mb-0 font-display text-h2" data-reveal="heading">
-                  The vault, right now.
+                  Here is the demo vault, right now.
                 </h2>
                 {s && (
                   <>
@@ -146,37 +148,31 @@ export default function App() {
                         <path d="M3.75 11.25H18.75" />
                         <path className="acc-bar" d="M11.25 3.75V18.75" />
                       </svg>
-                      Who sets the target
+                      Who sets the target?
                     </button>
                     <p
                       id="policy-line"
                       className={`mt-2 mb-0 max-w-measure text-text-muted md:mt-6 md:block ${policyOpen ? "" : "max-md:hidden"}`}
                       data-testid="policy-line"
                     >
-                      Target weight and drift band are set by the vault owner (bounded 10–90% and ±0.5–10 pp) and mirrored to the reactive
-                      contract on Lasna from the vault&apos;s own <code className="num text-text">PolicyUpdated</code> event.
+                      The vault&apos;s owner chooses the target mix (between 10% and 90%) and how wide the band is (between 0.5 and 10 percentage points). The Reactive contract on Lasna copies those settings from the vault&apos;s own <code className="num text-text">PolicyUpdated</code> event, so there is only one place to change them.
                       {s.reactive.policy.targetWeightBps !== s.vault.policy.targetWeightBps || s.reactive.policy.bandBps !== s.vault.policy.bandBps
                         ? " Lasna is catching up with a policy change right now."
                         : " Both chains agree right now."}
                     </p>
                   </>
                 )}
-                {!d && (
-                  <p className="mt-6 mb-0 max-w-measure text-text-muted">
-                    Contracts are built and tested; the testnet deployment is waiting for faucet funds. This page fills in automatically once
-                    they are live.
-                  </p>
-                )}
+
               </div>
               <div className="col-span-12 lg:col-span-8">
                 {s ? (
                   <div className="rounded-card border border-line bg-surface p-5 md:p-6">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                      <h3 className="label m-0 font-normal text-text-faint">Band · kETH weight, last 5 min</h3>
+                      <h3 className="label m-0 font-normal text-text-faint">How much of the vault is ETH, last 5 minutes</h3>
                       <div className="sm:text-right">
                         <p className="m-0">
                           <span className="num text-3xl font-medium text-accent">{pct(toEth(wNow))}</span>
-                          <span className="ml-3 text-sm text-text-muted">kETH now</span>
+                          <span className="ml-3 text-sm text-text-muted">ETH now</span>
                         </p>
                         <p className="num m-0 mt-1 text-sm text-text-muted">
                           target {pct(toEth(target))} ± {pct(band)}

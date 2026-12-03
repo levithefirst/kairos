@@ -16,23 +16,23 @@ const L = ({ k }: { k: K }) => (
 /** The real flow, from the README and the contracts. Wording kept from the previous version of this section. */
 const STEPS: { t: string; d: string; refs: K[] }[] = [
   {
-    t: "The market moves",
-    d: "Any swap on the kETH/kUSD Uniswap V2 pair emits Sync(reserve0, reserve1). The demo's skew() is just a permissionless swap that pushes the price 8% past its anchor.",
+    t: "Someone trades on the pool",
+    d: "Any swap on the Uniswap pair emits a small event called Sync that carries the pool's new balances. In our demo, the \"skew\" button is simply a swap that pushes the price 8% away from where it started.",
     refs: ["skew", "skewCooldown"],
   },
   {
-    t: "Lasna reacts",
-    d: "KairosReactive subscribed to that pair's Sync and to the vault's Holdings. react() prices the mirrored holdings at the new reserves and runs the policy: band, pending guard, timestamp cooldown, dust gate.",
+    t: "The Reactive contract notices",
+    d: "Reactive is a network whose contracts can watch events on other chains. Ours listens for that Sync event and for the vault's own holdings, works out what share of the vault is ETH at the new price, and checks four things before it acts: is the vault out of its band, is a request already in flight, has the cooldown passed, and is the trade big enough to be worth the gas.",
     refs: ["subscribe", "react", "policy"],
   },
   {
-    t: "It calls back",
-    d: "Only when the vault is out of band does react() call SYSTEM.requestCallbackV_1_0 to the vault on Base Sepolia, passing the origin tx hash. The first payload argument is address(0); the network injects the reactive contract's address.",
+    t: "It sends the vault a callback",
+    d: "Only when all four checks pass does the Reactive contract ask the network to call the vault on the origin chain. The request carries the hash of the transaction that started it, so every loop can be traced end to end.",
     refs: ["requestCallback", "payloadAddress0"],
   },
   {
-    t: "The vault swaps",
-    d: "rebalance() checks both the callback proxy and the injected sender, re-reads live reserves, sizes the trade by binary search, and swaps on the pair. Its Holdings event flows back to Lasna and clears the pending flag.",
+    t: "The vault trades back to target",
+    d: "The vault confirms that the call really came from the Reactive proxy and from our contract, reads the live pool balances again, sizes the smallest trade that returns it to its band, and swaps. Its next holdings update tells the Reactive contract the job is done.",
     refs: ["vaultAuth", "vaultLiveReserves", "sizing", "vaultSwap"],
   },
 ];
@@ -186,7 +186,7 @@ export function HowItWorks() {
         <Grid className="gap-y-8 lg:gap-y-10">
           <div className="col-span-12 lg:col-span-6 lg:row-start-1">
             <h2 id="how-h" className="m-0 font-display text-h2" data-reveal="heading">
-              From a market move to a swap.
+              What happens when the market moves
             </h2>
           </div>
 
