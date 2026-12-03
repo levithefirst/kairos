@@ -9,7 +9,7 @@
 <Stat v="0" l="failures" />
 </div>
 
-We re-ran everything on `main` at commit `ab91bc0` on 3 Dec 2026. Foundry passed 200 tests with none failing, and 8 fork tests were skipped because they need a live RPC (6 break-it fork tests and 2 mainnet fork tests). The script and web unit tests passed 58 of 58. The repo's `docs/TESTS.md` still says 214, which was the count before the v3, Pilot and mainnet suites landed.
+We re-ran everything on `main` at commit `244b358` on 3 Dec 2026. Foundry passed 200 tests with none failing, and 8 fork tests were skipped because they need a live RPC (6 break-it fork tests and 2 mainnet fork tests). The script and web unit tests passed 58 of 58. The repo's `docs/TESTS.md` now reports the same 258 passing tests: 200 Foundry and 58 unit.
 
 ## What the tests cover
 
