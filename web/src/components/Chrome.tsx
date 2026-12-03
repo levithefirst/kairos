@@ -14,6 +14,8 @@ const NAV = [
   { href: "#latency", label: "Latency" },
   { href: "#how", label: "How it works" },
   { href: "/value/", label: "Value vs hold" },
+  { href: "/mainnet/", label: "Mainnet" },
+  { href: "https://kairosvault-docs.vercel.app", label: "Docs" },
 ];
 
 /** Scroll the skew button into view and focus it (or its panel while the button is resting). */
@@ -156,6 +158,8 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
         { label: "Self-audit", href: doc("docs/SELF-AUDIT.md"), ext: true },
         { label: "v3: priced by Chainlink", href: "/v3/" },
         { label: "Pilot: AI policy agent", href: "/pilot/" },
+        { label: "Mainnet: real WETH and USDC", href: "/mainnet/" },
+        { label: "Docs", href: "https://kairosvault-docs.vercel.app", ext: true },
       ],
     },
   ];
