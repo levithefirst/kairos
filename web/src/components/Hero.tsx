@@ -215,17 +215,17 @@ export function Hero(p: Props) {
   const messageIsFailure = !!p.message?.fallback;
 
   return (
-    <section ref={heroRef} aria-labelledby="hero-title">
-      <Container className="pt-12 pb-section-sm md:pt-section-sm lg:pt-24">
+    <section id="loop-demo" ref={heroRef} aria-labelledby="hero-title">
+      <Container className="border-t border-line pt-10 pb-10 md:pt-section-sm md:pb-section-sm">
         <Grid className="gap-y-10 md:gap-y-12">
           {/* 1. Intro: columns 1 to 7 */}
           <div className="col-span-12 md:col-span-7 md:row-start-1">
-            <Label data-load="label">Kairos Vault · live on Base and Arbitrum</Label>
-            <h1 id="hero-title" className="mt-5 mb-0 max-w-[14ch] font-display text-h1" data-load="h1">
-              A vault that rebalances itself, with no bot to run.
-            </h1>
-            <p className="mt-6 mb-0 max-w-measure text-body-l text-text-muted" data-load="body">
-              Kairos holds two tokens at the mix you choose, for example half ETH and half USDC. When the market pushes that mix off target, a contract on the Reactive Network notices within about a second and tells the vault to trade back, so nobody has to keep a server or a hot key running. It is live with real WETH and USDC on Base and Arbitrum, and below you can also press a button on our testnet copy and watch the whole loop happen in front of you.
+            <Label data-load="label">The original testnet entry · Base Sepolia · Reactive Lasna</Label>
+            <h2 id="hero-title" className="mt-4 mb-0 max-w-[24ch] font-display text-h3" data-load="h1">
+              Try the loop yourself, on testnet.
+            </h2>
+            <p className="mt-4 mb-0 max-w-measure text-text-muted" data-load="body">
+              This is our testnet copy of the vault, with demo tokens that have no value. Press the button and a real swap pushes the price 8% away from where it started. A contract on the Reactive Network notices within about a second and tells the vault to trade back, so you can watch the whole loop happen in front of you, with every transaction one click away.
             </p>
             {p.recovery?.undelivered && !p.busy && (
               <p role="status" className="mt-6 mb-0 flex items-start gap-2 text-negative" data-testid="status-line">
@@ -240,7 +240,7 @@ export function Hero(p: Props) {
 
           {/* 2. The dial: columns 8 to 12. On phones it sits right under the intro so the figure is above the fold. */}
           <div className="col-span-12 md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1 md:self-center" aria-live="polite">
-            <Dial value={(full ?? 0) / DIAL_MS} size="min(100%, 380px)" className="max-md:w-[min(58vw,210px)]!">
+            <Dial value={(full ?? 0) / DIAL_MS} size="min(100%, 240px)" className="max-md:w-[min(58vw,210px)]!">
               {p.loading ? (
                 <>
                   <DialMark spinning label="Loading" />

@@ -1,11 +1,16 @@
 // Renders the 1200x630 Open Graph image at build time (satori -> SVG -> resvg -> PNG) into dist/og.png.
 // Text only from the site: the wordmark, the H1 and the two chain names. No numbers.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { T, dialSvg } from "./tokens.mjs";
 
 const out = process.argv[2] || "dist/og.png";
+// public/og.png (rendered from scripts/og-template.html by scripts/render-og.mjs) is copied into dist by Vite and wins.
+if (!process.argv[2] && existsSync(new URL("../public/og.png", import.meta.url))) {
+  console.log("build-og: using public/og.png");
+  process.exit(0);
+}
 const gambarino = readFileSync(new URL("./og-fonts/gambarino-400.ttf", import.meta.url));
 const plex = readFileSync(new URL("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff", import.meta.url));
 
