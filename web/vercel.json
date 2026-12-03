@@ -12,6 +12,10 @@
       "destination": "/value/index.html"
     },
     {
+      "source": "/break-it",
+      "destination": "/break-it/index.html"
+    },
+    {
       "source": "/v3",
       "destination": "/v3/index.html"
     },
