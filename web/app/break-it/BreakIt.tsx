@@ -65,6 +65,7 @@ function AttackRows({ rows, onFork }: { rows: Row[]; onFork: boolean }) {
             <div className="flex items-center gap-3">
               <span className="num text-lg text-text">({r.id})</span>
               <Tag tone={VERDICT[r.verdict].tone}>{VERDICT[r.verdict].label}</Tag>
+              <Tag tone="muted">{onFork ? "Fork" : "Live"}</Tag>
             </div>
             <h3 className="mt-3 mb-0 text-body font-medium">{r.attack}</h3>
           </div>
@@ -185,7 +186,13 @@ export function BreakIt() {
 
   const rows = data ? [...data.fork.rows, ...(data.live?.rows ?? [])] : [];
   const broke = rows.filter((r) => r.verdict === "broke").length;
-  const title = !data ? "Try to break Kairos." : broke ? `${broke === 1 ? "One attack" : `${broke} attacks`} worked.` : "Three attacks. None worked.";
+  // Accurate about the mechanism: the sandwich fails because the attacker loses money (the vault trades against the
+  // push), not because the vault always skips.
+  const title = !data
+    ? "Try to break Kairos."
+    : broke
+      ? `${broke === 1 ? "One attack" : `${broke} attacks`} worked.`
+      : "The sandwich loses money. Replays and forgeries fail.";
   const k = data?.drift.summary.kairos;
   const h = data?.drift.summary.holdOnly;
 
@@ -200,8 +207,9 @@ export function BreakIt() {
               {title}
             </h1>
             <p className="mt-6 mb-0 max-w-measure text-body-l text-text-muted">
-              A sandwich around a rebalance, a replayed callback and a forged callback, run against the live v2 vault on Base Sepolia.
-              Every result below is recorded as it happened, including any attack that works.
+              A sandwich around a rebalance, a replayed callback and a forged callback against the v2 vault on Base Sepolia, on the live
+              chain and on a fork of it. The sandwich fails because the attacker loses money at every size, not because the vault always
+              skips. Every result is recorded as it happened, including any attack that works.
             </p>
             {err && <p className="mt-6 text-negative">The results file could not be loaded.</p>}
             {!data && !err && (
@@ -246,13 +254,15 @@ export function BreakIt() {
                     {data.live ? (
                       <>
                         <p className="mt-0 mb-4 text-text-muted">
-                          Sent from a throwaway wallet, <span className="num">{short(data.live.attacker)}</span>, on {data.live.at.slice(0, 10)}.
+                          Real transactions from a throwaway wallet, <span className="num">{short(data.live.attacker)}</span>, on{" "}
+                          {data.live.at.slice(0, 10)}. Every hash links to Basescan.
                         </p>
                         <AttackRows rows={data.live.rows} onFork={false} />
                       </>
                     ) : (
                       <p className="mt-0 text-text-muted">The live run has not been sent yet. These results are from the chain already:</p>
                     )}
+                    {data.live && <p className="mt-8 mb-0 text-text-muted">Also on the live chain:</p>}
                     <ul className="m-0 mt-6 grid list-none gap-4 p-0">
                       <li className="border-l border-line pl-4">
                         <span className="font-medium">Duplicate delivery.</span>{" "}
