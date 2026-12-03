@@ -123,7 +123,7 @@ not that it beats a well-run keeper on raw speed, but that there is no keeper to
 >
 > Anyone can deposit and withdraw (ERC-20 shares, pro rata, no price oracle to game); the owner sets the target and band,
 > and `react()` mirrors that policy from the vault's own event. Not a stop-loss, not a bridge, not a log-only executor:
-> two-sided, continuous, back to target every time. 214 passing tests (156 Foundry on the real V2 pair incl. 47 fuzz and 8 invariants, plus 58 unit tests), a
+> two-sided, continuous, back to target every time. 258 passing tests (200 Foundry, including 156 on the real V2 pair with 47 fuzz and 8 invariants, plus 58 unit tests), a
 > Playwright judge test, CI, Sourcify-verified contracts, every hash in a CSV.
 
 **Repo:** https://github.com/levithefirst/kairos (public after Fluid's OK)
