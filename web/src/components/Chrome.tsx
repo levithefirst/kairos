@@ -155,6 +155,7 @@ export function Footer({ d, baseBlock }: { d: Deployments | null; baseBlock?: nu
         { label: "Judge guide", href: doc("docs/JUDGE-GUIDE.md"), ext: true },
         { label: "Self-audit", href: doc("docs/SELF-AUDIT.md"), ext: true },
         { label: "v3: priced by Chainlink", href: "/v3/" },
+        { label: "Pilot: AI policy agent", href: "/pilot/" },
       ],
     },
   ];
