@@ -1,0 +1,141 @@
+{
+  "chain": "base",
+  "txs": [
+    {
+      "label": "swap 0.00127 ETH → USDC (min 1.979885)",
+      "hash": "0xe7f2ef106c7116f638d7ad0d2048195e02748bcaf102a5f16129fb15abd2b5d0",
+      "chain": 8453,
+      "gasUsed": "129893",
+      "feeWei": "785743803284",
+      "value": "1270000000000000",
+      "block": "65485687"
+    },
+    {
+      "label": "wrap 0.00127 ETH → WETH",
+      "hash": "0x103d0ad4da55afb62d9d7ed5280eda3ba015639303a08fad69c6ba0aa67e7f02",
+      "chain": 8453,
+      "gasUsed": "44866",
+      "feeWei": "273606377541",
+      "value": "1270000000000000",
+      "block": "65485692"
+    },
+    {
+      "label": "swap 0.00006 ETH → wREACT via WETH/USDC/REACT V2 (min 29.42416126295263944)",
+      "hash": "0x1bd8bad13ee32176686150e5ce6cc48d33d36dbb131bace76b137767031ced8b",
+      "chain": 8453,
+      "gasUsed": "187328",
+      "feeWei": "1131423694720",
+      "value": "60000000000000",
+      "block": "65485696"
+    },
+    {
+      "label": "approve wREACT → Token Portal",
+      "hash": "0xde501df9fe0697a5f632f01180eafaf786dff39b1ed6837814b8d6510f5d12f1",
+      "chain": 8453,
+      "gasUsed": "46951",
+      "feeWei": "286287213098",
+      "value": "0",
+      "block": "65485731"
+    },
+    {
+      "label": "Token Portal bridge 30.024654349951672898 wREACT → REACT on Reactive mainnet",
+      "hash": "0x6992eca155b409632fd29cb5c73cce6a238e350468687d0e4fef460a0ad77fd3",
+      "chain": 8453,
+      "gasUsed": "146997",
+      "feeWei": "888952733656",
+      "value": "30000000000000",
+      "block": "65485734"
+    },
+    {
+      "label": "deploy KairosVaultMainnet",
+      "hash": "0x14d660503741a08914434d97315e943a651421ebe09bc3a92b9c7f0a3a1cff13",
+      "chain": 8453,
+      "gasUsed": "2637364",
+      "feeWei": "16147738836144",
+      "value": "0",
+      "contract": "0xc624d8be3f5e237a0ca3eb431cdd85fae0011be2",
+      "block": "65485747"
+    },
+    {
+      "label": "approve WETH → vault",
+      "hash": "0x91f1802adcdf420df7da9f3bcf1064807df43e464cf9708c3367e05d62dedc0f",
+      "chain": 8453,
+      "gasUsed": "46031",
+      "feeWei": "281170352596",
+      "value": "0",
+      "block": "65485751"
+    },
+    {
+      "label": "approve USDC → vault",
+      "hash": "0x2f0d738919e784af80de8e5bf8242981ee2a7748f4cf455de2db4794eda06f65",
+      "chain": 8453,
+      "gasUsed": "55437",
+      "feeWei": "337600308329",
+      "value": "0",
+      "block": "65485753"
+    },
+    {
+      "label": "vault.deposit 0.00127 WETH + 1.989835 USDC (first shares)",
+      "hash": "0x5a967fa0d4c1a85d2118588c409865f86ad85c097106c1e286c794f2e8e35764",
+      "chain": 8453,
+      "gasUsed": "172084",
+      "feeWei": "1040018384878",
+      "value": "0",
+      "block": "65485757"
+    },
+    {
+      "label": "proxy.depositTo(vault) 0.0002 ETH",
+      "hash": "0x00a15cd78160b8cf172568383853219f45394cf8490ccf7f058d1ad7c1426214",
+      "chain": 8453,
+      "gasUsed": "51911",
+      "feeWei": "315616628134",
+      "value": "200000000000000",
+      "block": "65485767"
+    },
+    {
+      "label": "fund vault balance 0.0001 ETH",
+      "hash": "0xcbac607bfa434b10ff7143f7443973e5be5fc178cde26ca62a4c9230e01e3232",
+      "chain": 8453,
+      "gasUsed": "21055",
+      "feeWei": "130541687634",
+      "value": "100000000000000",
+      "block": "65485770"
+    },
+    {
+      "label": "deploy KairosReactiveMainnet on Reactive mainnet",
+      "hash": "0xa05f86a927f0b9e8a6d3c47743d18fe4b4baf66e5d12e2b229fb99d190c89279",
+      "chain": 1597,
+      "gasUsed": "1740682",
+      "feeWei": "174068200000000000",
+      "value": "10000000000000000000",
+      "contract": "0x64a62b3e357a39c4376615feeb7cb9c66c16ccb6",
+      "block": "11247811"
+    },
+    {
+      "label": "reactive.setCallbackGasLimit(700000)",
+      "hash": "0x3c38fa839df6ee88492c367c512f099449368642c303342607ecdc4930325d1b",
+      "chain": 1597,
+      "gasUsed": "29916",
+      "feeWei": "2991600000000000",
+      "value": "0",
+      "block": "11248125"
+    }
+  ],
+  "bought": true,
+  "bridged": {
+    "amount": "30024654349951672898",
+    "uniqueish": "1796287521886"
+  },
+  "reactiveNonce": 0,
+  "reactivePredicted": "0x64a62b3e357A39C4376615Feeb7cb9c66c16CcB6",
+  "vault": "0xc624d8be3f5e237a0ca3eb431cdd85fae0011be2",
+  "vaultBlock": "65485747",
+  "deposited": {
+    "weth": "1270000000000000",
+    "usdc": "1989835"
+  },
+  "funded": true,
+  "reactive": "0x64a62b3e357a39c4376615feeb7cb9c66c16ccb6",
+  "reactiveBlock": "11247811",
+  "callbackGasLimit": "700000"
+}
