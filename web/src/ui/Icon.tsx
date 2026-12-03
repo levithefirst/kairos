@@ -1,4 +1,4 @@
-// Custom icon set (see ICONS.md). SVG sources are inlined so they take currentColor.
+// Custom icon set (see docs/ICONS.md). SVG sources are inlined so they take currentColor.
 const files = import.meta.glob("../icons/*.svg", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const icons: Record<string, string> = {};
 for (const [path, svg] of Object.entries(files)) {
