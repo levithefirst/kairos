@@ -35,5 +35,53 @@
   "initAnswer": "157149362851",
   "funded": true,
   "reactive": "0x190864e5bbf517b04c677ba2be44707524ea6d82",
-  "lasnaDeployBlock": 9841597
+  "lasnaDeployBlock": 9841597,
+  "evidence": {
+    "oobEthCallRevert": "OutOfBounds",
+    "oobRevertedTx": "0x7752731418a02f24316b2a273536e9c816334bf837806e8dc06a2286b4c0c46d",
+    "oobStatus": "reverted",
+    "vetoedSubmitTx": "0xfa86a39c73375d865ccbe87fa754c040f44689be1dca9686ad60a191c2514637",
+    "vetoTx": "0x6e42926c8074f6d7a9fd84fa97f756744a3249fbf3d26c95d9eaa2f04f148266",
+    "vetoStatus": "success",
+    "vetoDelaySec": 0
+  },
+  "twin": {
+    "txs": {
+      "deploy tETH": "0x0c6d7835db5eb2c55cb14c974e7df90814871a33129c886aa03e0b39ee3770d4",
+      "deploy tUSD": "0x158efa360d392522217fed6f9e72c63a3bbabadec087e46322d2deb425edb534",
+      "deploy twin OraclePool": "0xfc6643b2cf1d0d3fea7d8498214f166e253d73ce0be6ecc1ab90e1d0fa48eceb",
+      "mint pool tETH": "0xb89e70bddff3a58777295d17ad366110db4fd1b0f754d24d5654bedd469b1fda",
+      "mint pool tUSD": "0xcd7c862512d0dd8a4e335567058226e62ba30a7c3ea02a1cd15a45dfa79a6c6e",
+      "deploy twin KairosVaultV3": "0x9a0ecf0f7f114ce1f0fa7a6fe2a0b992f9a5678c4fcfe235d2a10fb5c514f7e5",
+      "mint 10 tETH": "0x2df73f4df17b490f3c0b44690dfb6febf28ab46711350392f02824fb8d56398a",
+      "mint tUSD": "0xc749438b81ef1e81c7f3475e1ebfb7442e999f6b42498708c8b27cdde38370db",
+      "approve tETH": "0x91c6b975932b07142b5a2deaa3307540831eda23dc8ee44db16e361f4c186ddb",
+      "approve tUSD": "0x7727ea5b9d6b2fcb57f574b8aa7276757b0b69a628f9ea224dce2c76235c2f56",
+      "twin vault.deposit": "0x382409e550243472a61b6bdea434ccf48fc43da95f203a7b3a2e8c29eb7e489d",
+      "proxy.depositTo(twin vault)": "0x75096ee2d3fd8181d7c123e72549aea7d23100c5eedc072ab6071b97742df2a6",
+      "fund twin vault": "0x9adfcf6c49787bd3b04dc41ce768cc33bed4bccbe7663d6862843619c3a9154a",
+      "deploy twin KairosReactiveV3": "0x43226e6ccdb44fad41359975477590ce86a6e20e5e3cce63979cab9b707307bb"
+    },
+    "baseDeployBlock": 66829160,
+    "tETH": "0xc9ef646e08623ddd3a076429372db61231ef8469",
+    "tUSD": "0xd9a45bce5e414d7f1dc5cca895c7aa55a939b1a2",
+    "pool": "0xcd0c105eb6b53c20c61ff3e3b7540f6efede769e",
+    "poolSeeded": true,
+    "lasnaNonce": 11,
+    "reactivePredicted": "0xecCf0FD1cD4c0e3111CbA71D10eFA858f0504686",
+    "vault": "0xfa649a297fd89302fa82941d36e031c7f77ec1b9",
+    "deposited": true,
+    "initEth": "10000000000000000000",
+    "initUsd": "15691614000000000000000",
+    "initAnswer": "156916140000",
+    "funded": true,
+    "reactive": "0xeccf0fd1cd4c0e3111cba71d10efa858f0504686",
+    "lasnaDeployBlock": 9841885
+  },
+  "topups": [
+    {
+      "tx": "0x4785f49211da29e3f2c0eef0feda5580162b88a58a7a54e150f84b2e57c1a487",
+      "lreact": "2"
+    }
+  ]
 }
